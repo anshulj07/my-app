@@ -1,39 +1,31 @@
-import React, { useEffect, useRef, useState } from "react";
-import {
-  View, Text, TouchableOpacity, Animated, ScrollView, Image,
-  Modal, ActivityIndicator, Platform, StyleSheet, Dimensions, StatusBar, Share
-} from "react-native";
+// Summary of a finished event. Hosts see turnout and sales, guests see their visit.
+import React, { useEffect, useState } from "react";
+import { Modal, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Constants from "expo-constants";
+import { useAuth } from "@clerk/clerk-expo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { apiFetch } from "../../lib/apiFetch";
+import { palette } from "../../constants/theme";
 import AttendanceSheet from "../MyBookings/AttendanceSheet";
-
-
-const { width: SW } = Dimensions.get("window");
-
-const C = {
-  bg:          "#F7F8F4",
-  white:       "#FFFFFF",
-  ink:         "#191919",
-  muted:       "#888888",
-  accent:      "#6C63FF",
-  accentLight: "#EEF2FF",
-  border:      "#EEEEEE",
-  gold:        "#F59E0B",
-  blue:        "#3B82F6",
-};
+import ReviewsSection from "../Reviews/ReviewsSection";
 
 export interface SummaryEventData {
   _id: string;
   title: string;
   emoji?: string;
-  kind: "free" | "paid" | "service";
+  kind?: string;
   priceCents?: number | null;
   attendees?: any[];
   location?: { formattedAddress?: string; city?: string };
   bannerUri?: string;
   bannerImage?: string;
+  date?: string;
+  time?: string;
+  creatorClerkId?: string;
+  creatorName?: string;
 }
 
 interface HistorySummaryModalProps {
@@ -42,270 +34,181 @@ interface HistorySummaryModalProps {
   event: SummaryEventData | null;
 }
 
+function Stat({ icon, value, label }: { icon: keyof typeof Ionicons.glyphMap; value: string; label: string }) {
+  return (
+    <View style={S.stat}>
+      <View style={S.statIcon}><Ionicons name={icon} size={18} color={palette.violet600} /></View>
+      <Text style={S.statValue} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      <Text style={S.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
 export default function HistorySummaryModal({ visible, onClose, event: e }: HistorySummaryModalProps) {
   const insets = useSafeAreaInsets();
+  const { userId } = useAuth();
   const [loading, setLoading] = useState(true);
   const [reviews, setReviews] = useState<any[]>([]);
   const [showAttendance, setShowAttendance] = useState(false);
-  const slideY = useRef(new Animated.Value(Dimensions.get("window").height)).current;
-
 
   const API_BASE = (Constants.expoConfig?.extra as any)?.apiBaseUrl as string | undefined;
   const EVENT_API_KEY = (Constants.expoConfig?.extra as any)?.eventApiKey as string | undefined;
-  const headers = { "Content-Type": "application/json", ...(EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : {}) };
 
   useEffect(() => {
-    if (visible && e) {
-      setLoading(true);
-      Animated.spring(slideY, { toValue: 0, useNativeDriver: true, damping: 25, stiffness: 180 }).start();
-      fetchReviews();
-    } else {
-      Animated.timing(slideY, { toValue: Dimensions.get("window").height, duration: 250, useNativeDriver: true }).start();
-    }
-  }, [visible, e]);
+    if (!visible || !e || !API_BASE) return;
+    let cancelled = false;
+    setReviews([]);
+    setLoading(true);
+    (async () => {
+      try {
+        const res = await apiFetch(`${API_BASE}/api/reviews?eventId=${e._id}`, {
+          headers: EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : undefined,
+        });
+        const json = await res.json();
+        if (!cancelled && json.ok && json.reviews) setReviews(json.reviews);
+      } catch (err) {
+        console.error("Failed to fetch reviews:", err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [visible, e?._id]);
 
-  const fetchReviews = async () => {
-    if (!e || !API_BASE) return;
-    try {
-      const res = await apiFetch(`${API_BASE}/api/reviews?eventId=${e._id}`, { headers });
-      const json = await res.json();
-      if (json.ok && json.reviews) setReviews(json.reviews);
-    } catch (err) {
-      console.error("Failed to fetch reviews:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (!e) return null;
 
-  const handleShare = async () => {
+  const isHost = !!userId && e.creatorClerkId === userId;
+  const attendees = Array.isArray(e.attendees) ? e.attendees : [];
+  const total = attendees.length;
+  const checkedIn = attendees.filter((a: any) => a.checkedIn).length;
+  const turnout = total ? Math.round((checkedIn / total) * 100) : 0;
+  const rupees = (e.priceCents || 0) / 100;
+  const sales = Math.round(rupees * total);
+  const avg = reviews.length ? (reviews.reduce((n, r) => n + (r.rating || 0), 0) / reviews.length).toFixed(1) : "–";
+  const mine = attendees.find((a: any) => a.clerkId === userId);
+  const banner = e.bannerUri || e.bannerImage || "";
+  const d = e.date ? new Date(`${e.date.slice(0, 10)}T00:00:00`) : null;
+  const when = d && !Number.isNaN(d.getTime())
+    ? [d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" }), e.time].filter(Boolean).join(" · ")
+    : "";
+
+  const share = async () => {
     try {
       await Share.share({
-        title: e?.title || "Event Summary",
-        message: `Check out the summary for ${e?.title}!`,
+        title: e.title,
+        message: `${e.title}${when ? ` (${when})` : ""}: ${total} joined${reviews.length ? `, rated ${avg}/5` : ""}.`,
       });
     } catch {}
   };
 
-  if (!e) return null;
-
-  const attendees = Array.isArray(e.attendees) ? e.attendees : [];
-  const checkedIn = attendees.filter((a: any) => a.checkedIn).length;
-  const totalGuests = attendees.length || 0;
-  const progress = totalGuests > 0 ? Math.min(1, checkedIn / totalGuests) : 0;
-  const avgRating = reviews.length > 0 ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1) : "0.0";
-  const revenue = e.priceCents ? ((e.priceCents * checkedIn) / 100).toFixed(0) : "0";
-  
-  const banner = e.bannerUri || e.bannerImage || "";
-
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
-      <View style={S.overlay}>
-        <Animated.View style={[S.sheet, { transform: [{ translateY: slideY }] }]}>
-          <StatusBar barStyle="dark-content" />
-          
-          {/* HEADER */}
-          <View style={[S.header, { paddingTop: insets.top + 10 }]}>
-            <TouchableOpacity onPress={onClose} style={S.iconBtn}>
-              <Ionicons name="arrow-back" size={24} color={C.ink} />
-            </TouchableOpacity>
-            <Text style={S.headerTitle}>Summary</Text>
-            <TouchableOpacity onPress={handleShare} style={S.iconBtn}>
-              <Ionicons name="share-outline" size={24} color={C.ink} />
-            </TouchableOpacity>
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <View style={S.screen}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
+          <View style={S.hero}>
+            {banner
+              ? <Image source={{ uri: banner }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+              : <Text style={{ fontSize: 80 }}>{e.emoji || "📍"}</Text>}
+            <LinearGradient colors={["rgba(15,23,42,0.4)", "transparent", "rgba(15,23,42,0.9)"]} style={StyleSheet.absoluteFill} />
+            <View style={S.heroText}>
+              <View style={S.badge}>
+                <Ionicons name="checkmark-circle" size={13} color={palette.white} />
+                <Text style={S.badgeText}>Completed</Text>
+              </View>
+              <Text style={S.title} numberOfLines={2}>{e.title}</Text>
+              {!!when && <Text style={S.heroMeta}>{when}</Text>}
+              <Text style={S.heroMeta} numberOfLines={1}>{e.location?.formattedAddress || e.location?.city || ""}</Text>
+            </View>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 60 }}>
-            
-            {/* HERO IMAGE */}
-            <View style={S.heroContainer}>
-               {banner ? (
-                 <Image source={{ uri: banner }} style={S.heroImg} />
-               ) : (
-                 <View style={[S.heroImg, { backgroundColor: '#E2E8F0', justifyContent: 'center', alignItems: 'center' }]}>
-                    <Text style={{ fontSize: 80 }}>{e.emoji || "📍"}</Text>
-                 </View>
-               )}
-               <View style={S.concludedBadge}>
-                 <Text style={S.concludedText}>Concluded</Text>
-               </View>
+          <View style={S.body}>
+            <View style={S.stats}>
+              <Stat icon="people" value={String(total)} label="Joined" />
+              <Stat icon="star" value={avg} label={`${reviews.length} review${reviews.length === 1 ? "" : "s"}`} />
+              {isHost
+                ? <Stat icon="wallet" value={rupees ? `₹${sales}` : "Free"} label={rupees ? "Ticket sales" : "Entry"} />
+                : <Stat icon="ticket" value={rupees ? `₹${Math.round(rupees)}` : "Free"} label="Ticket" />}
             </View>
 
-            {/* TITLE & LOC */}
-            <View style={S.infoSection}>
-               <Text style={S.title}>{e.title}</Text>
-               <View style={S.locRow}>
-                  <Ionicons name="location-outline" size={16} color={C.muted} />
-                  <Text style={S.locText}>{e.location?.formattedAddress || "Venue Location"}</Text>
-               </View>
-            </View>
-
-            {/* STATS CARDS */}
-            <View style={S.statsGrid}>
-               {/* Attendance */}
-               <TouchableOpacity 
-                 style={S.statCard} 
-                 activeOpacity={0.7}
-                 onPress={() => setShowAttendance(true)}
-               >
-                  <View style={S.statHeader}>
-                    <Text style={S.statLabel}>Attendance</Text>
-                    <Ionicons name="people" size={16} color={C.accent} />
-                  </View>
-                  <Text style={S.statMain}>{checkedIn} <Text style={S.statSub}>/ {totalGuests} guests</Text></Text>
-                  <View style={S.progressBg}>
-                    <View style={[S.progressFill, { width: `${progress * 100}%` }]} />
-                  </View>
-               </TouchableOpacity>
-
-
-               {/* Earnings / Revenue */}
-               <View style={[S.statCard, S.engagementCard]}>
-                  <View style={S.statHeader}>
-                    <Text style={[S.statLabel, { color: '#fff' }]}>Total Earnings</Text>
-                    <Ionicons name="wallet" size={16} color="#fff" />
-                  </View>
-                  <Text style={[S.statMain, { color: '#fff' }]}>₹{revenue}</Text>
-                  <Text style={S.statHint}>{checkedIn} paid check-ins</Text>
-               </View>
-            </View>
-
-            {/* RATING & ENGAGEMENT */}
-            <View style={S.ratingCard}>
-               <View style={{ flex: 1 }}>
-                  <Text style={S.statLabel}>Avg. Rating</Text>
-                  <View style={S.ratingRow}>
-                    <Text style={S.ratingMain}>{avgRating}</Text>
-                    <View style={S.starsRow}>
-                       {[1,2,3,4,5].map(s => <Ionicons key={s} name="star" size={14} color={s <= Math.round(Number(avgRating)) ? C.gold : C.border} />)}
-                    </View>
-                  </View>
-               </View>
-               <View style={{ flex: 1, alignItems: 'flex-end' }}>
-                  <Text style={S.statLabel}>Engagement</Text>
-                  <View style={[S.row, { marginTop: 5 }]}>
-                    <Ionicons name="trending-up" size={18} color={C.accent} />
-                    <Text style={[S.statMain, { marginLeft: 5, fontSize: 24 }]}>High</Text>
-                  </View>
-               </View>
-            </View>
-
-            {/* FEEDBACK SECTION */}
-            <View style={S.feedbackHeader}>
-               <Text style={S.sectionTitle}>Guest Feedback ({reviews.length})</Text>
-               <TouchableOpacity><Text style={S.seeAll}>See All</Text></TouchableOpacity>
-            </View>
-
-            <ScrollView 
-              horizontal 
-              showsHorizontalScrollIndicator={false} 
-              contentContainerStyle={{ paddingHorizontal: 20, gap: 15 }}
-            >
-              {reviews.length > 0 ? reviews.map((r, i) => (
-                <View key={i} style={S.feedbackCard}>
-                   <View style={S.feedbackUser}>
-                      <Image source={{ uri: r.userAvatar || `https://i.pravatar.cc/100?u=${i}` }} style={S.feedbackAvatar} />
-                      <View>
-                        <Text style={S.feedbackName}>{r.userName || "Guest"}</Text>
-                        <View style={S.starsRow}>
-                           {[1,2,3,4,5].map(s => <Ionicons key={s} name="star" size={10} color={s <= r.rating ? C.gold : C.border} />)}
-                        </View>
-                      </View>
-                   </View>
-                   <Text style={S.feedbackComment} numberOfLines={3}>"{r.comment}"</Text>
+            {isHost ? (
+              <View style={S.card}>
+                <View style={S.between}>
+                  <Text style={S.cardTitle}>Turnout</Text>
+                  <Text style={S.percent}>{turnout}%</Text>
                 </View>
-              )) : (
-                <View style={[S.feedbackCard, { width: SW - 40, alignItems: 'center' }]}>
-                   <Text style={{ color: C.muted }}>No feedback yet</Text>
+                <View style={S.barBg}><View style={[S.barFill, { width: `${turnout}%` }]} /></View>
+                <Text style={S.sub}>{checkedIn} of {total} guests checked in</Text>
+              </View>
+            ) : (
+              <View style={[S.card, S.visit]}>
+                <View style={S.statIcon}><Ionicons name={mine?.checkedIn ? "checkmark-done" : "ticket-outline"} size={20} color={palette.violet600} /></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={S.cardTitle}>{mine?.checkedIn ? "You attended" : "You booked this event"}</Text>
+                  <Text style={S.sub}>
+                    {[e.creatorName && `Hosted by ${e.creatorName}`, mine?.checkedIn ? "Checked in" : "No check-in recorded"].filter(Boolean).join(" · ")}
+                  </Text>
                 </View>
-              )}
-            </ScrollView>
+              </View>
+            )}
 
-          </ScrollView>
+            {total > 0 && (
+              <TouchableOpacity style={[S.card, S.between]} activeOpacity={0.85} onPress={() => setShowAttendance(true)}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  {attendees.filter((a: any) => a.imageUrl).slice(0, 5).map((a: any, i: number) => (
+                    <Image key={a.clerkId || i} source={{ uri: a.imageUrl }} style={[S.face, i > 0 && { marginLeft: -10 }]} />
+                  ))}
+                  {total > 5 && <Text style={[S.sub, { marginTop: 0, marginLeft: 8 }]}>+{total - 5}</Text>}
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  <Text style={S.link}>Guest list</Text>
+                  <Ionicons name="chevron-forward" size={16} color={palette.violet600} />
+                </View>
+              </TouchableOpacity>
+            )}
 
-        </Animated.View>
+            <ReviewsSection reviews={reviews} loading={loading} />
+          </View>
+        </ScrollView>
+
+        <View style={[S.topBar, { top: insets.top + 8 }]}>
+          <TouchableOpacity style={S.round} onPress={onClose} accessibilityLabel="Back">
+            <Ionicons name="arrow-back" size={22} color={palette.slate900} />
+          </TouchableOpacity>
+          <TouchableOpacity style={S.round} onPress={share} accessibilityLabel="Share">
+            <Ionicons name="share-social-outline" size={20} color={palette.slate900} />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <AttendanceSheet 
-        visible={showAttendance}
-        onClose={() => setShowAttendance(false)}
-        attendees={attendees}
-      />
+      <AttendanceSheet visible={showAttendance} onClose={() => setShowAttendance(false)} attendees={attendees} hostView={isHost} onOpenProfile={onClose} />
     </Modal>
   );
 }
 
 const S = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
-  sheet:   { flex: 1, backgroundColor: C.bg, marginTop: Platform.OS === "ios" ? 0 : 0 },
-  row:     { flexDirection: "row", alignItems: "center" },
-
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 15, backgroundColor: C.bg },
-  iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 18, fontWeight: "800", color: C.ink },
-
-  heroContainer: { marginHorizontal: 20, marginTop: 15, height: 200, borderRadius: 32, overflow: "hidden" },
-  heroImg: { width: "100%", height: "100%" },
-  concludedBadge: { 
-    position: "absolute", top: 15, left: 15, 
-    backgroundColor: C.accent + "CC", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 
-  },
-  concludedText: { color: "#fff", fontSize: 10, fontWeight: "900", textTransform: "uppercase" },
-
-  infoSection: { paddingHorizontal: 25, marginTop: 20 },
-  title: { fontSize: 28, fontWeight: "900", color: C.ink },
-  locRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 5 },
-  locText: { fontSize: 14, color: C.muted, fontWeight: "600" },
-
-  statsGrid: { flexDirection: "row", gap: 15, paddingHorizontal: 25, marginTop: 25 },
-  statCard: { flex: 1, backgroundColor: C.white, borderRadius: 24, padding: 15, shadowColor: "#000", shadowOpacity: 0.03, shadowRadius: 10, elevation: 2 },
-  engagementCard: { backgroundColor: C.accent },
-  statHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
-  statLabel: { fontSize: 12, fontWeight: "800", color: C.muted },
-  statMain: { fontSize: 20, fontWeight: "900", color: C.ink },
-  statSub: { fontSize: 12, color: C.muted, fontWeight: "600" },
-  statHint: { fontSize: 10, color: "#EEF2FF", fontWeight: "700", marginTop: 5 },
-  
-  progressBg: { height: 6, backgroundColor: C.accentLight, borderRadius: 3, marginTop: 12, overflow: "hidden" },
-  progressFill: { height: "100%", backgroundColor: C.accent, borderRadius: 3 },
-
-  ratingCard: { 
-    flexDirection: "row", alignItems: "center", backgroundColor: C.white, 
-    marginHorizontal: 25, marginTop: 15, padding: 20, borderRadius: 24,
-    shadowColor: "#000", shadowOpacity: 0.03, shadowRadius: 10, elevation: 2 
-  },
-  ratingRow: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 5 },
-  ratingMain: { fontSize: 32, fontWeight: "900", color: C.ink },
-  starsRow: { flexDirection: "row", gap: 2 },
-  
-  miniChart: { flexDirection: "row", alignItems: "flex-end", gap: 4, height: 40 },
-  chartBar: { width: 6, borderRadius: 3 },
-
-  feedbackHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 25, marginTop: 30, marginBottom: 15 },
-  sectionTitle: { fontSize: 16, fontWeight: "900", color: C.ink },
-  seeAll: { fontSize: 12, fontWeight: "800", color: C.accent },
-
-  feedbackCard: { 
-    width: SW * 0.7, backgroundColor: C.white, borderRadius: 24, padding: 15,
-    borderWidth: 1, borderColor: C.border 
-  },
-  feedbackUser: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
-  feedbackAvatar: { width: 36, height: 36, borderRadius: 18 },
-  feedbackName: { fontSize: 13, fontWeight: "800", color: C.ink },
-  feedbackComment: { fontSize: 12, color: C.muted, lineHeight: 18, fontStyle: "italic" },
-
-  footer: { 
-    position: "absolute", bottom: 0, left: 0, right: 0, 
-    backgroundColor: C.bg, paddingHorizontal: 25, paddingTop: 15, gap: 12 
-  },
-  outlineBtn: { 
-    height: 56, borderRadius: 18, borderWidth: 2, borderColor: C.accent, 
-    alignItems: "center", justifyContent: "center" 
-  },
-  outlineBtnText: { color: C.accent, fontSize: 16, fontWeight: "800" },
-  solidBtn: { 
-    height: 56, borderRadius: 18, backgroundColor: C.accent, 
-    alignItems: "center", justifyContent: "center",
-    shadowColor: C.accent, shadowOpacity: 0.2, shadowRadius: 10, elevation: 5
-  },
-  solidBtnText: { color: "#fff", fontSize: 16, fontWeight: "800" },
+  screen: { flex: 1, backgroundColor: palette.white },
+  hero: { height: 300, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet200 },
+  heroText: { position: "absolute", left: 20, right: 20, bottom: 44 },
+  badge: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", height: 26, paddingHorizontal: 10, borderRadius: 999, backgroundColor: palette.violet600 },
+  badgeText: { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: palette.white },
+  title: { marginTop: 8, fontSize: 26, lineHeight: 31, fontFamily: "Outfit_800ExtraBold", color: palette.white },
+  heroMeta: { marginTop: 3, fontSize: 13, fontFamily: "Outfit_600SemiBold", color: palette.slate200 },
+  body: { marginTop: -24, paddingHorizontal: 20, paddingTop: 20, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: palette.white },
+  stats: { flexDirection: "row", gap: 10 },
+  stat: { flex: 1, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: palette.slate200 },
+  statIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet50 },
+  statValue: { marginTop: 10, fontSize: 22, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  statLabel: { fontSize: 12, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  card: { marginTop: 12, padding: 16, borderRadius: 18, backgroundColor: palette.slate50 },
+  visit: { flexDirection: "row", alignItems: "center", gap: 12 },
+  between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  cardTitle: { fontSize: 15, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  percent: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.violet600 },
+  barBg: { height: 8, marginTop: 10, borderRadius: 4, overflow: "hidden", backgroundColor: palette.slate200 },
+  barFill: { height: "100%", borderRadius: 4, backgroundColor: palette.violet600 },
+  sub: { marginTop: 6, fontSize: 13, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  face: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: palette.white, backgroundColor: palette.violet100 },
+  link: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.violet600 },
+  topBar: { position: "absolute", left: 16, right: 16, flexDirection: "row", justifyContent: "space-between" },
+  round: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.92)" },
 });

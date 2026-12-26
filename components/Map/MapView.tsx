@@ -1,4 +1,5 @@
 // components/Map/MapView.tsx
+import { palette } from "../../constants/theme";
 import React, { useMemo, useRef, useState } from "react";
 import {
   View, StyleSheet, Platform, Text,
@@ -322,12 +323,12 @@ export default function MapView({
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           {locLoading ? (
-            <ActivityIndicator size="small" color="#0A84FF" />
+            <ActivityIndicator size="small" color={palette.violet600} />
           ) : (
             <Ionicons
               name={locError ? "location-outline" : "locate"}
               size={22}
-              color={locError ? "#DC2626" : "#0A84FF"}
+              color={locError ? palette.red600 : palette.violet600}
             />
           )}
         </TouchableOpacity>
@@ -340,21 +341,11 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { alignItems: "center", justifyContent: "center" },
   locBtn: {
-    position: "absolute",
-    bottom: 116,
-    right: 18,
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.97)",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(15,23,42,0.10)",
-    shadowColor: "#000",
-    shadowOpacity: 0.13,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
+    position: "absolute", bottom: 104, right: 16,
+    width: 48, height: 48, borderRadius: 16,
+    backgroundColor: palette.white,
+    alignItems: "center", justifyContent: "center",
+    shadowColor: palette.slate900, shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 6 },
     elevation: 8,
   },
   locBtnError: {

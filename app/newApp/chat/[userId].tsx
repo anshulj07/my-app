@@ -433,32 +433,18 @@
 //   emptySub: { color: COLORS.muted, fontWeight: "600", fontSize: 14, marginTop: 6 },
 // });
 // app/newApp/chat/[userId].tsx
+import { palette } from "../../../constants/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  View, Text, TextInput, TouchableOpacity, FlatList,
+  View, Text, TextInput, TouchableOpacity, FlatList, ScrollView,
   KeyboardAvoidingView, Platform, StyleSheet, Image,
-  ActivityIndicator, StatusBar, Pressable, Animated,
+  ActivityIndicator, StatusBar, Pressable,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@clerk/clerk-expo";
 import Constants from "expo-constants";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { apiFetch } from "../../../lib/apiFetch";
-
-const C = {
-  bg:          "#FFFFFF",
-  card:        "#FFFFFF",
-  cardBorder:  "#F1F5F9",
-  inputBg:     "#F8FAFC",
-  inputBorder: "#E2E8F0",
-  ink:         "#0F172A",
-  muted:       "#64748B",
-  hint:        "#94A3B8",
-  purple:      "#6366F1",
-  purpleBg:    "#EEF2FF",
-  purpleText:  "#4F46E5",
-};
-const R = { pill: 999 };
 
 type Message = {
   _id: string; fromClerkUserId: string; toClerkUserId: string;
@@ -473,7 +459,7 @@ function fmtTime(iso: string) {
 function fmtDateSep(iso: string) {
   const d = new Date(iso), now = new Date();
   if (!Number.isFinite(d.getTime())) return "";
-  const diff = Math.floor((now.getTime() - d.getTime()) / 86400000);
+  const diff = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000); // calendar days
   if (diff === 0) return "Today";
   if (diff === 1) return "Yesterday";
   return d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
@@ -482,10 +468,16 @@ function sameDay(a: string, b: string) {
   return new Date(a).toDateString() === new Date(b).toDateString();
 }
 
+// Keyed by person, so a reused tab screen never shows the previous chat.
 export default function ChatDMScreen() {
+  const { userId } = useLocalSearchParams<{ userId: string }>();
+  return <Conversation key={userId} />;
+}
+
+function Conversation() {
   const router = useRouter();
   const { userId } = useAuth();
-  const params = useLocalSearchParams<{ userId: string; name?: string; avatarUrl?: string }>();
+  const params = useLocalSearchParams<{ userId: string; name?: string; avatarUrl?: string; isVerified?: string }>();
   const otherId = String(params.userId || "");
   const otherName = String(params.name || "User");
   const otherAvatar = String(params.avatarUrl || "");
@@ -497,17 +489,13 @@ export default function ChatDMScreen() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [event, setEvent] = useState<{ id: string; title: string; emoji?: string; date?: string; time?: string } | null>(null);
+  const [showJump, setShowJump] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
   const [lockReason, setLockReason] = useState<string | null>(null);
 
   const flatRef = useRef<FlatList>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const fade = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(fade, { toValue: 1, duration: 280, useNativeDriver: true }).start();
-  }, []);
-
   const fallbackUri = `https://ui-avatars.com/api/?name=${encodeURIComponent(otherName)}&background=6366F1&color=fff&size=80`;
 
   const fetchMessages = useCallback(async () => {
@@ -520,6 +508,7 @@ export default function ChatDMScreen() {
       const json = await res.json().catch(() => null);
       if (res.ok && Array.isArray(json?.messages)) {
         setMessages(json.messages);
+        setEvent(json.event || null);
         if (json.chatStatus) {
           setIsLocked(!!json.chatStatus.isLocked);
           setLockReason(json.chatStatus.reason || null);
@@ -565,43 +554,30 @@ export default function ChatDMScreen() {
 
   const renderItem = ({ item, index }: { item: Message; index: number }) => {
     const isMe = item.fromClerkUserId === userId;
-    const showDate = index === 0 || !sameDay(messages[index - 1].createdAt, item.createdAt);
+    const prev = messages[index - 1];
+    const next = messages[index + 1];
+    const showDate = !prev || !sameDay(prev.createdAt, item.createdAt);
+    // Consecutive messages from one person read as a group: time only under the last one.
+    const lastOfGroup = !next || next.fromClerkUserId !== item.fromClerkUserId || !sameDay(next.createdAt, item.createdAt);
     const isTemp = item._id.startsWith("temp_");
-    const avatarUri = otherAvatar || fallbackUri;
 
     return (
       <>
-        {showDate && (
-          <View style={S.dateSep}>
-            <View style={S.dateSepPill}>
-              <Text style={S.dateSepText}>{fmtDateSep(item.createdAt)}</Text>
-            </View>
-          </View>
-        )}
-        <View style={[S.bubbleRow, isMe ? S.bubbleRowMe : S.bubbleRowThem]}>
-          {!isMe && (
-            <Image source={{ uri: avatarUri }} style={S.bubbleAvatar} />
-          )}
-          <View style={[S.bubble, isMe ? S.bubbleMe : S.bubbleThem]}>
-            <Text style={[S.bubbleText, isMe ? S.bubbleTextMe : S.bubbleTextThem]}>
-              {item.text}
-            </Text>
-            <View style={S.bubbleMeta}>
-              <Text style={[S.bubbleTime, isMe && { color: "rgba(255,255,255,0.65)" }]}>
-                {fmtTime(item.createdAt)}
-              </Text>
-              {isMe && (
-                <Ionicons
-                  name={item.status === "read" ? "checkmark-done" : "checkmark"}
-                  size={12}
-                  color={item.status === "read" ? "#93C5FD" : "rgba(255,255,255,0.55)"}
-                  style={{ marginLeft: 3 }}
-                />
-              )}
-              {isMe && isTemp && (
-                <ActivityIndicator size={10} color="rgba(255,255,255,0.5)" style={{ marginLeft: 3 }} />
-              )}
-            </View>
+        {showDate && <View style={S.dateSep}><Text style={S.dateText}>{fmtDateSep(item.createdAt)}</Text></View>}
+        <View style={[S.bubbleRow, isMe && { justifyContent: "flex-end" }, lastOfGroup && { marginBottom: 10 }]}>
+          <View style={[S.bubble, isMe ? S.mine : S.theirs, lastOfGroup && (isMe ? S.tailMine : S.tailTheirs)]}>
+            <Text style={[S.bubbleText, isMe && { color: palette.white }]}>{item.text}</Text>
+            {lastOfGroup && (
+              <View style={[S.meta, isMe && { justifyContent: "flex-end" }]}>
+                <Text style={[S.time, isMe && { color: palette.violet200 }]}>{fmtTime(item.createdAt)}</Text>
+                {isMe && (
+                  <Ionicons
+                    name={isTemp ? "time-outline" : item.status === "read" ? "checkmark-done" : "checkmark"}
+                    size={13} color={palette.violet200}
+                  />
+                )}
+              </View>
+            )}
           </View>
         </View>
       </>
@@ -609,104 +585,120 @@ export default function ChatDMScreen() {
   };
 
   const TOP = Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) : 0;
+  const openProfile = () => router.push({
+    pathname: "/profile/[clerkUserId]" as any,
+    params: { clerkUserId: otherId, name: otherName, imageUrl: otherAvatar },
+  });
 
   return (
     <View style={[S.screen, { paddingTop: TOP }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={C.bg} />
+      <StatusBar barStyle="dark-content" backgroundColor={palette.white} />
 
-      {/* Header */}
-      <Animated.View style={[S.header, { opacity: fade }]}>
-
-        <View style={S.headerInner}>
-          <TouchableOpacity onPress={() => router.back()} style={S.backBtn} hitSlop={12}>
-            <Ionicons name="chevron-back" size={20} color={C.purple} />
-          </TouchableOpacity>
-          <Pressable
-            onPress={() => router.push({
-              pathname: "/profile/[clerkUserId]" as any,
-              params: { clerkUserId: otherId, name: otherName, imageUrl: otherAvatar },
-            })}
-            style={S.headerProfile}
-          >
-            <View style={S.avatarWrap}>
-              <Image source={{ uri: otherAvatar || fallbackUri }} style={S.headerAvatar} />
+      <View style={S.header}>
+        <TouchableOpacity onPress={() => router.back()} style={S.back} accessibilityLabel="Back">
+          <Ionicons name="arrow-back" size={22} color={palette.slate900} />
+        </TouchableOpacity>
+        <Pressable onPress={openProfile} style={S.headerProfile}>
+          <Image source={{ uri: otherAvatar || fallbackUri }} style={S.headerAvatar} />
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <Text style={S.headerName} numberOfLines={1}>{otherName}</Text>
+              {params.isVerified === "true" && <Ionicons name="checkmark-circle" size={15} color={palette.violet600} />}
             </View>
-            <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <Text style={S.headerName} numberOfLines={1}>{otherName}</Text>
-                {params.isVerified === "true" && <Ionicons name="checkmark-circle" size={14} color="#0A84FF" />}
-              </View>
-            </View>
-          </Pressable>
-          <View style={{ width: 40 }} />
-        </View>
-      </Animated.View>
-
-      <KeyboardAvoidingView 
-        style={{ flex: 1 }} 
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
-      >
-        {loading ? (
-          <View style={S.center}>
-            <View style={S.stateIcon}><Text style={{ fontSize: 30 }}>💬</Text></View>
-            <Text style={S.stateTitle}>Loading messages…</Text>
+            <Text style={S.headerSub}>View profile</Text>
           </View>
+        </Pressable>
+      </View>
+
+      {event && (
+        <TouchableOpacity style={S.eventBar} onPress={() => router.push({ pathname: "/newApp/event-detail", params: { eventId: event.id, title: event.title } } as any)}>
+          <View style={S.eventIcon}><Text style={{ fontSize: 18 }}>{event.emoji || "📍"}</Text></View>
+          <View style={{ flex: 1 }}>
+            <Text style={S.eventTitle} numberOfLines={1}>{event.title}</Text>
+            <Text style={S.headerSub}>{[event.date && new Date(`${event.date.slice(0, 10)}T00:00:00`).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" }), event.time].filter(Boolean).join(" · ")}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={palette.violet600} />
+        </TouchableOpacity>
+      )}
+
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        {loading ? (
+          <View style={S.center}><ActivityIndicator size="large" color={palette.violet600} /></View>
         ) : messages.length === 0 ? (
           <View style={S.center}>
-            <View style={S.stateIcon}><Text style={{ fontSize: 32 }}>👋</Text></View>
-            <Text style={S.stateTitle}>No messages yet</Text>
-            <Text style={S.stateSub}>Say hi to {otherName}!</Text>
+            <View style={S.emptyIcon}><Ionicons name="chatbubble-ellipses-outline" size={34} color={palette.violet600} /></View>
+            <Text style={S.emptyTitle}>Start the conversation</Text>
+            {!isLocked && (
+              <View style={S.quickRow}>
+                {["Hi 👋", "What time should I reach?", "Anything to bring?"].map((q) => (
+                  <TouchableOpacity key={q} style={S.quick} onPress={() => setText(q)}>
+                    <Text style={S.quickText}>{q}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
           </View>
         ) : (
           <FlatList
             ref={flatRef} data={messages}
-            keyExtractor={item => item._id}
+            keyExtractor={(item) => item._id}
             renderItem={renderItem}
-            contentContainerStyle={S.messageList}
+            contentContainerStyle={S.list}
             showsVerticalScrollIndicator={false}
             onLayout={() => flatRef.current?.scrollToEnd({ animated: false })}
+            scrollEventThrottle={100}
+            onScroll={({ nativeEvent: n }) => setShowJump(n.contentSize.height - n.contentOffset.y - n.layoutMeasurement.height > 200)}
           />
         )}
 
+        {showJump && (
+          <View style={{ height: 0, alignItems: "flex-end", zIndex: 5 }}>
+            <TouchableOpacity style={S.jump} onPress={() => flatRef.current?.scrollToEnd({ animated: true })} accessibilityLabel="Jump to latest">
+              <Ionicons name="chevron-down" size={20} color={palette.violet600} />
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {!isLocked && !text && messages.length > 0 && (
+          <View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={S.replies}>
+              {["Sounds good 👍", "I'm on my way", "Running a bit late", "Where exactly?", "Thank you!"].map((q) => (
+                <TouchableOpacity key={q} style={S.quick} onPress={() => setText(q)}>
+                  <Text style={S.quickText}>{q}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
         {isLocked ? (
-          <View style={S.lockedBar}>
-            <View style={S.lockedIconCircle}>
-              <Ionicons name="lock-closed" size={20} color={C.muted} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={S.lockedTitle}>Chat Locked</Text>
-              <Text style={S.lockedSub}>
-                {lockReason === "no_confirmed_booking" 
-                  ? "Confirm your booking to start chatting" 
-                  : lockReason === "event_ended"
-                  ? "This event has ended. Communication is closed."
+          <View style={S.locked}>
+            <Ionicons name="lock-closed" size={18} color={palette.slate500} />
+            <Text style={S.lockedText}>
+              {lockReason === "no_confirmed_booking"
+                ? "Confirm your booking to start chatting."
+                : lockReason === "event_ended"
+                  ? "This event has ended, so the chat is closed."
                   : "This chat has been archived."}
-              </Text>
-            </View>
+            </Text>
           </View>
         ) : (
           <View style={S.inputBar}>
-            <View style={S.inputShell}>
-              <TextInput
-                style={S.input}
-                placeholder={`Message ${otherName}…`}
-                placeholderTextColor={C.hint}
-                value={text}
-                onChangeText={setText}
-                multiline maxLength={1000}
-              />
-            </View>
+            <TextInput
+              style={S.input}
+              placeholder="Message"
+              placeholderTextColor={palette.slate400}
+              value={text}
+              onChangeText={setText}
+              multiline maxLength={1000}
+            />
             <TouchableOpacity
               onPress={sendMessage}
               disabled={!text.trim() || sending}
-              style={[S.sendBtn, (!text.trim() || sending) && S.sendBtnOff]}
-              activeOpacity={0.85}
+              style={[S.send, (!text.trim() || sending) && { backgroundColor: palette.slate300 }]}
+              accessibilityLabel="Send"
             >
-              {sending
-                ? <ActivityIndicator color="#fff" size="small" />
-                : <Ionicons name="send" size={17} color="#fff" />
-              }
+              {sending ? <ActivityIndicator color={palette.white} size="small" /> : <Ionicons name="send" size={18} color={palette.white} />}
             </TouchableOpacity>
           </View>
         )}
@@ -716,96 +708,39 @@ export default function ChatDMScreen() {
 }
 
 const S = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg },
-
-  header: {
-    backgroundColor: C.card, borderBottomWidth: 1.5, borderBottomColor: C.cardBorder,
-    shadowColor: C.purple, shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.07, shadowRadius: 10, elevation: 3,
-  },
-  headerInner: {
-    flexDirection: "row", alignItems: "center", gap: 10,
-    paddingHorizontal: 14, paddingVertical: 12,
-  },
-  backBtn: {
-    width: 38, height: 38, borderRadius: 12,
-    backgroundColor: C.purpleBg, borderWidth: 1.5, borderColor: C.purple + "44",
-    alignItems: "center", justifyContent: "center",
-  },
+  screen: { flex: 1, backgroundColor: palette.white },
+  header: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: palette.slate100 },
+  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   headerProfile: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
-  avatarWrap:    { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: C.purple + "55", overflow: "hidden" },
-  headerAvatar:  { width: 40, height: 40 },
-  headerName:    { fontSize: 15, fontWeight: "900", color: C.ink, letterSpacing: -0.2 },
-  headerSub:     { fontSize: 11, fontWeight: "600", color: C.muted, marginTop: 1 },
-
-  messageList: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 10 },
-
-  dateSep:     { alignItems: "center", marginVertical: 18 },
-  dateSepPill: {
-    paddingHorizontal: 12, paddingVertical: 4, borderRadius: R.pill,
-    backgroundColor: C.inputBg, borderWidth: 1.5, borderColor: C.inputBorder,
-  },
-  dateSepText: { color: C.muted, fontSize: 11, fontWeight: "700" },
-
-  bubbleRow:     { flexDirection: "row", alignItems: "flex-end", marginVertical: 3, gap: 7 },
-  bubbleRowMe:   { justifyContent: "flex-end" },
-  bubbleRowThem: { justifyContent: "flex-start" },
-  bubbleAvatar:  {
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: C.purpleBg, borderWidth: 1.5, borderColor: C.purple + "44", marginBottom: 2,
-  },
-  bubble: { maxWidth: "74%", paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
-  bubbleMe: {
-    backgroundColor: C.purple, borderBottomRightRadius: 5,
-    shadowColor: C.purple, shadowOpacity: 0.22, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3,
-  },
-  bubbleThem: {
-    backgroundColor: C.card, borderBottomLeftRadius: 5,
-    borderWidth: 1.5, borderColor: C.cardBorder,
-    shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1,
-  },
-  bubbleText:     { fontSize: 15, lineHeight: 22 },
-  bubbleTextMe:   { color: "#FFFFFF", fontWeight: "500" },
-  bubbleTextThem: { color: C.ink, fontWeight: "500" },
-  bubbleMeta:     { flexDirection: "row", alignItems: "center", marginTop: 4 },
-  bubbleTime:     { fontSize: 10, fontWeight: "700", color: C.muted },
-  
-  lockedBar: {
-    flexDirection: "row", alignItems: "center", gap: 14,
-    paddingHorizontal: 20, paddingVertical: 18,
-    backgroundColor: C.inputBg, borderTopWidth: 1.5, borderTopColor: C.inputBorder,
-  },
-  lockedIconCircle: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: C.cardBorder, alignItems: "center", justifyContent: "center",
-  },
-  lockedTitle: { fontSize: 15, fontWeight: "900", color: C.ink, marginBottom: 2 },
-  lockedSub:   { fontSize: 12, fontWeight: "600", color: C.muted, lineHeight: 16 },
-
-  inputBar: {
-    flexDirection: "row", alignItems: "flex-end", gap: 10,
-    paddingHorizontal: 14, paddingVertical: 10,
-    backgroundColor: C.card, borderTopWidth: 1.5, borderTopColor: C.cardBorder,
-  },
-  inputShell: {
-    flex: 1, backgroundColor: C.inputBg, borderRadius: 22,
-    borderWidth: 1.5, borderColor: C.inputBorder,
-    paddingHorizontal: 16, paddingVertical: 10, minHeight: 44,
-  },
-  input:      { fontSize: 15, fontWeight: "500", color: C.ink, maxHeight: 120 },
-  sendBtn:    {
-    width: 44, height: 44, borderRadius: 22, backgroundColor: C.purple,
-    alignItems: "center", justifyContent: "center",
-    shadowColor: C.purple, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5,
-  },
-  sendBtnOff: { backgroundColor: C.inputBorder, shadowOpacity: 0 },
-
-  center:     { flex: 1, alignItems: "center", justifyContent: "center", padding: 40 },
-  stateIcon:  {
-    width: 80, height: 80, borderRadius: 24,
-    backgroundColor: C.tealBg, borderWidth: 1.5, borderColor: C.teal + "44",
-    alignItems: "center", justifyContent: "center", marginBottom: 16,
-  },
-  stateTitle: { color: C.ink,  fontWeight: "900", fontSize: 18 },
-  stateSub:   { color: C.muted, fontWeight: "600", fontSize: 14, marginTop: 6 },
+  headerAvatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: palette.violet100 },
+  headerName: { flexShrink: 1, fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  headerSub: { fontSize: 12, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  list: { paddingHorizontal: 14, paddingBottom: 8 },
+  dateSep: { alignSelf: "center", marginVertical: 14, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: palette.slate100 },
+  dateText: { fontSize: 11, fontFamily: "Outfit_700Bold", color: palette.slate500 },
+  bubbleRow: { flexDirection: "row", marginBottom: 3 },
+  bubble: { maxWidth: "78%", paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18 },
+  mine: { backgroundColor: palette.violet600 },
+  theirs: { backgroundColor: palette.slate100 },
+  tailMine: { borderBottomRightRadius: 5 },
+  tailTheirs: { borderBottomLeftRadius: 5 },
+  bubbleText: { fontSize: 15, lineHeight: 21, fontFamily: "Outfit_500Medium", color: palette.slate900 },
+  meta: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 3 },
+  time: { fontSize: 10, fontFamily: "Outfit_700Bold", color: palette.slate400 },
+  locked: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, padding: 18, borderTopWidth: 1, borderTopColor: palette.slate100, backgroundColor: palette.slate50 },
+  lockedText: { flexShrink: 1, fontSize: 13, fontFamily: "Outfit_600SemiBold", color: palette.slate500 },
+  inputBar: { flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: palette.slate100 },
+  input: { flex: 1, minHeight: 46, maxHeight: 120, paddingHorizontal: 18, paddingVertical: 11, borderRadius: 23, fontSize: 15, fontFamily: "Outfit_500Medium", color: palette.slate900, backgroundColor: palette.slate100 },
+  send: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet600 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
+  emptyIcon: { width: 76, height: 76, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet50 },
+  emptyTitle: { marginTop: 14, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  quickRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 16 },
+  quick: { paddingHorizontal: 14, height: 38, borderRadius: 999, justifyContent: "center", backgroundColor: palette.violet50 },
+  replies: { gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  eventBar: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 12, marginTop: 8, padding: 10, borderRadius: 16, backgroundColor: palette.violet50 },
+  eventIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: palette.white },
+  eventTitle: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  jump: { position: "absolute", right: 14, bottom: 8, width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: palette.white, elevation: 4 },
+  quickText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.violet600 },
 });

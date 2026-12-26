@@ -341,38 +341,39 @@
 //   retryTxt: { color: "#FFFFFF", fontFamily: FONT.bold, fontSize: 15 },
 // });
 // MyBookingScreen.style.ts
+import { palette } from "../../constants/theme";
 import { StyleSheet } from "react-native";
 
 export const COLORS = {
-  bg:          "#FFFBF5",
-  card:        "#FFFFFF",
-  cardBorder:  "#F0EBE3",
-  inputBg:     "#FAF7F2",
-  inputBorder: "#E8E0D5",
-  ink:         "#1C1A17",
-  ink2:        "#3D3A34",
-  muted:       "#8A8278",
-  hint:        "#BCB6AD",
-  brand:       "#3ECFB2",   // teal as primary brand
-  brandBg:     "#E8FAF7",
-  brandText:   "#1A7A6A",
-  coral:       "#FF6F6F",
-  coralBg:     "#FFF0F0",
-  coralText:   "#C0392B",
-  amber:       "#F59E0B",
-  amberBg:     "#FFFBEB",
-  amberText:   "#92400E",
-  purple:      "#A78BFA",
-  purpleBg:    "#F3F0FF",
-  purpleText:  "#5B21B6",
-  green:       "#34D399",
-  greenBg:     "#ECFDF5",
-  greenText:   "#065F46",
-  blue:        "#60A5FA",
-  blueBg:      "#EFF6FF",
-  blueText:    "#1D4ED8",
-  border:      "#F0EBE3",   // alias kept for tab files
-  success:     "#34D399",
+  bg:          palette.amber50,
+  card:        palette.white,
+  cardBorder:  palette.slate200,
+  inputBg:     palette.slate100,
+  inputBorder: palette.slate200,
+  ink:         palette.slate900,
+  ink2:        palette.slate700,
+  muted:       palette.slate500,
+  hint:        palette.slate400,
+  brand:       palette.green700,   // teal as primary brand
+  brandBg:     palette.green100,
+  brandText:   palette.green800,
+  coral:       palette.red400,
+  coralBg:     palette.red50,
+  coralText:   palette.red600,
+  amber:       palette.amber500,
+  amberBg:     palette.amber50,
+  amberText:   palette.red800,
+  purple:      palette.violet400,
+  purpleBg:    palette.violet50,
+  purpleText:  palette.violet700,
+  green:       palette.green700,
+  greenBg:     palette.green50,
+  greenText:   palette.green900,
+  blue:        palette.violet600,
+  blueBg:      palette.slate100,
+  blueText:    palette.violet600,
+  border:      palette.slate200,   // alias kept for tab files
+  success:     palette.green700,
 };
 
 export const styles = StyleSheet.create({
@@ -403,7 +404,7 @@ export const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     color: COLORS.ink,
     letterSpacing: -0.4,
   },
@@ -411,7 +412,7 @@ export const styles = StyleSheet.create({
     marginTop: 3,
     fontSize: 12,
     color: COLORS.muted,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
 
   // ── Tabs ──
@@ -419,7 +420,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     borderRadius: 999,
     padding: 4,
-    backgroundColor: "#F5F0FF",
+    backgroundColor: palette.violet50,
     borderWidth: 1.5,
     borderColor: COLORS.cardBorder,
     overflow: "hidden",
@@ -446,12 +447,12 @@ export const styles = StyleSheet.create({
   },
   tabText: {
     color: COLORS.muted,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     fontSize: 13,
     letterSpacing: 0.1,
   },
   tabCount:      {},           // unused but kept for compat
-  tabTextActive: { color: "#FFFFFF" },
+  tabTextActive: { color: palette.white },
 
   // ── List ──
   list: {
@@ -469,7 +470,7 @@ export const styles = StyleSheet.create({
   sectionTitle: {
     color: COLORS.muted,
     fontSize: 11,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     textTransform: "uppercase",
     letterSpacing: 1.2,
   },
@@ -477,7 +478,7 @@ export const styles = StyleSheet.create({
     marginTop: 3,
     color: COLORS.hint,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
   sectionDivider: {
     height: 1.5,
@@ -492,7 +493,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderWidth: 1.5,
     borderColor: COLORS.cardBorder,
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.05,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -516,7 +517,7 @@ export const styles = StyleSheet.create({
   emojiTxt: { fontSize: 24 },
   cardTitle: {
     color: COLORS.ink,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     fontSize: 15,
     letterSpacing: -0.2,
   },
@@ -524,7 +525,7 @@ export const styles = StyleSheet.create({
     marginTop: 2,
     color: COLORS.muted,
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
   badgesRow: {
     flexDirection: "row",
@@ -542,7 +543,7 @@ export const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1.5,
   },
-  badgeText: { fontSize: 11, fontWeight: "800" },
+  badgeText: { fontSize: 11, fontFamily: "Outfit_800ExtraBold" },
 
   // kept for backwards compat from old tab files
   badgeService: { backgroundColor: COLORS.purpleBg, borderColor: COLORS.purple + "55" },
@@ -564,7 +565,7 @@ export const styles = StyleSheet.create({
   },
   priceTxt: {
     color: COLORS.brandText,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     fontSize: 12,
   },
   toggleWrap: {
@@ -588,13 +589,13 @@ export const styles = StyleSheet.create({
   },
   metaLabel: {
     color: COLORS.hint,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     fontSize: 10,
     marginBottom: 3,
   },
   metaValue: {
     color: COLORS.ink2,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     fontSize: 12,
   },
 
@@ -622,14 +623,14 @@ export const styles = StyleSheet.create({
   },
   actionTextMain: {
     color: COLORS.ink2,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     fontSize: 13,
     marginBottom: 1,
   },
   actionTextSub: {
     color: COLORS.muted,
     fontSize: 11,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
 
   // ── Empty / error ──
@@ -644,14 +645,14 @@ export const styles = StyleSheet.create({
   },
   emptyTitle: {
     color: COLORS.ink,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     fontSize: 17,
     marginTop: 12,
   },
   emptySub: {
     marginTop: 8,
     color: COLORS.muted,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
     fontSize: 13,
     textAlign: "center",
     lineHeight: 20,
@@ -664,13 +665,13 @@ export const styles = StyleSheet.create({
   },
   muted: {
     color: COLORS.muted,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     marginTop: 12,
     fontSize: 13,
   },
   err: {
     color: COLORS.coral,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     textAlign: "center",
     fontSize: 15,
   },
@@ -687,8 +688,8 @@ export const styles = StyleSheet.create({
     elevation: 4,
   },
   retryTxt: {
-    color: "#FFFFFF",
-    fontWeight: "900",
+    color: palette.white,
+    fontFamily: "Outfit_800ExtraBold",
     fontSize: 14,
   },
 });

@@ -1,3 +1,4 @@
+import { palette } from "../../constants/theme";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   View,
@@ -333,7 +334,7 @@ export default function ProfileHome() {
             onPress={() => setMenuOpen(true)}
             style={styles.editBadge}
           >
-            <Ionicons name="pencil" size={14} color="#fff" />
+            <Ionicons name="pencil" size={14} color={palette.white} />
           </TouchableOpacity>
           <View style={styles.percentBadge}>
             <Text style={styles.percentTxt}>45%</Text>
@@ -349,9 +350,9 @@ export default function ProfileHome() {
         ) : null}
 
         <View style={styles.handlePill}>
-          <Ionicons name="logo-instagram" size={18} color="#fff" />
+          <Ionicons name="logo-instagram" size={18} color={palette.white} />
           <Text style={styles.handleTxt}>{profile.username ? `@${profile.username}` : "@your_username"}</Text>
-          <Ionicons name="pencil" size={16} color="#fff" style={{ marginLeft: 8, opacity: 0.9 }} />
+          <Ionicons name="pencil" size={16} color={palette.white} style={{ marginLeft: 8, opacity: 0.9 }} />
         </View>
       </View>
 
@@ -365,7 +366,7 @@ export default function ProfileHome() {
           <Ionicons 
             name={profile.verificationStatus === "verified" ? "shield-checkmark" : (profile.verificationStatus === "pending" ? "time-outline" : "checkmark-circle")} 
             size={20} 
-            color={profile.verificationStatus === "verified" ? "#22c55e" : COLORS.brand} 
+            color={profile.verificationStatus === "verified" ? palette.green700 : COLORS.brand} 
           />
         </View>
         <View style={{ flex: 1 }}>
@@ -378,7 +379,7 @@ export default function ProfileHome() {
               : (profile.verificationStatus === "pending" ? "Your verification is under review." : "Verify your profile to build trust with other travelers")}
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        <Ionicons name="chevron-forward" size={18} color={palette.slate400} />
       </TouchableOpacity>
 
       {/* Photos */}
@@ -444,7 +445,7 @@ export default function ProfileHome() {
               </View>
             ))
           ) : (
-            <Text style={{ color: "#9CA3AF", fontSize: 14 }}>Select your interests</Text>
+            <Text style={{ color: palette.slate400, fontSize: 14 }}>Select your interests</Text>
           )}
         </View>
       </View>
@@ -465,7 +466,7 @@ export default function ProfileHome() {
               </View>
             ))
           ) : (
-            <Text style={{ color: "#9CA3AF", fontSize: 14 }}>No languages selected. Tap to choose.</Text>
+            <Text style={{ color: palette.slate400, fontSize: 14 }}>No languages selected. Tap to choose.</Text>
           )}
         </View>
       </View>
@@ -480,7 +481,7 @@ export default function ProfileHome() {
       <Modal visible={previewOpen} transparent animationType="fade" onRequestClose={() => setPreviewOpen(false)}>
         <View style={styles.previewOverlay}>
           <TouchableOpacity style={styles.previewClose} activeOpacity={0.92} onPress={() => setPreviewOpen(false)}>
-            <Ionicons name="close" size={22} color="#fff" />
+            <Ionicons name="close" size={22} color={palette.white} />
           </TouchableOpacity>
 
           {previewUri && <Image source={{ uri: previewUri }} style={styles.previewImg} resizeMode="contain" />}
@@ -495,7 +496,7 @@ export default function ProfileHome() {
                 setMenuOpen(true);
               }}
             >
-              <Ionicons name="pencil" size={22} color="#fff" />
+              <Ionicons name="pencil" size={22} color={palette.white} />
             </TouchableOpacity>
           )}
         </View>

@@ -122,6 +122,8 @@ export default function EditEventModal({
   const [mapReady, setMapReady] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [bannerUri, setBannerUri] = useState<string | null>(null);
+  const [meetupPoint, setMeetupPoint] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -159,6 +161,8 @@ export default function EditEventModal({
 
     setTitle(eTitle);
     setDescription(eDesc); // ✅ NEW
+    setMeetupPoint((event as any).meetupPoint || "");
+    setBannerUri((event as any).bannerUri || (event as any).bannerImage || null);
     setKind(eKind);
     setPriceText(eKind === "event_paid" ? ePrice : "");
     setDateISO(eDate);
@@ -279,6 +283,8 @@ export default function EditEventModal({
     capacity: number | null;
     attendance: number | null;
     creatorClerkId: string;
+    bannerUri?: string;
+    meetupPoint?: string;
   }) {
     const payload = {
       _id: args.eventId,
@@ -288,6 +294,8 @@ export default function EditEventModal({
         title: args.title,
         description: args.description, // ✅ NEW
         emoji: args.emoji,
+        bannerUri: args.bannerUri,
+        meetupPoint: args.meetupPoint,
         date: args.date ?? "",
         time: args.time ?? "",
         endDate: args.endDate ?? "",
@@ -443,6 +451,9 @@ export default function EditEventModal({
         capacity: capVal,
         attendance: capVal,
         creatorClerkId: userId,
+        meetupPoint: meetupPoint.trim(),
+        // only send the cover when it changed, so an existing one is never cleared by accident
+        bannerUri: bannerUri !== ((event as any).bannerUri || (event as any).bannerImage || null) ? bannerUri ?? "" : undefined,
       });
 
       onUpdated?.(updated?.event ?? updated);
@@ -470,6 +481,34 @@ export default function EditEventModal({
     } catch (e: any) {
       setErr(e?.message || "Failed to delete event.");
       setDeleting(false);
+    }
+  };
+
+  // tap or drag on the map: look the address up so city and country are filled in
+  const onMapMessage = async (e: any) => {
+    try {
+      const msg = JSON.parse(e.nativeEvent.data);
+      if (msg?.type === "ready") setMapReady(true);
+      if (msg?.type !== "picked" || !GOOGLE_KEY) return;
+      setErr(null);
+      setLocLoading(true);
+      setCoord({ lat: msg.lat, lng: msg.lng });
+      const geo = await reverseGeocode(GOOGLE_KEY, msg.lat, msg.lng);
+      const loc = geo?.formattedAddress && geo?.components?.length
+        ? buildLocationFromAddressComponents({ lat: msg.lat, lng: msg.lng, formattedAddress: geo.formattedAddress, placeId: geo.placeId, components: geo.components, source: "reverse_geocode" })
+        : null;
+      if (!loc?.city || !loc?.countryCode) {
+        setLocationPayload(null);
+        setSelectedAddress("");
+        setErr("Couldn't find an address there. Try another spot.");
+        return;
+      }
+      setSelectedAddress(geo!.formattedAddress);
+      setLocationPayload(loc);
+    } catch {
+      setErr("Something went wrong while picking that spot.");
+    } finally {
+      setLocLoading(false);
     }
   };
 
@@ -528,13 +567,15 @@ export default function EditEventModal({
       loadingSug={loadingSug}
       onPickSuggestion={handlePickSuggestion}
 
-      coord={coord}
       selectedAddress={selectedAddress}
 
       mapRef={mapRef}
       mapHtml={mapHtml}
-      mapReady={mapReady}
-      setMapReady={setMapReady}
+      onMapMessage={onMapMessage}
+      bannerUri={bannerUri}
+      setBannerUri={setBannerUri}
+      meetupPoint={meetupPoint}
+      setMeetupPoint={setMeetupPoint}
 
       GOOGLE_KEY={GOOGLE_KEY}
 

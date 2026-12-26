@@ -256,6 +256,7 @@
 //   inviteSub:{fontSize:12,fontWeight:"500",color:C.teal,marginTop:2},
 //   footer:{textAlign:"center",color:C.hint,fontSize:12,fontWeight:"600",marginTop:28},
 // });
+import { palette } from "../../../constants/theme";
 import React from "react";
 import { 
     View, Text, StyleSheet, TouchableOpacity, ScrollView, 
@@ -268,16 +269,16 @@ import * as Haptics from "expo-haptics";
 const { width: W } = Dimensions.get("window");
 
 const COLORS = {
-    purple: "#6366F1",
-    purpleBg: "#EEF2FF",
-    bg: "#F9FAFB",
-    card: "#FFFFFF",
-    text: "#111827",
-    muted: "#6B7280",
-    lightMuted: "#9CA3AF",
-    border: "#F3F4F6",
-    green: "#DCFCE7",
-    greenText: "#15803D",
+    purple: palette.violet600,
+    purpleBg: palette.violet50,
+    bg: palette.slate50,
+    card: palette.white,
+    text: palette.slate900,
+    muted: palette.slate500,
+    lightMuted: palette.slate400,
+    border: palette.slate100,
+    green: palette.green100,
+    greenText: palette.green800,
     font: "Outfit_500Medium",
     fontBold: "Outfit_700Bold",
     fontExtraBold: "Outfit_800ExtraBold",
@@ -286,22 +287,22 @@ const COLORS = {
 const SOCIAL_ITEMS = [
     { 
         icon: "people-outline" as const, 
-        iconBg: "#EEF2FF", iconColor: "#4F46E5", 
+        iconBg: palette.violet50, iconColor: palette.violet600, 
         label: "Friends & Following", hint: "Manage your connections", href: "/newApp/search" 
     },
     { 
         icon: "chatbox-outline" as const, 
-        iconBg: "#E0F2FE", iconColor: "#0284C7", 
+        iconBg: palette.violet100, iconColor: palette.violet700, 
         label: "Messages", hint: "View all conversations", href: "/newApp/chat" 
     },
     { 
         icon: "star-outline" as const, 
-        iconBg: "#FEF2F2", iconColor: "#DC2626", 
+        iconBg: palette.red50, iconColor: palette.red600, 
         label: "Your Events", hint: "Events you created or joined", href: "/newApp/mybookings" 
     },
     { 
         icon: "notifications-outline" as const, 
-        iconBg: "#FFF7ED", iconColor: "#EA580C", 
+        iconBg: palette.amber50, iconColor: palette.red600, 
         label: "Notifications", hint: "Activity on your events", href: "/newApp/mybookings" 
     },
 ];
@@ -383,14 +384,14 @@ export default function Social() {
 
                 <View style={S.statsGrid}>
                     <View style={S.statCard}>
-                        <View style={[S.statIconBox, { backgroundColor: "#EEF2FF" }]}>
-                            <Ionicons name="globe-outline" size={20} color="#4F46E5" />
+                        <View style={[S.statIconBox, { backgroundColor: palette.violet50 }]}>
+                            <Ionicons name="globe-outline" size={20} color={palette.violet600} />
                         </View>
                         <Text style={S.statLabel}>Global Community</Text>
                     </View>
                     <View style={S.statCard}>
-                        <View style={[S.statIconBox, { backgroundColor: "#FEF2F2" }]}>
-                            <Ionicons name="heart-outline" size={20} color="#DC2626" />
+                        <View style={[S.statIconBox, { backgroundColor: palette.red50 }]}>
+                            <Ionicons name="heart-outline" size={20} color={palette.red600} />
                         </View>
                         <Text style={S.statLabel}>Meetup Together</Text>
                     </View>
@@ -412,7 +413,7 @@ const S = StyleSheet.create({
     backBtn: {
         width: 42, height: 42, borderRadius: 14,
         alignItems: "center", justifyContent: "center",
-        backgroundColor: "#fff", borderWidth: 1, borderColor: COLORS.border,
+        backgroundColor: palette.white, borderWidth: 1, borderColor: COLORS.border,
     },
     headerTitle: { fontSize: 18, fontFamily: COLORS.fontExtraBold, color: COLORS.purple },
     content: { padding: 20, paddingBottom: 60 },
@@ -422,7 +423,7 @@ const S = StyleSheet.create({
     card: {
         backgroundColor: COLORS.card, borderRadius: 24, overflow: "hidden",
         borderWidth: 1, borderColor: COLORS.border, marginBottom: 20,
-        shadowColor: "#000", shadowOpacity: 0.03, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
+        shadowColor: palette.black, shadowOpacity: 0.03, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
     },
     row: {
         flexDirection: "row", alignItems: "center",
@@ -436,17 +437,17 @@ const S = StyleSheet.create({
         backgroundColor: COLORS.green, borderRadius: 24, padding: 24, marginBottom: 20,
     },
     inviteHeader: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8 },
-    inviteIconBg: { width: 36, height: 36, borderRadius: 10, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+    inviteIconBg: { width: 36, height: 36, borderRadius: 10, backgroundColor: palette.white, alignItems: "center", justifyContent: "center" },
     inviteTitle: { fontSize: 16, fontFamily: COLORS.fontExtraBold, color: COLORS.greenText },
     inviteSub: { fontSize: 13, fontFamily: COLORS.fontBold, color: COLORS.greenText, opacity: 0.8, lineHeight: 18, marginBottom: 16 },
     shareButton: {
         backgroundColor: COLORS.purple, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 20,
         alignSelf: "flex-start", shadowColor: COLORS.purple, shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
     },
-    shareText: { color: "#fff", fontSize: 14, fontFamily: COLORS.fontExtraBold },
+    shareText: { color: palette.white, fontSize: 14, fontFamily: COLORS.fontExtraBold },
     statsGrid: { flexDirection: "row", gap: 16, marginBottom: 40 },
     statCard: {
-        flex: 1, backgroundColor: "#fff", borderRadius: 24, padding: 20,
+        flex: 1, backgroundColor: palette.white, borderRadius: 24, padding: 20,
         alignItems: "center", justifyContent: "center", gap: 12,
         borderWidth: 1, borderColor: COLORS.border,
     },

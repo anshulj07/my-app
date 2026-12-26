@@ -337,231 +337,82 @@
 //   rowLayout:{flexDirection:"row",alignItems:"center"},
 //   footer:{textAlign:"center",color:C.hint,fontSize:12,fontWeight:"600",marginTop:30},
 // });
-import React, { useState } from "react";
-import { 
-    View, Text, StyleSheet, TouchableOpacity, ScrollView, 
-    SafeAreaView, Platform, Alert, ActivityIndicator, 
-    Dimensions 
-} from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { Alert, Text } from "react-native";
 import { useRouter } from "expo-router";
-import Constants from "expo-constants";
-import { useAuth } from "@clerk/clerk-expo";
-import { apiFetch } from "../../../lib/apiFetch";
-import * as Haptics from "expo-haptics";
-
-const { width: W } = Dimensions.get("window");
-
-const COLORS = {
-    purple: "#6366F1",
-    purpleBg: "#EEF2FF",
-    bg: "#F9FAFB",
-    card: "#FFFFFF",
-    text: "#111827",
-    muted: "#6B7280",
-    lightMuted: "#9CA3AF",
-    border: "#F3F4F6",
-    danger: "#EF4444",
-    dangerBg: "#FEF2F2",
-    font: "Outfit_500Medium",
-    fontBold: "Outfit_700Bold",
-    fontExtraBold: "Outfit_800ExtraBold",
-};
+import { useAuth, useUser } from "@clerk/clerk-expo";
+import { Screen, Group, Row, Loading, S } from "../../../components/profile/SettingsUI";
 
 export default function Security() {
-    const router = useRouter();
-    const { userId, signOut } = useAuth();
-    
-    const API_BASE = (Constants.expoConfig?.extra as any)?.apiBaseUrl as string | undefined;
-    const EVENT_API_KEY = (Constants.expoConfig?.extra as any)?.eventApiKey as string | undefined;
-    
-    const [deleting, setDeleting] = useState(false);
-    const [loggingOut, setLoggingOut] = useState(false);
+  const router = useRouter();
+  const { user } = useUser();
+  const { sessionId, signOut } = useAuth();
+  const [sessions, setSessions] = useState<any[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
-    const handleDelete = () => {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        Alert.alert(
-            "Delete Account", 
-            "This will permanently delete your account and all associated data. This action cannot be undone.", 
-            [
-                { text: "Cancel", style: "cancel" },
-                { 
-                    text: "Delete Forever", 
-                    style: "destructive", 
-                    onPress: async () => {
-                        setDeleting(true);
-                        try {
-                            if (API_BASE && userId) {
-                                await apiFetch(`${API_BASE}/api/users/delete-account`, { 
-                                    method: "DELETE", 
-                                    headers: { 
-                                        "Content-Type": "application/json", 
-                                        ...(EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : {}) 
-                                    }, 
-                                    body: JSON.stringify({ clerkUserId: userId }) 
-                                });
-                            }
-                        } catch {}
-                        finally {
-                            setDeleting(false);
-                            await signOut();
-                            router.replace("/sign-in" as any);
-                        }
-                    } 
-                },
-            ]
-        );
-    };
+  const load = useCallback(async () => {
+    if (!user) return;
+    try {
+      setFailed(false);
+      setSessions(await user.getSessions());
+    } catch {
+      setFailed(true);
+      setSessions([]);
+    }
+  }, [user?.id]);
 
-    const handleLogoutAll = () => {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        Alert.alert(
-            "Log Out All Devices", 
-            "Signs you out on all devices including this one. You will need to sign back in.", 
-            [
-                { text: "Cancel", style: "cancel" },
-                { 
-                    text: "Log Out All", 
-                    style: "destructive", 
-                    onPress: async () => {
-                        setLoggingOut(true);
-                        try {
-                            await signOut();
-                            router.replace("/sign-in" as any);
-                        } catch {}
-                        finally { setLoggingOut(false); }
-                    } 
-                },
-            ]
-        );
-    };
+  useEffect(() => { load(); }, [load]);
 
-    const SecurityBlock = ({ icon, label, children, onPress, danger = false, iconColor = COLORS.purple }: any) => (
-        <TouchableOpacity 
-            style={[S.block, danger && { borderColor: COLORS.danger + "30" }]} 
-            activeOpacity={onPress ? 0.8 : 1} 
-            onPress={() => {
-                if (onPress) {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    onPress();
-                }
-            }}
-            disabled={!onPress}
-        >
-            <View style={S.blockHeader}>
-                <View style={[S.iconCircle, { backgroundColor: (danger ? COLORS.danger : iconColor) + "10" }]}>
-                    <Ionicons name={icon} size={16} color={danger ? COLORS.danger : iconColor} />
-                </View>
-                <Text style={[S.blockLabel, danger && { color: COLORS.danger }]}>{label}</Text>
-            </View>
-            {children}
-        </TouchableOpacity>
-    );
+  const logoutAll = () => {
+    Alert.alert("Log out of all devices?", "Every device, including this one, will be signed out.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Log out all", style: "destructive",
+        onPress: async () => {
+          try {
+            const all = (await user?.getSessions()) ?? [];
+            await Promise.all(all.filter((s) => s.id !== sessionId).map((s) => s.revoke()));
+            await signOut();
+            router.replace("/(auth)/sign-in");
+          } catch {
+            Alert.alert("Couldn't log out everywhere", "Please try again.");
+            load();
+          }
+        },
+      },
+    ]);
+  };
 
-    return (
-        <SafeAreaView style={S.safe}>
-            <View style={S.headerRow}>
-                <TouchableOpacity onPress={() => router.back()} style={S.backBtn}>
-                    <Ionicons name="arrow-back" size={22} color={COLORS.purple} />
-                </TouchableOpacity>
-                <Text style={S.headerTitle}>Security</Text>
-                <View style={{ width: 42 }} />
-            </View>
+  return (
+    <Screen title="Security">
+      <Group title="Sign in">
+        <Row icon="key-outline" label={user?.passwordEnabled ? "Change password" : "Password"}
+          hint={user?.passwordEnabled ? "Use at least 8 characters" : "You sign in without a password"}
+          onPress={user?.passwordEnabled ? () => router.push("/profile/settings/ChangePassword") : undefined} last />
+      </Group>
 
-            <ScrollView 
-                style={S.container} 
-                contentContainerStyle={S.content} 
-                showsVerticalScrollIndicator={false}
-            >
-                <View style={S.intro}>
-                    <Text style={S.introH}>Account Safety</Text>
-                    <Text style={S.introS}>Manage your security preferences and active sessions.</Text>
-                </View>
+      <Text style={S.groupTitle}>Signed-in devices</Text>
+      {sessions === null ? <Loading /> : (
+        <Group>
+          {sessions.map((s, i) => {
+            const a = s.latestActivity ?? {};
+            const current = s.id === sessionId;
+            const when = s.lastActiveAt ? new Date(s.lastActiveAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
+            return (
+              <Row key={s.id} icon={a.isMobile ? "phone-portrait-outline" : "desktop-outline"}
+                label={a.browserName === "OkHttp" ? "Meetup app" : a.deviceType || a.browserName || "Device"}
+                hint={[a.city, a.country, current ? "" : when].filter(Boolean).join(" · ") || undefined}
+                value={current ? "This device" : undefined} last={i === sessions.length - 1} />
+            );
+          })}
+          {!sessions.length && <Row icon="alert-circle-outline" label={failed ? "Couldn't load devices" : "No devices found"} hint={failed ? "Tap to retry" : undefined} onPress={failed ? load : undefined} last />}
+        </Group>
+      )}
 
-                <View style={S.formArea}>
-                    <SecurityBlock icon="shield-checkmark-outline" label="Two-Factor Auth">
-                        <View style={S.rowLayout}>
-                            <View style={{ flex: 1 }}>
-                                <Text style={S.blockValue}>Managed Securely</Text>
-                                <Text style={S.blockHint}>Configure in your account dashboard</Text>
-                            </View>
-                            <Ionicons name="open-outline" size={18} color={COLORS.lightMuted} />
-                        </View>
-                    </SecurityBlock>
-
-                    <SecurityBlock 
-                        icon="lock-closed-outline" label="Login Activity" 
-                        onPress={() => Alert.alert("Login Activity", "View active sessions in your account dashboard.", [{ text: "OK" }])}
-                    >
-                        <View style={S.rowLayout}>
-                            <Text style={[S.blockValue, { flex: 1 }]}>Check active sessions</Text>
-                            <Ionicons name="chevron-forward" size={18} color={COLORS.lightMuted} />
-                        </View>
-                    </SecurityBlock>
-
-                    <SecurityBlock icon="exit-outline" label="Log Out All Devices" onPress={handleLogoutAll}>
-                        <View style={S.rowLayout}>
-                            {loggingOut ? (
-                                <ActivityIndicator color={COLORS.purple} style={{ flex: 1 }} />
-                            ) : (
-                                <>
-                                    <Text style={[S.blockValue, { flex: 1 }]}>Force sign out everywhere</Text>
-                                    <Ionicons name="chevron-forward" size={18} color={COLORS.lightMuted} />
-                                </>
-                            )}
-                        </View>
-                    </SecurityBlock>
-
-                    <SecurityBlock 
-                        icon="trash-outline" label="Danger Zone" 
-                        onPress={handleDelete} danger
-                    >
-                        {deleting ? (
-                            <ActivityIndicator color={COLORS.danger} />
-                        ) : (
-                            <Text style={[S.blockValue, { color: COLORS.danger }]}>Delete Account Permanently</Text>
-                        )}
-                    </SecurityBlock>
-                </View>
-
-                <View style={S.footerRow}>
-                    <Ionicons name="lock-closed-outline" size={14} color={COLORS.lightMuted} />
-                    <Text style={S.footer}>End-to-End Encrypted</Text>
-                </View>
-            </ScrollView>
-        </SafeAreaView>
-    );
+      <Group>
+        <Row icon="exit-outline" label="Log out of all devices" onPress={logoutAll} danger last />
+      </Group>
+    </Screen>
+  );
 }
-
-const S = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: COLORS.bg },
-    container: { flex: 1 },
-    headerRow: {
-        flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-        paddingHorizontal: 20, paddingTop: Platform.OS === "ios" ? 10 : 20, paddingBottom: 10,
-    },
-    backBtn: {
-        width: 42, height: 42, borderRadius: 14,
-        alignItems: "center", justifyContent: "center",
-        backgroundColor: "#fff", borderWidth: 1, borderColor: COLORS.border,
-    },
-    headerTitle: { fontSize: 18, fontFamily: COLORS.fontExtraBold, color: COLORS.purple },
-    content: { padding: 20, paddingBottom: 60 },
-    intro: { marginBottom: 32, paddingLeft: 2 },
-    introH: { fontSize: 32, fontFamily: COLORS.fontExtraBold, color: COLORS.text, letterSpacing: -0.5 },
-    introS: { fontSize: 14, fontFamily: COLORS.font, color: COLORS.muted, marginTop: 4, lineHeight: 20 },
-    formArea: { gap: 16 },
-    block: { 
-        backgroundColor: COLORS.card, borderRadius: 24, padding: 20, 
-        borderWidth: 1, borderColor: COLORS.border,
-        shadowColor: COLORS.purple, shadowOpacity: 0.03, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
-    },
-    blockHeader: { flexDirection: "row", alignItems: "center", marginBottom: 12, gap: 10 },
-    iconCircle: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-    blockLabel: { fontSize: 11, fontFamily: COLORS.fontExtraBold, color: COLORS.muted, textTransform: "uppercase", letterSpacing: 1 },
-    blockValue: { fontSize: 16, fontFamily: COLORS.fontBold, color: COLORS.text },
-    blockHint: { fontSize: 12, fontFamily: COLORS.font, color: COLORS.muted, marginTop: 2 },
-    rowLayout: { flexDirection: "row", alignItems: "center" },
-    footerRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 40 },
-    footer: { textAlign: "center", color: COLORS.lightMuted, fontSize: 13, fontFamily: COLORS.fontBold },
-});

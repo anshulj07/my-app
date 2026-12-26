@@ -1,3 +1,4 @@
+import { palette } from "../../constants/theme";
 import React, { useEffect, useState, useMemo } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
@@ -15,28 +16,28 @@ import RatingModal from "../../components/MyBookings/RatingModal";
 //  DESIGN TOKENS
 // ─────────────────────────────────────────────
 const C = {
-  bg:          "#FFFBF5",
-  card:        "#FFFFFF",
-  cardBorder:  "#F0EBE3",
-  inputBg:     "#FAF7F2",
-  ink:         "#1C1A17",
-  muted:       "#8A8278",
-  hint:        "#BCB6AD",
-  teal:        "#3ECFB2",
-  tealBg:      "#E8FAF7",
-  tealText:    "#1A7A6A",
-  amber:       "#F59E0B",
-  amberBg:     "#FFFBEB",
-  amberText:   "#92400E",
-  green:       "#34D399",
-  greenBg:     "#ECFDF5",
-  greenText:   "#065F46",
-  coral:       "#FF6F6F",
-  coralBg:     "#FFF0F0",
-  coralText:   "#C0392B",
-  blue:        "#60A5FA",
-  blueBg:      "#EFF6FF",
-  blueText:    "#1D4ED8",
+  bg:          palette.amber50,
+  card:        palette.white,
+  cardBorder:  palette.slate200,
+  inputBg:     palette.slate100,
+  ink:         palette.slate900,
+  muted:       palette.slate500,
+  hint:        palette.slate400,
+  teal:        palette.green700,
+  tealBg:      palette.green100,
+  tealText:    palette.green800,
+  amber:       palette.amber500,
+  amberBg:     palette.amber50,
+  amberText:   palette.red800,
+  green:       palette.green700,
+  greenBg:     palette.green50,
+  greenText:   palette.green900,
+  coral:       palette.red400,
+  coralBg:     palette.red50,
+  coralText:   palette.red600,
+  blue:        palette.violet600,
+  blueBg:      palette.slate100,
+  blueText:    palette.violet600,
 };
 
 const { width } = Dimensions.get("window");
@@ -206,7 +207,7 @@ export default function PastEventDetailScreen() {
 
           {isHost && event.kind === "paid" && (
             <View style={[S.statCard, { backgroundColor: C.greenBg, borderColor: C.green + "33" }]}>
-              <View style={[S.statIcon, { backgroundColor: "#FFF" }]}>
+              <View style={[S.statIcon, { backgroundColor: palette.white }]}>
                 <Ionicons name="wallet" size={20} color={C.green} />
               </View>
               <Text style={[S.statValue, { color: C.greenText }]}>₹{stats?.revenue.toFixed(0)}</Text>
@@ -345,8 +346,8 @@ export default function PastEventDetailScreen() {
 const S = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.bg },
-  loadingText: { marginTop: 16, color: C.muted, fontWeight: "600" },
-  errText: { fontSize: 18, color: C.ink, fontWeight: "800", marginBottom: 20 },
+  loadingText: { marginTop: 16, color: C.muted, fontFamily: "Outfit_600SemiBold" },
+  errText: { fontSize: 18, color: C.ink, fontFamily: "Outfit_800ExtraBold", marginBottom: 20 },
 
   header: {
     flexDirection: "row", alignItems: "center", gap: 16,
@@ -357,13 +358,13 @@ const S = StyleSheet.create({
     width: 44, height: 44, borderRadius: 12, borderWidth: 1.5, borderColor: C.cardBorder,
     alignItems: "center", justifyContent: "center", backgroundColor: C.inputBg,
   },
-  headerTitle: { fontSize: 18, fontWeight: "900", color: C.ink },
-  headerSub: { fontSize: 10, color: C.hint, fontWeight: "800", letterSpacing: 1 },
+  headerTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  headerSub: { fontSize: 10, color: C.hint, fontFamily: "Outfit_800ExtraBold", letterSpacing: 1 },
   roleBadge: {
     paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8,
     backgroundColor: C.blueBg, borderWidth: 1, borderColor: C.blue + "44",
   },
-  roleText: { color: C.blueText, fontSize: 10, fontWeight: "900" },
+  roleText: { color: C.blueText, fontSize: 10, fontFamily: "Outfit_800ExtraBold" },
 
   hero: {
     flexDirection: "row", alignItems: "center", gap: 20, padding: 20,
@@ -376,9 +377,9 @@ const S = StyleSheet.create({
   },
   heroEmoji: { fontSize: 36 },
   heroContent: { flex: 1 },
-  heroTitle: { fontSize: 22, fontWeight: "900", color: C.ink, marginBottom: 8 },
+  heroTitle: { fontSize: 22, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 8 },
   heroMeta: { flexDirection: "row", alignItems: "center", gap: 6 },
-  heroMetaText: { fontSize: 13, color: C.muted, fontWeight: "600" },
+  heroMetaText: { fontSize: 13, color: C.muted, fontFamily: "Outfit_600SemiBold" },
 
   statsGrid: { flexDirection: "row", gap: 12, padding: 20 },
   statCard: {
@@ -388,14 +389,14 @@ const S = StyleSheet.create({
   statIcon: {
     width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", marginBottom: 10,
   },
-  statValue: { fontSize: 20, fontWeight: "900", color: C.ink, marginBottom: 4 },
+  statValue: { fontSize: 20, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 4 },
   statTotal: { fontSize: 12, color: C.hint },
-  statLabel: { fontSize: 10, fontWeight: "800", color: C.muted, textTransform: "uppercase" },
+  statLabel: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: C.muted, textTransform: "uppercase" },
 
   section: { backgroundColor: C.card, paddingVertical: 24, paddingHorizontal: 20, marginBottom: 12 },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 },
-  sectionTitle: { fontSize: 14, fontWeight: "800", color: C.ink, textTransform: "uppercase", letterSpacing: 0.8 },
-  sectionCount: { fontSize: 12, color: C.hint, fontWeight: "700" },
+  sectionTitle: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.ink, textTransform: "uppercase", letterSpacing: 0.8 },
+  sectionCount: { fontSize: 12, color: C.hint, fontFamily: "Outfit_700Bold" },
 
   galleryScroll: { gap: 12 },
   galleryItem: { width: 140, height: 180, borderRadius: 20, overflow: "hidden", backgroundColor: C.inputBg },
@@ -403,13 +404,13 @@ const S = StyleSheet.create({
 
   ratingHub: { flexDirection: "row", alignItems: "center", gap: 24 },
   ratingBig: { alignItems: "center", gap: 4 },
-  ratingScore: { fontSize: 48, fontWeight: "900", color: C.ink },
+  ratingScore: { fontSize: 48, fontFamily: "Outfit_800ExtraBold", color: C.ink },
   starsRow: { flexDirection: "row", gap: 2 },
-  ratingCount: { fontSize: 12, color: C.hint, fontWeight: "700", marginTop: 4 },
+  ratingCount: { fontSize: 12, color: C.hint, fontFamily: "Outfit_700Bold", marginTop: 4 },
 
   breakdown: { flex: 1, gap: 8 },
   breakdownRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  breakdownStar: { fontSize: 11, fontWeight: "800", color: C.muted, width: 25 },
+  breakdownStar: { fontSize: 11, fontFamily: "Outfit_800ExtraBold", color: C.muted, width: 25 },
   barOuter: { flex: 1, height: 6, backgroundColor: C.inputBg, borderRadius: 3, overflow: "hidden" },
   barInner: { height: "100%", backgroundColor: C.amber, borderRadius: 3 },
 
@@ -417,7 +418,7 @@ const S = StyleSheet.create({
     backgroundColor: C.amberBg, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10,
     borderWidth: 1, borderColor: C.amber + "33",
   },
-  writeBtnText: { color: C.amberText, fontSize: 12, fontWeight: "800" },
+  writeBtnText: { color: C.amberText, fontSize: 12, fontFamily: "Outfit_800ExtraBold" },
 
   reviewFeed: { gap: 16 },
   reviewCard: {
@@ -429,26 +430,26 @@ const S = StyleSheet.create({
     width: 36, height: 36, borderRadius: 12, backgroundColor: C.teal,
     alignItems: "center", justifyContent: "center",
   },
-  avatarText:    { color: "#FFF", fontSize: 14, fontWeight: "900" },
+  avatarText:    { color: palette.white, fontSize: 14, fontFamily: "Outfit_800ExtraBold" },
   avatarImg:     { width: "100%", height: "100%" },
   verifiedBadge: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: C.tealBg, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: C.teal + "22" },
-  verifiedText:  { fontSize: 9, fontWeight: "900", color: C.tealText, textTransform: "uppercase", letterSpacing: 0.5 },
+  verifiedText:  { fontSize: 9, fontFamily: "Outfit_800ExtraBold", color: C.tealText, textTransform: "uppercase", letterSpacing: 0.5 },
 
-  reviewerName: { fontSize: 14, fontWeight: "800", color: C.ink },
+  reviewerName: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.ink },
   reviewDate: { fontSize: 11, color: C.hint, marginTop: 2 },
   revStars: { 
     flexDirection: "row", alignItems: "center", gap: 4, 
     backgroundColor: C.card, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8,
   },
-  revScore: { fontSize: 12, fontWeight: "900", color: C.ink },
+  revScore: { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: C.ink },
   reviewText: { fontSize: 14, color: C.muted, lineHeight: 20, fontStyle: "italic" },
   revImages: { marginTop: 12 },
   revImg: { width: 80, height: 80, borderRadius: 12, backgroundColor: C.hint },
 
   emptyReviews: { alignItems: "center", paddingVertical: 32 },
-  emptyTitle: { fontSize: 16, fontWeight: "800", color: C.ink, marginBottom: 4 },
+  emptyTitle: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 4 },
   emptySub: { fontSize: 13, color: C.muted, textAlign: "center" },
 
   backBtn: { marginTop: 20, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10, backgroundColor: C.teal },
-  backBtnText: { color: "#FFF", fontWeight: "800" },
+  backBtnText: { color: palette.white, fontFamily: "Outfit_800ExtraBold" },
 });

@@ -1,3 +1,4 @@
+import { palette } from "../../constants/theme";
 import React, { useEffect, useState } from "react";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -40,7 +41,7 @@ export default function EditEventPage() {
   if (loading) {
     return (
       <View style={s.center}>
-        <ActivityIndicator size="large" color="#6C63FF" />
+        <ActivityIndicator size="large" color={palette.violet600} />
       </View>
     );
   }
@@ -64,6 +65,6 @@ export default function EditEventPage() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FFFFFF" },
-  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#FFFFFF" }
+  container: { flex: 1, backgroundColor: palette.white },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: palette.white }
 });

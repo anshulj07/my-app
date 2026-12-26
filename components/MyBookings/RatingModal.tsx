@@ -1,3 +1,4 @@
+import { palette } from "../../constants/theme";
 import React, { useEffect, useRef, useState } from "react";
 import {
   View, Text, Image, Pressable, Animated,
@@ -13,20 +14,20 @@ import { generateReactNativeHelpers } from "@uploadthing/expo";
 //  DESIGN TOKENS (Local to Modal)
 // ─────────────────────────────────────────────
 const C = {
-  bg:          "#FFFBF5",
-  card:        "#FFFFFF",
-  cardBorder:  "#F0EBE3",
-  inputBg:     "#FAF7F2",
-  inputBorder: "#E8E0D5",
-  ink:         "#1C1A17",
-  muted:       "#8A8278",
-  hint:        "#BCB6AD",
-  amber:       "#F59E0B",
-  amberBg:     "#FFFBEB",
-  amberText:   "#92400E",
-  coral:       "#FF6F6F",
-  coralBg:     "#FFF0F0",
-  coralText:   "#C0392B",
+  bg:          palette.amber50,
+  card:        palette.white,
+  cardBorder:  palette.slate200,
+  inputBg:     palette.slate100,
+  inputBorder: palette.slate200,
+  ink:         palette.slate900,
+  muted:       palette.slate500,
+  hint:        palette.slate400,
+  amber:       palette.amber500,
+  amberBg:     palette.amber50,
+  amberText:   palette.red800,
+  coral:       palette.red400,
+  coralBg:     palette.red50,
+  coralText:   palette.red600,
 };
 const R = { card: 20, input: 14, pill: 999 };
 
@@ -185,7 +186,7 @@ export default function RatingModal({ visible, onClose, event }: RatingModalProp
                   <Text style={RT.headerSub}>Rate your experience</Text>
                 </View>
                 <TouchableOpacity onPress={onClose} style={RT.closeBtn}>
-                  <Text style={{ fontSize: 18, color: C.muted, fontWeight: "700" }}>×</Text>
+                  <Text style={{ fontSize: 18, color: C.muted, fontFamily: "Outfit_700Bold" }}>×</Text>
                 </TouchableOpacity>
               </View>
 
@@ -244,7 +245,7 @@ export default function RatingModal({ visible, onClose, event }: RatingModalProp
                 style={[RT.submitBtn, (stars === 0 || loading || uploading) && { opacity: 0.5 }]}
               >
                 {loading || uploading ? (
-                  <ActivityIndicator color="#FFF" />
+                  <ActivityIndicator color={palette.white} />
                 ) : (
                   <Text style={RT.submitText}>Submit Rating</Text>
                 )}
@@ -258,7 +259,7 @@ export default function RatingModal({ visible, onClose, event }: RatingModalProp
 }
 
 const RT = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(28,26,23,0.65)", justifyContent: "flex-end" },
+  overlay: { flex: 1, backgroundColor: "rgba(15,23,42,0.65)", justifyContent: "flex-end" },
   sheet: {
     backgroundColor: C.card,
     borderTopLeftRadius: 32, borderTopRightRadius: 32,
@@ -276,43 +277,43 @@ const RT = StyleSheet.create({
     backgroundColor: C.amberBg, borderWidth: 1.5, borderColor: C.amber + "55",
     alignItems: "center", justifyContent: "center",
   },
-  headerTitle: { fontSize: 16, fontWeight: "900", color: C.ink, letterSpacing: -0.3 },
-  headerSub:   { fontSize: 12, color: C.muted, fontWeight: "600", marginTop: 2 },
+  headerTitle: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.3 },
+  headerSub:   { fontSize: 12, color: C.muted, fontFamily: "Outfit_600SemiBold", marginTop: 2 },
   closeBtn: {
     width: 32, height: 32, borderRadius: 16,
     backgroundColor: C.inputBg, borderWidth: 1.5, borderColor: C.inputBorder,
     alignItems: "center", justifyContent: "center",
   },
-  starsLabel: { textAlign: "center", fontSize: 14, fontWeight: "700", color: C.muted, marginBottom: 16, height: 20 },
+  starsLabel: { textAlign: "center", fontSize: 14, fontFamily: "Outfit_700Bold", color: C.muted, marginBottom: 16, height: 20 },
   starsRow:   { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: 24 },
   star:       { fontSize: 38 },
   input: {
     backgroundColor: C.inputBg, borderRadius: R.input, borderWidth: 1.5, borderColor: C.inputBorder,
-    padding: 14, color: C.ink, fontSize: 14, fontWeight: "600", minHeight: 80,
+    padding: 14, color: C.ink, fontSize: 14, fontFamily: "Outfit_600SemiBold", minHeight: 80,
     textAlignVertical: "top", marginBottom: 6,
   },
-  charCount: { textAlign: "right", color: C.hint, fontSize: 11, fontWeight: "600", marginBottom: 20 },
+  charCount: { textAlign: "right", color: C.hint, fontSize: 11, fontFamily: "Outfit_600SemiBold", marginBottom: 20 },
   submitBtn: {
     height: 54, borderRadius: R.pill, backgroundColor: C.amber,
     alignItems: "center", justifyContent: "center",
     shadowColor: C.amber, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 6,
   },
-  submitText: { color: "#FFF", fontSize: 16, fontWeight: "900" },
+  submitText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_800ExtraBold" },
   imageSection: { marginBottom: 20 },
   imageHeader:  { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  imageTitle:   { fontSize: 13, fontWeight: "800", color: C.ink, textTransform: "uppercase", letterSpacing: 0.5 },
-  imageLimit:   { fontSize: 12, fontWeight: "700", color: C.hint },
+  imageTitle:   { fontSize: 13, fontFamily: "Outfit_800ExtraBold", color: C.ink, textTransform: "uppercase", letterSpacing: 0.5 },
+  imageLimit:   { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.hint },
   imageScroll:  { gap: 12 },
   addPhotoBtn: {
     width: 70, height: 70, borderRadius: 16,
     backgroundColor: C.inputBg, borderWidth: 1.5, borderColor: C.inputBorder, borderStyle: "dashed",
     alignItems: "center", justifyContent: "center",
   },
-  addPhotoText: { fontSize: 10, fontWeight: "800", color: C.muted, marginTop: 4 },
+  addPhotoText: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: C.muted, marginTop: 4 },
   imagePreview: { width: 70, height: 70, borderRadius: 16, overflow: "hidden" },
   previewImg:   { width: "100%", height: "100%" },
-  removeImgBtn: { position: "absolute", top: 2, right: 2, backgroundColor: "#FFF", borderRadius: 10 },
+  removeImgBtn: { position: "absolute", top: 2, right: 2, backgroundColor: palette.white, borderRadius: 10 },
   successState: { alignItems: "center", paddingVertical: 40, gap: 12 },
-  successTitle: { color: C.ink, fontSize: 22, fontWeight: "900" },
-  successSub:   { color: C.muted, fontSize: 14, fontWeight: "600", textAlign: "center" },
+  successTitle: { color: C.ink, fontSize: 22, fontFamily: "Outfit_800ExtraBold" },
+  successSub:   { color: C.muted, fontSize: 14, fontFamily: "Outfit_600SemiBold", textAlign: "center" },
 });

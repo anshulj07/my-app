@@ -1,4 +1,5 @@
 // app/(auth)/sign-in.tsx
+import { palette } from "../../constants/theme";
 import { useState } from "react";
 import {
   View,
@@ -77,7 +78,7 @@ export default function SignInScreen() {
               onPress={() => setShowEmailLogin(false)}
               hitSlop={10}
             >
-              <Ionicons name="close" size={20} color="#666" />
+              <Ionicons name="close" size={20} color={palette.slate600} />
             </TouchableOpacity>
 
             <Text style={styles.loginTitle}>Welcome back</Text>
@@ -93,7 +94,7 @@ export default function SignInScreen() {
                   autoCorrect={false}
                   keyboardType="email-address"
                   placeholder="example@email.com"
-                  placeholderTextColor="#aaa"
+                  placeholderTextColor={palette.slate400}
                   style={styles.fieldInput}
                 />
               </View>
@@ -106,7 +107,7 @@ export default function SignInScreen() {
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPw}
-                  placeholderTextColor="#aaa"
+                  placeholderTextColor={palette.slate400}
                   style={[styles.fieldInput, { flex: 1 }]}
                 />
                 <TouchableOpacity
@@ -117,7 +118,7 @@ export default function SignInScreen() {
                   <Ionicons
                     name={showPw ? "eye-off-outline" : "eye-outline"}
                     size={20}
-                    color="#888"
+                    color={palette.slate500}
                   />
                 </TouchableOpacity>
               </View>
@@ -131,7 +132,7 @@ export default function SignInScreen() {
               style={[styles.emailActionBtn, !canSubmit && { opacity: 0.5 }]}
             >
               {submitting ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={palette.white} />
               ) : (
                 <Text style={styles.emailActionBtnText}>Log in</Text>
               )}
@@ -141,7 +142,7 @@ export default function SignInScreen() {
               style={styles.switchLink}
               onPress={() => { setShowEmailLogin(false); router.push("/(auth)/sign-up"); }}
             >
-              <Text style={styles.switchLinkText}>Don't have an account? <Text style={{ color: "#2D1F4B", fontWeight: "700" }}>Sign up</Text></Text>
+              <Text style={styles.switchLinkText}>Don't have an account? <Text style={{ color: palette.violet900, fontFamily: "Outfit_700Bold" }}>Sign up</Text></Text>
             </TouchableOpacity>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -162,11 +163,11 @@ export default function SignInScreen() {
       {/* Multi-stop gradient: barely dark at top → fully dark at bottom */}
       <LinearGradient
         colors={[
-          "rgba(8,4,20,0.08)",
-          "rgba(8,4,20,0)",
-          "rgba(8,4,20,0.55)",
-          "rgba(8,4,20,0.88)",
-          "rgba(8,4,20,0.97)",
+          "rgba(11,17,32,0.08)",
+          "rgba(11,17,32,0)",
+          "rgba(11,17,32,0.55)",
+          "rgba(11,17,32,0.88)",
+          "rgba(11,17,32,0.97)",
         ]}
         locations={[0, 0.18, 0.52, 0.75, 1]}
         style={StyleSheet.absoluteFill}
@@ -218,7 +219,7 @@ export default function SignInScreen() {
             activeOpacity={0.85}
             onPress={() => Alert.alert("Coming soon", "Apple sign-in not yet configured.")}
           >
-            <Ionicons name="logo-apple" size={20} color="#fff" />
+            <Ionicons name="logo-apple" size={20} color={palette.white} />
             <Text style={styles.appleBtnText}>Continue with Apple</Text>
           </TouchableOpacity>
 
@@ -235,7 +236,7 @@ export default function SignInScreen() {
             activeOpacity={0.85}
             onPress={() => router.push("/(auth)/sign-up")}
           >
-            <Ionicons name="mail-outline" size={18} color="#fff" />
+            <Ionicons name="mail-outline" size={18} color={palette.white} />
             <Text style={styles.signUpEmailBtnText}>Sign up with email</Text>
           </TouchableOpacity>
 
@@ -255,7 +256,7 @@ export default function SignInScreen() {
 
 const styles = StyleSheet.create({
   // ── Landing ────────────────────────────────────────────────────────────────
-  safe: { flex: 1, backgroundColor: "#080414" },
+  safe: { flex: 1, backgroundColor: palette.slate950 },
   heroImage: {
     position: "absolute",
     top: 0,
@@ -284,12 +285,12 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.95)",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#A855F7",
+    shadowColor: palette.violet600,
     shadowOpacity: 0.45,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
   },
-  logoLetter: { color: "#4A3268", fontWeight: "900", fontSize: 20 },
+  logoLetter: { color: palette.violet900, fontFamily: "Outfit_800ExtraBold", fontSize: 20 },
   logoTextWrap: { flexDirection: "row", alignItems: "baseline", gap: 1 },
   logoTextMy: {
     color: "rgba(255,255,255,0.65)",
@@ -298,8 +299,8 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   logoTextApp: {
-    color: "#fff",
-    fontWeight: "900",
+    color: palette.white,
+    fontFamily: "Outfit_800ExtraBold",
     fontSize: 22,
     letterSpacing: -0.5,
   },
@@ -319,24 +320,24 @@ const styles = StyleSheet.create({
   taglineEyebrow: {
     color: "rgba(255,255,255,0.5)",
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     letterSpacing: 6,
   },
   taglineHero: {
-    color: "#fff",
+    color: palette.white,
     fontSize: 68,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     fontStyle: "italic",
     letterSpacing: -3,
     lineHeight: 70,
-    textShadowColor: "#C084FC",
+    textShadowColor: palette.violet400,
     textShadowRadius: 48,
     textShadowOffset: { width: 0, height: 0 },
   },
   taglineSub: {
     color: "rgba(255,255,255,0.55)",
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: "Outfit_500Medium",
     letterSpacing: 0.2,
     marginTop: 4,
   },
@@ -358,12 +359,12 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     alignItems: "center",
     justifyContent: "center",
   },
-  googleG: { color: "#4285F4", fontWeight: "900", fontSize: 12 },
-  googleBtnText: { color: "#fff", fontWeight: "600", fontSize: 15 },
+  googleG: { color: "#4285F4", fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
+  googleBtnText: { color: palette.white, fontFamily: "Outfit_600SemiBold", fontSize: 15 },
 
   appleBtn: {
     height: 52,
@@ -376,7 +377,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 10,
   },
-  appleBtnText: { color: "#fff", fontWeight: "600", fontSize: 15 },
+  appleBtnText: { color: palette.white, fontFamily: "Outfit_600SemiBold", fontSize: 15 },
 
   orRow: {
     flexDirection: "row",
@@ -385,20 +386,20 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   orLine: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.18)" },
-  orText: { color: "rgba(255,255,255,0.4)", fontWeight: "600", fontSize: 12 },
+  orText: { color: "rgba(255,255,255,0.4)", fontFamily: "Outfit_600SemiBold", fontSize: 12 },
 
   signUpEmailBtn: {
     height: 52,
     borderRadius: 14,
-    backgroundColor: "#2D1F4B",
+    backgroundColor: palette.violet900,
     borderWidth: 1,
-    borderColor: "rgba(168,85,247,0.35)",
+    borderColor: "rgba(124,58,237,0.35)",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
   },
-  signUpEmailBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+  signUpEmailBtnText: { color: palette.white, fontFamily: "Outfit_700Bold", fontSize: 15 },
 
   logInLink: {
     alignItems: "center",
@@ -407,17 +408,17 @@ const styles = StyleSheet.create({
   },
   logInLinkText: {
     color: "rgba(255,255,255,0.5)",
-    fontWeight: "500",
+    fontFamily: "Outfit_500Medium",
     fontSize: 14,
   },
   logInLinkBold: {
     color: "rgba(255,255,255,0.9)",
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     textDecorationLine: "underline",
   },
 
   // ── Email login form ───────────────────────────────────────────────────────
-  safeLight: { flex: 1, backgroundColor: "#f5f5f5" },
+  safeLight: { flex: 1, backgroundColor: palette.slate100 },
   loginPage: {
     flexGrow: 1,
     paddingHorizontal: 24,
@@ -428,29 +429,29 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#e0e0e0",
+    backgroundColor: palette.slate200,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 24,
   },
   loginTitle: {
     fontSize: 28,
-    fontWeight: "800",
-    color: "#111",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.slate950,
     marginBottom: 6,
     letterSpacing: -0.5,
   },
   loginSubtitle: {
     fontSize: 15,
-    color: "#666",
+    color: palette.slate600,
     marginBottom: 36,
     lineHeight: 22,
   },
   fieldGroup: { marginBottom: 20 },
   fieldLabel: {
     fontSize: 15,
-    fontWeight: "700",
-    color: "#111",
+    fontFamily: "Outfit_700Bold",
+    color: palette.slate950,
     marginBottom: 8,
   },
   fieldWrap: {
@@ -459,28 +460,28 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 28,
     borderWidth: 1,
-    borderColor: "#ddd",
-    backgroundColor: "#fff",
+    borderColor: palette.slate300,
+    backgroundColor: palette.white,
     paddingHorizontal: 18,
   },
   fieldInput: {
     flex: 1,
-    color: "#111",
+    color: palette.slate950,
     fontSize: 15,
     paddingVertical: 0,
   },
   eyeBtn: { paddingLeft: 8 },
-  errText: { color: "#e53935", fontSize: 13, marginBottom: 14, marginLeft: 4 },
+  errText: { color: palette.red600, fontSize: 13, marginBottom: 14, marginLeft: 4 },
   emailActionBtn: {
     height: 52,
     borderRadius: 28,
-    backgroundColor: "#2D1F4B",
+    backgroundColor: palette.violet900,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 8,
     marginBottom: 16,
   },
-  emailActionBtnText: { color: "#fff", fontWeight: "700", fontSize: 16 },
+  emailActionBtnText: { color: palette.white, fontFamily: "Outfit_700Bold", fontSize: 16 },
   switchLink: { alignItems: "center", paddingVertical: 6 },
-  switchLinkText: { fontSize: 14, color: "#888" },
+  switchLinkText: { fontSize: 14, color: palette.slate500 },
 });

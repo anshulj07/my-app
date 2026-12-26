@@ -1,4 +1,5 @@
 // app/(onboarding)/photos.tsx — Step 6 of 6
+import { palette } from "../../constants/theme";
 import React, { useState } from "react";
 import {
   View,
@@ -152,7 +153,7 @@ export default function PhotosScreen() {
         <Image source={heroImage} style={{ width, height: HEADER_FULL }} resizeMode="cover" />
         <View style={[styles.headerInner, { paddingTop: insets.top + 12 }]}>
           <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-            <Ionicons name="chevron-back" size={20} color="#fff" />
+            <Ionicons name="chevron-back" size={20} color={palette.white} />
           </TouchableOpacity>
           <View style={styles.photoDotsRow}>
             {Array.from({ length: MAX_PHOTOS }, (_, i) => (
@@ -183,13 +184,13 @@ export default function PhotosScreen() {
         >
           {isUploading ? (
             <>
-              <ActivityIndicator color="#6B46C1" style={{ marginRight: 10 }} />
+              <ActivityIndicator color={palette.violet600} style={{ marginRight: 10 }} />
               <Text style={styles.uploadBtnText}>Uploading…</Text>
             </>
           ) : (
             <>
               <View style={styles.uploadIconCircle}>
-                <Ionicons name="add" size={22} color="#fff" />
+                <Ionicons name="add" size={22} color={palette.white} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.uploadBtnText}>
@@ -197,7 +198,7 @@ export default function PhotosScreen() {
                 </Text>
                 <Text style={styles.uploadBtnSub}>{uploaded.length}/{MAX_PHOTOS} photos added</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#aaa" />
+              <Ionicons name="chevron-forward" size={18} color={palette.slate400} />
             </>
           )}
         </TouchableOpacity>
@@ -206,7 +207,7 @@ export default function PhotosScreen() {
         {uploaded.length === 0 ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyIconCircle}>
-              <Ionicons name="images-outline" size={32} color="#C5B8E8" />
+              <Ionicons name="images-outline" size={32} color={palette.violet300} />
             </View>
             <Text style={styles.emptyTitle}>No photos yet</Text>
             <Text style={styles.emptySub}>
@@ -229,7 +230,7 @@ export default function PhotosScreen() {
                   disabled={saving || isUploading}
                   style={styles.removeBtn}
                 >
-                  <Ionicons name="close" size={14} color="#fff" />
+                  <Ionicons name="close" size={14} color={palette.white} />
                 </TouchableOpacity>
               </View>
             ))}
@@ -238,7 +239,7 @@ export default function PhotosScreen() {
 
         {uploaded.length > 0 && uploaded.length < MIN_PHOTOS && (
           <View style={styles.hintBox}>
-            <Ionicons name="information-circle-outline" size={16} color="#6B46C1" />
+            <Ionicons name="information-circle-outline" size={16} color={palette.violet600} />
             <Text style={styles.hintText}>
               Add {MIN_PHOTOS - uploaded.length} more photo{MIN_PHOTOS - uploaded.length > 1 ? "s" : ""} to continue
             </Text>
@@ -256,7 +257,7 @@ export default function PhotosScreen() {
           style={[styles.cta, !canFinish && styles.ctaDisabled]}
         >
           {saving ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={palette.white} />
           ) : (
             <Text style={styles.ctaText}>
               {uploaded.length < MIN_PHOTOS
@@ -273,7 +274,7 @@ export default function PhotosScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#3D2875" },
+  safe: { flex: 1, backgroundColor: palette.violet900 },
 
   header: {
     overflow: "hidden",
@@ -304,11 +305,11 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: "rgba(255,255,255,0.3)",
   },
-  photoDotFilled: { backgroundColor: "#fff" },
+  photoDotFilled: { backgroundColor: palette.white },
 
   content: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     marginTop: -20,
@@ -320,21 +321,21 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#6B46C1",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 26,
-    fontWeight: "800",
-    color: "#111",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: "#666",
+    color: palette.slate600,
     lineHeight: 21,
     marginBottom: 20,
   },
@@ -342,10 +343,10 @@ const styles = StyleSheet.create({
   uploadBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FAFAFA",
+    backgroundColor: palette.slate50,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#E5E0F5",
+    borderColor: palette.violet100,
     padding: 16,
     marginBottom: 20,
   },
@@ -353,20 +354,20 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: "#5B3FA0",
+    backgroundColor: palette.violet700,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
   },
-  uploadBtnText: { fontSize: 15, fontWeight: "700", color: "#111" },
-  uploadBtnSub: { fontSize: 12, color: "#999", marginTop: 2 },
+  uploadBtnText: { fontSize: 15, fontFamily: "Outfit_700Bold", color: palette.slate950 },
+  uploadBtnSub: { fontSize: 12, color: palette.slate400, marginTop: 2 },
 
   emptyState: {
     alignItems: "center",
-    backgroundColor: "#FAFAFA",
+    backgroundColor: palette.slate50,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: "#E5E0F5",
+    borderColor: palette.violet100,
     borderStyle: "dashed",
     padding: 36,
     marginBottom: 20,
@@ -376,15 +377,15 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: "#EDE8F8",
+    backgroundColor: palette.violet100,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
   },
-  emptyTitle: { fontSize: 15, fontWeight: "700", color: "#333" },
+  emptyTitle: { fontSize: 15, fontFamily: "Outfit_700Bold", color: palette.slate800 },
   emptySub: {
     fontSize: 13,
-    color: "#888",
+    color: palette.slate500,
     textAlign: "center",
     lineHeight: 18,
     maxWidth: 260,
@@ -401,7 +402,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: 14,
     overflow: "hidden",
-    backgroundColor: "#EDE8F8",
+    backgroundColor: palette.violet100,
     position: "relative",
   },
   thumbImg: { width: "100%", height: "100%" },
@@ -409,12 +410,12 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 6,
     left: 6,
-    backgroundColor: "#5B3FA0",
+    backgroundColor: palette.violet700,
     borderRadius: 6,
     paddingHorizontal: 7,
     paddingVertical: 3,
   },
-  mainBadgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
+  mainBadgeText: { color: palette.white, fontSize: 10, fontFamily: "Outfit_700Bold" },
   removeBtn: {
     position: "absolute",
     top: 6,
@@ -431,39 +432,39 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "#EDE8F8",
+    backgroundColor: palette.violet100,
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: "#C5B8E8",
+    borderColor: palette.violet300,
   },
-  hintText: { fontSize: 13, color: "#5B3FA0", flex: 1, lineHeight: 18 },
+  hintText: { fontSize: 13, color: palette.violet700, flex: 1, lineHeight: 18 },
 
-  errText: { color: "#EF4444", fontSize: 13, marginBottom: 14 },
+  errText: { color: palette.red600, fontSize: 13, marginBottom: 14 },
 
   footer: {
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     paddingHorizontal: 24,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F0EDF8",
+    borderTopColor: palette.violet100,
     alignItems: "center",
   },
   cta: {
     width: "100%",
     height: 54,
     borderRadius: 14,
-    backgroundColor: "#5B3FA0",
+    backgroundColor: palette.violet700,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 10,
   },
-  ctaDisabled: { backgroundColor: "#C5B8E8" },
-  ctaText: { color: "#fff", fontWeight: "800", fontSize: 16 },
+  ctaDisabled: { backgroundColor: palette.violet300 },
+  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
   footerNote: {
     fontSize: 12,
-    color: "#aaa",
+    color: palette.slate400,
     textAlign: "center",
     lineHeight: 18,
   },

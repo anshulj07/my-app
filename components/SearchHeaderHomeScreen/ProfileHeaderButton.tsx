@@ -80,6 +80,7 @@
 //   img: { width: "100%", height: "100%" },
 // });
 // components/SearchHeaderHomeScreen/ProfileHeaderButton.tsx
+import { palette } from "../../constants/theme";
 import React, { useCallback, useState } from "react";
 import { TouchableOpacity, Image, StyleSheet, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -88,9 +89,9 @@ import Constants from "expo-constants";
 import { useUser } from "@clerk/clerk-expo";
 import { apiFetch } from "../../lib/apiFetch";
 
-const TEAL     = "#54cf3e";
-const TEAL_BG  = "#E8FAF7";
-const TEAL_44  = "#3ECFB244";
+const TEAL     = palette.violet600;
+const TEAL_BG  = palette.violet50;
+const TEAL_44  = "#7C3AED55";
 
 export default function ProfileHeaderButton({ size = 44 }: { size?: number }) {
   const router = useRouter();
@@ -139,7 +140,7 @@ export default function ProfileHeaderButton({ size = 44 }: { size?: number }) {
           height: size,
           borderRadius: r,
           // teal ring when avatar loaded, soft ring otherwise
-          borderColor: avatarUri ? TEAL_44 : "rgba(240,235,227,0.9)",
+          borderColor: avatarUri ? TEAL_44 : "rgba(226,232,240,0.9)",
           backgroundColor: avatarUri ? "transparent" : TEAL_BG,
         },
       ]}

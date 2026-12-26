@@ -1,14 +1,15 @@
+import { palette } from "../../constants/theme";
 import { StyleSheet } from "react-native";
 
 export const COLORS = {
-  bg: "#F7F8F4",
-  card: "#FFFFFF",
-  text: "#191919",
-  muted: "#888888",
-  brand: "#6C63FF",
-  brandSoft: "#EEF2FF",
-  ring: "#E0E7FF",
-  danger: "#FF4B6E",
+  bg: palette.green50,
+  card: palette.white,
+  text: palette.slate900,
+  muted: palette.slate500,
+  brand: palette.violet600,
+  brandSoft: palette.violet50,
+  ring: palette.violet100,
+  danger: palette.violet600,
 };
 
 export const styles = StyleSheet.create({
@@ -42,7 +43,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: COLORS.card,
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.08,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -74,10 +75,10 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.ring,
   },
-  percentTxt: { color: COLORS.brand, fontWeight: "800", fontSize: 12 },
+  percentTxt: { color: COLORS.brand, fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
 
-  nameTxt: { marginTop: 14, fontSize: 28, fontWeight: "900", color: COLORS.text },
-  metaTxt: { marginTop: 6, fontSize: 12, color: COLORS.muted, fontWeight: "700" },
+  nameTxt: { marginTop: 14, fontSize: 28, fontFamily: "Outfit_800ExtraBold", color: COLORS.text },
+  metaTxt: { marginTop: 6, fontSize: 12, color: COLORS.muted, fontFamily: "Outfit_700Bold" },
 
   handlePill: {
     marginTop: 10,
@@ -87,12 +88,12 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 999,
     backgroundColor: COLORS.brand,
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.08,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
   },
-  handleTxt: { color: "#fff", fontWeight: "800", marginLeft: 8, fontSize: 16 },
+  handleTxt: { color: palette.white, fontFamily: "Outfit_800ExtraBold", marginLeft: 8, fontSize: 16 },
 
   cardRow: {
     marginTop: 18,
@@ -103,8 +104,8 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#F3F4F6",
-    shadowColor: "#000",
+    borderColor: palette.slate100,
+    shadowColor: palette.black,
     shadowOpacity: 0.06,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
@@ -120,7 +121,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.ring,
   },
-  cardTitle: { fontSize: 16, fontWeight: "900", color: COLORS.text },
+  cardTitle: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: COLORS.text },
   cardSub: { marginTop: 2, fontSize: 13, color: COLORS.muted },
 
   sectionCard: {
@@ -130,15 +131,15 @@ export const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#F3F4F6",
-    shadowColor: "#000",
+    borderColor: palette.slate100,
+    shadowColor: palette.black,
     shadowOpacity: 0.06,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
   },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sectionTitle: { fontSize: 18, fontWeight: "900", color: COLORS.text },
-  sectionBodyTxt: { marginTop: 10, color: "#374151", fontSize: 15, lineHeight: 20 },
+  sectionTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: COLORS.text },
+  sectionBodyTxt: { marginTop: 10, color: palette.slate700, fontSize: 15, lineHeight: 20 },
 
   showMoreBtn: {
     flexDirection: "row",
@@ -150,7 +151,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.ring,
   },
-  showMoreTxt: { color: COLORS.brand, fontWeight: "900", fontSize: 13, marginRight: 6 },
+  showMoreTxt: { color: COLORS.brand, fontFamily: "Outfit_800ExtraBold", fontSize: 13, marginRight: 6 },
 
   // Photos
   photosGrid: { marginTop: 12 },
@@ -178,7 +179,7 @@ export const styles = StyleSheet.create({
   photoSmallImg: { width: "100%", height: 120, borderRadius: 16 },
   photoSmall: { height: 120 },
 
-  addPhotoTxt: { marginTop: 8, color: COLORS.brand, fontWeight: "900" },
+  addPhotoTxt: { marginTop: 8, color: COLORS.brand, fontFamily: "Outfit_800ExtraBold" },
 
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", marginTop: 12 },
   chip: {
@@ -191,7 +192,7 @@ export const styles = StyleSheet.create({
     marginRight: 10,
     marginBottom: 10,
   },
-  chipTxt: { color: COLORS.text, fontWeight: "700" },
+  chipTxt: { color: COLORS.text, fontFamily: "Outfit_700Bold" },
 
   logoutBtn: {
     marginTop: 18,
@@ -200,7 +201,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
   },
-  logoutTxt: { color: COLORS.brand, fontWeight: "900", fontSize: 16, marginLeft: 8 },
+  logoutTxt: { color: COLORS.brand, fontFamily: "Outfit_800ExtraBold", fontSize: 16, marginLeft: 8 },
 
   // Preview modal
   previewOverlay: {
@@ -227,7 +228,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.brand,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.2,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -248,7 +249,7 @@ export const styles = StyleSheet.create({
   },
   menuTitle: {
     fontSize: 18,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     color: COLORS.text,
     marginBottom: 20,
     textAlign: "center",
@@ -258,7 +259,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: palette.slate100,
   },
   menuItemLast: {
     borderBottomWidth: 0,
@@ -266,7 +267,7 @@ export const styles = StyleSheet.create({
   menuLabel: {
     marginLeft: 14,
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     color: COLORS.text,
   },
   menuLabelDelete: {
@@ -277,11 +278,11 @@ export const styles = StyleSheet.create({
     paddingVertical: 16,
     alignItems: "center",
     borderRadius: 16,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: palette.slate100,
   },
   menuCancelTxt: {
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: COLORS.muted,
   },
 });

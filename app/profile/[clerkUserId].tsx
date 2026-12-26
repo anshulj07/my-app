@@ -1,10 +1,15 @@
 // app/profile/[clerkUserId].tsx
+import { palette } from "../../constants/theme";
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  View, Text, Image, ScrollView, ActivityIndicator,
-  Dimensions, StatusBar, Platform, RefreshControl,
-  TouchableOpacity, Modal, StyleSheet,
+  View, Text, ScrollView, ActivityIndicator,
+  Dimensions, RefreshControl,
+  TouchableOpacity, Modal, StyleSheet, Share,
 } from "react-native";
+import { Image } from "expo-image";
+import { StatusBar } from "expo-status-bar";
+import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Constants from "expo-constants";
 import { useAuth } from "@clerk/clerk-expo";
@@ -12,18 +17,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { apiFetch } from "../../lib/apiFetch";
 
 const { width: W } = Dimensions.get("window");
-const C = {
-  bg: "#F7F8F4",
-  white: "#FFFFFF",
-  ink: "#191919",
-  muted: "#888888",
-  brand: "#6C63FF",
-  brandSoft: "#EEF2FF",
-  border: "#EEEEEE",
-  ring: "#E0E7FF",
-  card: "#FFFFFF",
-  star: "#F5A623",
-};
+const C = { brand: palette.violet600, muted: palette.slate500, ink: palette.slate900, star: palette.amber500 };
 
 type UserProfile = {
   clerkUserId: string;
@@ -37,6 +31,8 @@ type UserProfile = {
   rating?: number;
   eventsHosted?: number;
   totalAttendees?: number;
+  reviewsCount?: number;
+  city?: string;
 
   isVerified?: boolean;
 };
@@ -44,6 +40,7 @@ type UserProfile = {
 export default function PublicProfileScreen() {
   const router = useRouter();
   const { userId } = useAuth();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ clerkUserId: string; name?: string; imageUrl?: string }>();
   const targetId = String(params.clerkUserId || "");
   const initialName = String(params.name || "");
@@ -82,6 +79,8 @@ export default function PublicProfileScreen() {
         rating: json?.rating ?? 0,
         eventsHosted: json?.eventsHosted ?? 0,
         totalAttendees: json?.totalAttendees ?? 0,
+        reviewsCount: json?.reviewsCount ?? 0,
+        city: json?.city || "",
 
         isVerified: !!json?.isVerified,
       });
@@ -102,141 +101,128 @@ export default function PublicProfileScreen() {
   useEffect(() => { load(); }, [load]);
   const onRefresh = useCallback(() => { setRefreshing(true); load(); }, [load]);
 
-  const TOP_PAD = (Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) : 0) + 8;
-  const getSafeUri = (val: any) => {
-    if (typeof val === "string") return val;
-    return (val as any)?.url || "";
-  };
-
+  const getSafeUri = (val: any): string => (typeof val === "string" ? val : val?.url || "");
   const avatarUri = getSafeUri(profile?.avatar) ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.name || "U")}&background=6C63FF&color=fff&size=200`;
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.name || "U")}&background=7c3aed&color=fff&size=200`;
 
   if (loading && !profile) {
     return (
-      <View style={[S.root, S.center, { paddingTop: TOP_PAD }]}>
-        <StatusBar barStyle="dark-content" />
+      <View style={[S.root, S.center]}>
         <ActivityIndicator color={C.brand} size="large" />
       </View>
     );
   }
 
-  const photos = Array.isArray(profile?.photos) ? profile!.photos : [];
+  const photos = (profile?.photos || []).map(getSafeUri).filter(Boolean);
+  const stats = [
+    { label: profile?.reviewsCount ? `${profile.reviewsCount} reviews` : "Rating", value: profile?.rating ? profile.rating.toFixed(1) : "New", star: !!profile?.rating },
+    { label: "Events hosted", value: String(profile?.eventsHosted ?? 0) },
+    { label: "Attendees", value: String(profile?.totalAttendees ?? 0) },
+  ];
+  const share = () => Share.share({ message: `${profile?.name}${profile?.username ? ` (@${profile.username})` : ""}` }).catch(() => {});
 
   return (
-    <View style={[S.root, { paddingTop: TOP_PAD }]}>
-      <StatusBar barStyle="dark-content" />
-
-      {/* ── Top Bar ── */}
-      <View style={S.topBar}>
-        <TouchableOpacity onPress={() => router.back()} style={S.topBarBtn} hitSlop={12}>
-          <Ionicons name="arrow-back" size={24} color={C.ink} />
-        </TouchableOpacity>
-        <Text style={S.topBarTitle} numberOfLines={1}>Profile</Text>
-        <TouchableOpacity style={S.topBarBtn} hitSlop={12}>
-          <Ionicons name="share-outline" size={24} color={C.ink} />
-        </TouchableOpacity>
-      </View>
-
+    <View style={S.root}>
+      <StatusBar style="light" />
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.brand} />}
-        contentContainerStyle={{ paddingBottom: 60 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       >
-        {/* ── Header ── */}
-        <View style={S.header}>
-          <TouchableOpacity activeOpacity={0.9} onPress={() => setPreviewPhoto(avatarUri)} style={S.avatarOuter}>
-            <View style={S.avatarRing}>
-              <Image source={{ uri: avatarUri }} style={S.avatar} />
-            </View>
-            {profile?.isVerified && (
-              <View style={S.verifyBadge}>
-                <Ionicons name="checkmark" size={12} color="#fff" />
-              </View>
-            )}
+        <LinearGradient colors={[palette.violet400, palette.violet600]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: insets.top + 120 }} />
+
+        <View style={S.body}>
+          <TouchableOpacity activeOpacity={0.9} onPress={() => setPreviewPhoto(avatarUri)} style={S.avatarWrap}>
+            <Image source={{ uri: avatarUri }} style={S.avatar} contentFit="cover" transition={150} />
           </TouchableOpacity>
 
-          <Text style={S.nameTxt}>{profile?.name || "User"}</Text>
-          <Text style={S.handleTxt}>@{profile?.username || "username"}</Text>
-
-          {/* Stats Row */}
-          <View style={S.statsRow}>
-            <View style={S.statItem}>
-              <View style={S.statValRow}>
-                <Ionicons name="star" size={14} color={C.star} style={{ marginRight: 4 }} />
-                <Text style={S.statVal}>{(profile?.rating || 0).toFixed(1)}</Text>
-              </View>
-              <Text style={S.statLab}>Rating</Text>
-            </View>
-            <View style={S.statDiv} />
-            <View style={S.statItem}>
-              <Text style={S.statVal}>{profile?.eventsHosted ?? 0}</Text>
-              <Text style={S.statLab}>Events</Text>
-            </View>
-            <View style={S.statDiv} />
-            <View style={S.statItem}>
-              <Text style={S.statVal}>{profile?.totalAttendees ?? 0}</Text>
-              <Text style={S.statLab}>Attendees</Text>
-            </View>
+          <View style={S.nameRow}>
+            <Text style={S.name} numberOfLines={1}>{profile?.name || "User"}</Text>
+            {profile?.isVerified && <Ionicons name="checkmark-circle" size={20} color={C.brand} />}
           </View>
-        </View>
+          <Text style={S.handle}>
+            {[profile?.username && `@${profile.username}`, profile?.city].filter(Boolean).join("  ·  ")}
+          </Text>
+          {isOwnProfile && <Text style={S.you}>This is your public profile</Text>}
 
-        {/* ── About Section ── */}
-        <View style={S.card}>
-          <Text style={S.cardTitle}>About</Text>
-          <Text style={S.aboutTxt}>{profile?.about || "No bio yet."}</Text>
-        </View>
-
-        {/* ── Interests Section ── */}
-        {(profile?.interests?.length ?? 0) > 0 && (
-          <View style={S.card}>
-            <Text style={S.cardTitle}>Interests</Text>
-            <View style={S.chips}>
-              {profile!.interests!.map(tag => (
-                <View key={tag} style={S.chip}>
-                  <Text style={S.chipTxt}>{tag}</Text>
+          <View style={S.stats}>
+            {stats.map((st, i) => (
+              <View key={st.label} style={[S.stat, i > 0 && S.statLine]}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  {st.star && <Ionicons name="star" size={16} color={C.star} />}
+                  <Text style={S.statValue}>{st.value}</Text>
                 </View>
-              ))}
-            </View>
+                <Text style={S.statLabel}>{st.label}</Text>
+              </View>
+            ))}
           </View>
-        )}
 
-        {/* ── Moments (Photos) Section ── */}
-        <View style={S.card}>
-          <View style={S.cardHeaderRow}>
-            <Text style={S.cardTitle}>Moments</Text>
-            <Text style={S.metaTxt}>{photos.length} photos</Text>
-          </View>
-          {photos.length === 0 ? (
-            <View style={S.emptyPhotos}>
-              <Ionicons name="images-outline" size={32} color={C.brand} style={{ opacity: 0.2 }} />
-              <Text style={S.metaTxt}>No moments yet</Text>
-            </View>
-          ) : (
-            <View style={S.photoGrid}>
-              {photos.map((uri, i) => (
-                <TouchableOpacity
-                  key={`${uri}-${i}`}
-                  activeOpacity={0.88}
-                  onPress={() => setPreviewPhoto(getSafeUri(uri))}
-                  style={S.photoCard}
-                >
-                  <Image source={{ uri: getSafeUri(uri) }} style={S.photoImg} />
-                </TouchableOpacity>
-              ))}
-            </View>
+          {!!profile?.about && (
+            <>
+              <Text style={S.section}>About</Text>
+              <Text style={S.about}>{profile.about}</Text>
+            </>
+          )}
+
+          {!!profile?.interests?.length && (
+            <>
+              <Text style={S.section}>Interests</Text>
+              <View style={S.chips}>
+                {profile.interests.map((tag) => (
+                  <View key={tag} style={S.chip}><Text style={S.chipText}>{tag}</Text></View>
+                ))}
+              </View>
+            </>
+          )}
+
+          {!!profile?.languages?.length && (
+            <>
+              <Text style={S.section}>Speaks</Text>
+              <View style={S.chips}>
+                {profile.languages.map((l) => (
+                  <View key={l} style={[S.chip, S.chipPlain]}><Text style={[S.chipText, { color: C.ink }]}>{l}</Text></View>
+                ))}
+              </View>
+            </>
+          )}
+
+          {photos.length > 0 && (
+            <>
+              <Text style={S.section}>Moments</Text>
+              <View style={S.grid}>
+                {photos.map((uri, i) => (
+                  <TouchableOpacity key={`${uri}-${i}`} activeOpacity={0.88} onPress={() => setPreviewPhoto(uri)} style={S.photo}>
+                    <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          )}
+
+          {!profile?.about && !profile?.interests?.length && !photos.length && !err && (
+            <Text style={S.empty}>{profile?.name} hasn't added profile details yet.</Text>
+          )}
+          {err && (
+            <TouchableOpacity onPress={onRefresh}><Text style={[S.empty, { color: palette.red600 }]}>{err}. Tap to retry.</Text></TouchableOpacity>
           )}
         </View>
-
-        {err && <Text style={S.errTxt}>{err}</Text>}
       </ScrollView>
 
-      {/* ── Photo Preview ── */}
+      <View style={[S.topBar, { top: insets.top + 8 }]}>
+        <TouchableOpacity style={S.round} onPress={() => router.back()} accessibilityLabel="Back">
+          <Ionicons name="arrow-back" size={22} color={C.ink} />
+        </TouchableOpacity>
+        <TouchableOpacity style={S.round} onPress={share} accessibilityLabel="Share">
+          <Ionicons name="share-social-outline" size={20} color={C.ink} />
+        </TouchableOpacity>
+      </View>
+
       <Modal visible={!!previewPhoto} transparent animationType="fade" onRequestClose={() => setPreviewPhoto(null)}>
         <View style={S.previewOverlay}>
-          <TouchableOpacity style={S.previewClose} onPress={() => setPreviewPhoto(null)}>
-            <Ionicons name="close" size={24} color="#fff" />
+          <TouchableOpacity style={S.previewClose} onPress={() => setPreviewPhoto(null)} accessibilityLabel="Close">
+            <Ionicons name="close" size={24} color={palette.white} />
           </TouchableOpacity>
-          {previewPhoto && <Image source={{ uri: previewPhoto }} style={S.previewImg} resizeMode="contain" />}
+          {previewPhoto && <Image source={{ uri: previewPhoto }} style={S.previewImg} contentFit="contain" />}
         </View>
       </Modal>
     </View>
@@ -244,76 +230,32 @@ export default function PublicProfileScreen() {
 }
 
 const S = StyleSheet.create({
-  root:   { flex: 1, backgroundColor: C.bg },
+  root: { flex: 1, backgroundColor: palette.white },
   center: { alignItems: "center", justifyContent: "center" },
-
-  topBar: {
-    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    paddingHorizontal: 16, paddingVertical: 12,
-  },
-  topBarBtn:   { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  topBarTitle: { fontSize: 17, fontWeight: "800", color: C.ink },
-
-  header: { alignItems: "center", marginTop: 10, paddingHorizontal: 20 },
-  avatarOuter: { position: "relative" },
-  avatarRing: {
-    width: 130, height: 130, borderRadius: 65,
-    borderWidth: 4, borderColor: C.brand,
-    padding: 4, alignItems: "center", justifyContent: "center",
-  },
-  avatar: { width: "100%", height: "100%", borderRadius: 60 },
-  verifyBadge: {
-    position: "absolute", bottom: 4, right: 4,
-    width: 24, height: 24, borderRadius: 12,
-    backgroundColor: C.brand, borderWidth: 2, borderColor: "#fff",
-    alignItems: "center", justifyContent: "center",
-  },
-
-  nameTxt: { fontSize: 26, fontWeight: "900", color: C.ink, marginTop: 16 },
-  handleTxt: { fontSize: 14, color: C.brand, fontWeight: "700", marginTop: 4 },
-
-  statsRow: {
-    flexDirection: "row", alignItems: "center",
-    marginTop: 24, paddingVertical: 16,
-    width: "100%", backgroundColor: "#fff",
-    borderRadius: 24,
-    shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 3,
-  },
-  statItem: { flex: 1, alignItems: "center" },
-  statValRow: { flexDirection: "row", alignItems: "center" },
-  statVal: { fontSize: 18, fontWeight: "900", color: C.ink },
-  statLab: { fontSize: 11, fontWeight: "700", color: C.muted, marginTop: 2, textTransform: "uppercase", letterSpacing: 0.4 },
-  statDiv: { width: 1, height: 30, backgroundColor: "#F0F0F0" },
-
-  card: {
-    marginTop: 16, marginHorizontal: 20,
-    backgroundColor: "#fff", borderRadius: 28,
-    padding: 24,
-    shadowColor: "#000", shadowOpacity: 0.03, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2,
-  },
-  cardHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
-  cardTitle: { fontSize: 18, fontWeight: "900", color: C.ink, marginBottom: 12 },
-  aboutTxt: { fontSize: 15, color: "#4B5563", lineHeight: 22, fontWeight: "500" },
-
+  topBar: { position: "absolute", left: 16, right: 16, flexDirection: "row", justifyContent: "space-between" },
+  round: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.92)" },
+  body: { marginTop: -24, paddingHorizontal: 20, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: palette.white },
+  avatarWrap: { alignSelf: "center", marginTop: -54, width: 112, height: 112, borderRadius: 56, borderWidth: 4, borderColor: palette.white, backgroundColor: palette.violet100, overflow: "hidden" },
+  avatar: { width: "100%", height: "100%" },
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12 },
+  name: { flexShrink: 1, fontSize: 24, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  handle: { marginTop: 2, textAlign: "center", fontSize: 14, fontFamily: "Outfit_500Medium", color: C.muted },
+  you: { marginTop: 6, textAlign: "center", fontSize: 12, fontFamily: "Outfit_700Bold", color: C.brand },
+  stats: { flexDirection: "row", marginTop: 18, paddingVertical: 14, borderRadius: 20, backgroundColor: palette.slate50 },
+  stat: { flex: 1, alignItems: "center" },
+  statLine: { borderLeftWidth: 1, borderLeftColor: palette.slate200 },
+  statValue: { fontSize: 20, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  statLabel: { marginTop: 2, fontSize: 12, fontFamily: "Outfit_500Medium", color: C.muted },
+  section: { marginTop: 24, marginBottom: 10, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  about: { fontSize: 15, lineHeight: 23, fontFamily: "Outfit_400Regular", color: palette.slate700 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    paddingHorizontal: 16, paddingVertical: 10,
-    backgroundColor: C.brandSoft, borderRadius: 16,
-  },
-  chipTxt: { fontSize: 13, fontWeight: "700", color: C.brand },
-
-  photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  photoCard: { 
-    width: (W - 88 - 12) / 2, aspectRatio: 0.8, borderRadius: 18, overflow: "hidden",
-    backgroundColor: "#F3F4F6", borderWidth: 1, borderColor: "rgba(0,0,0,0.02)"
-  },
-  photoImg:  { width: "100%", height: "100%" },
-
-  emptyPhotos: { alignItems: "center", paddingVertical: 20 },
-  metaTxt: { fontSize: 12, color: C.muted, fontWeight: "700" },
-  errTxt:  { color: "red", textAlign: "center", marginTop: 20 },
-
+  chip: { paddingHorizontal: 14, height: 36, borderRadius: 999, justifyContent: "center", backgroundColor: palette.violet50 },
+  chipPlain: { backgroundColor: palette.slate100 },
+  chipText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.brand },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  photo: { width: (W - 40 - 10) / 2, aspectRatio: 1, borderRadius: 18, overflow: "hidden", backgroundColor: palette.slate100 },
+  empty: { marginTop: 32, textAlign: "center", fontSize: 14, fontFamily: "Outfit_500Medium", color: C.muted },
   previewOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.95)", justifyContent: "center", alignItems: "center" },
-  previewImg:     { width: "100%", height: "80%" },
-  previewClose:   { position: "absolute", top: 50, right: 20, padding: 10 },
+  previewImg: { width: "100%", height: "80%" },
+  previewClose: { position: "absolute", top: 50, right: 20, padding: 10 },
 });

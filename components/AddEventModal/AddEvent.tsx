@@ -1,7 +1,7 @@
 
 // components/AddEventModal/AddEvent.tsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Dimensions, Keyboard, Alert } from "react-native";
+import { Dimensions, Keyboard, Alert, Platform } from "react-native";
 import { Modalize } from "react-native-modalize";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
@@ -38,8 +38,8 @@ export default function AddEventModal({
   defaultIsRecurring?: boolean;
 }) {
   const sheetRef = useRef<Modalize>(null);
+  const backRef = useRef<(() => void) | null>(null);
   const mapRef = useRef<WebView>(null);
-  const initialCenterRef = useRef<{ lat: number; lng: number }>(DEFAULT_CENTER);
 
   const { userId } = useAuth();
   const { user } = useUser();
@@ -57,6 +57,7 @@ export default function AddEventModal({
   const [priceText, setPriceText] = useState("");
 
   const [description, setDescription] = useState("");
+  const [meetupPoint, setMeetupPoint] = useState("");
   const [dateISO, setDateISO] = useState("");
   const [time24, setTime24] = useState("");
   const [endDateISO, setEndDateISO] = useState("");
@@ -104,20 +105,26 @@ export default function AddEventModal({
         .then(data => setIsVerified(data?.profile?.verificationStatus === "verified" || data?.profile?.verification?.idVerified))
         .catch(e => console.log("Failed to fetch profile verification:", e));
     }
-    if (visible && !userLoc) {
-      (async () => {
-        try {
-          const { status } = await Location.requestForegroundPermissionsAsync();
-          if (status === "granted") {
-            const cur = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-            setUserLoc({ lat: cur.coords.latitude, lng: cur.coords.longitude });
-          }
-        } catch (e) {
-          console.warn("Failed to get user location on mount:", e);
-        }
-      })();
+  }, [visible, userId, API_BASE]);
+
+  // GPS: the map only ever opens on a real position, never on a default city
+  const [gpsDenied, setGpsDenied] = useState(false);
+  const autoPicked = useRef(false);
+  const locate = async () => {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") { setGpsDenied(true); return; }
+      setGpsDenied(false);
+      const last = await Location.getLastKnownPositionAsync().catch(() => null);
+      if (last) setUserLoc({ lat: last.coords.latitude, lng: last.coords.longitude });
+      const cur = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      setUserLoc({ lat: cur.coords.latitude, lng: cur.coords.longitude });
+    } catch (e) {
+      console.warn("Failed to get user location:", e);
+      setGpsDenied(true);
     }
-  }, [visible, userId, API_BASE, userLoc]);
+  };
+  useEffect(() => { if (visible) locate(); else autoPicked.current = false; }, [visible]);
 
   // ✅ When defaultKind changes (user picks event vs service), update kind
   useEffect(() => {
@@ -201,6 +208,7 @@ export default function AddEventModal({
             if (data.priceText) setPriceText(data.priceText);
             if (data.joinPolicy) setJoinPolicy(data.joinPolicy);
             if (data.description) setDescription(data.description);
+            if (data.meetupPoint) setMeetupPoint(data.meetupPoint);
             if (data.dateISO) setDateISO(data.dateISO);
             if (data.time24) setTime24(data.time24);
             if (data.endDateISO) setEndDateISO(data.endDateISO);
@@ -235,7 +243,7 @@ export default function AddEventModal({
         dateISO, time24, endDateISO, endTime24,
         limitEnabled, capacityText,
         bookingWindowDays, dailyCapacityText, recurringSchedule,
-        coord, selectedAddress, locationPayload, bannerUri, query
+        coord, selectedAddress, locationPayload, bannerUri, query, meetupPoint
       };
       AsyncStorage.setItem(draftKey, JSON.stringify(draftData)).catch(() => {});
     }, 1000);
@@ -245,7 +253,7 @@ export default function AddEventModal({
     dateISO, time24, endDateISO, endTime24,
     limitEnabled, capacityText,
     bookingWindowDays, dailyCapacityText, recurringSchedule,
-    coord, selectedAddress, locationPayload, bannerUri, query,
+    coord, selectedAddress, locationPayload, bannerUri, query, meetupPoint,
     visible, draftLoaded, draftKey
   ]);
 
@@ -255,18 +263,15 @@ export default function AddEventModal({
   }, [visible]);
 
   useEffect(() => {
-    if (visible) initialCenterRef.current = coord ?? initialCenterRef.current ?? DEFAULT_CENTER;
-  }, [visible]);
-
-  useEffect(() => {
     const t = setTimeout(() => {
       if (!GOOGLE_KEY) return;
       const q = query.trim();
-      if (!q) { setSuggestions([]); return; }
+      // a picked place fills the box with its address; searching that again would reopen the list
+      if (!q || q === selectedAddress.trim()) { setSuggestions([]); return; }
       fetchAutocomplete({ key: GOOGLE_KEY, q, setLoading: setLoadingSug, setList: setSuggestions, setErr });
     }, 250);
     return () => clearTimeout(t);
-  }, [query, GOOGLE_KEY]);
+  }, [query, GOOGLE_KEY, selectedAddress]);
 
   useEffect(() => {
     if (!mapReady || !coord) return;
@@ -274,7 +279,7 @@ export default function AddEventModal({
   }, [coord, mapReady]);
 
   const hardReset = () => {
-    setTitle(""); setKind(isRecurringFlow ? "event_free" : defaultKind); setPriceText(""); setDescription(""); setJoinPolicy("open");
+    setTitle(""); setKind(isRecurringFlow ? "event_free" : defaultKind); setPriceText(""); setDescription(""); setMeetupPoint(""); setJoinPolicy("open");
     setDateISO(""); setTime24(""); setEndDateISO(""); setEndTime24(""); setLimitEnabled(false); setCapacityText("");
     setShowWhen(false); setDateOpen(false); setTimeOpen(false);
     setEndDateOpen(false); setEndTimeOpen(false);
@@ -313,7 +318,11 @@ export default function AddEventModal({
   const onMapMessage = async (e: any) => {
     try {
       const msg = JSON.parse(e.nativeEvent.data);
-      if (msg?.type === "ready") setMapReady(true);
+      if (msg?.type === "ready") {
+        setMapReady(true);
+        // the map is rebuilt each time this step opens, so put the pin back
+        if (coord) mapRef.current?.postMessage(JSON.stringify({ type: "setMarker", lat: coord.lat, lng: coord.lng }));
+      }
       if (msg?.type === "picked" && typeof msg.lat === "number" && typeof msg.lng === "number") {
         const picked = { lat: msg.lat, lng: msg.lng };
         setCoord(picked); setSuggestions([]); setErr(null);
@@ -358,6 +367,7 @@ export default function AddEventModal({
       isRecurring: isRecurringFlow,
       title: title.trim(),
       description: description.trim(), emoji,
+      meetupPoint: meetupPoint.trim(),
       bannerUri: bannerUri || "",
       creatorClerkId: userId,
       creatorName: `${user?.firstName || ""} ${user?.lastName || ""}`.trim() || user?.username || "Local Host",
@@ -436,9 +446,10 @@ export default function AddEventModal({
       const ev = created?.event;
       onCreate(ev ? { ...ev, distanceKm: created?.distanceKm } : { title: title.trim(), lat: coord?.lat ?? DEFAULT_CENTER.lat, lng: coord?.lng ?? DEFAULT_CENTER.lng, emoji, distanceKm: created?.distanceKm });
       sheetRef.current?.close();
+      const live = ev?.status === "active";
       Alert.alert(
-        "Under Review", 
-        "Your event has been submitted and is waiting for review. It will be live soon!"
+        live ? "Published" : "Under Review",
+        live ? "Your event is live on the map." : "Your event has been submitted and is waiting for review. It will be live soon!"
       );
     } catch (e: any) {
       setErr(e?.message || "Something went wrong. Please try again.");
@@ -446,7 +457,16 @@ export default function AddEventModal({
     }
   };
 
-  const mapHtml = useMemo(() => makeGoogleMapHtml(GOOGLE_KEY, initialCenterRef.current), [GOOGLE_KEY]);
+  const mapCenter = coord ?? userLoc;
+  const hasCenter = !!mapCenter;
+  const mapHtml = useMemo(() => (mapCenter ? makeGoogleMapHtml(GOOGLE_KEY, mapCenter) : ""), [GOOGLE_KEY, hasCenter]);
+
+  // start the event at the host's current position; they can still search or move the pin
+  useEffect(() => {
+    if (!visible || !draftLoaded || !userLoc || coord || query || autoPicked.current) return;
+    autoPicked.current = true;
+    onMapMessage({ nativeEvent: { data: JSON.stringify({ type: "picked", ...userLoc }) } });
+  }, [visible, draftLoaded, userLoc, coord]);
   const TOP_GAP = 48;
 
   return (
@@ -459,18 +479,23 @@ export default function AddEventModal({
       modalStyle={styles.modal}
       handleStyle={styles.handle}
       overlayStyle={styles.overlay}
-      keyboardAvoidingBehavior="padding"
-      scrollViewProps={{ keyboardShouldPersistTaps: "handled", showsVerticalScrollIndicator: false }}
+      keyboardAvoidingBehavior={Platform.OS === "ios" ? "padding" : undefined}
+      scrollViewProps={{ keyboardShouldPersistTaps: "always", showsVerticalScrollIndicator: false, scrollEnabled: false }}
       panGestureEnabled={false}
       closeOnOverlayTap={false}
       reactModalProps={{
         presentationStyle: "overFullScreen",
         statusBarTranslucent: true,
         animationType: "fade",
-        onRequestClose: () => { },
+        onRequestClose: () => backRef.current?.(),
       }}
     >
       <AddEventFields
+        backRef={backRef}
+        gpsDenied={gpsDenied}
+        onRetryGps={locate}
+        height={H - TOP_GAP - 19}
+        onUseCurrentLocation={userLoc ? () => onMapMessage({ nativeEvent: { data: JSON.stringify({ type: "picked", ...userLoc }) } }) : undefined}
         isRecurringFlow={isRecurringFlow}
         userLoc={userLoc}
         isVerified={isVerified}
@@ -491,6 +516,7 @@ export default function AddEventModal({
         priceCents={priceCents}
         showDetails={false} setShowDetails={() => {}}
         description={description} setDescription={setDescription}
+        meetupPoint={meetupPoint} setMeetupPoint={setMeetupPoint}
         limitEnabled={limitEnabled}
         setLimitEnabled={(v) => { setLimitEnabled(v); if (!v) setCapacityText(""); setErr(null); }}
         capacityText={capacityText}

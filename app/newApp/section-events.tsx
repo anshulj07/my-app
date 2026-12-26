@@ -8,6 +8,7 @@
 //   • Full-width event cards with image area, badge, title, rating,
 //     location, description, time chips, From price + Book
 
+import { palette } from "../../constants/theme";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
@@ -28,23 +29,23 @@ import type { EventPin } from "../../components/Map/MapView";
 const { width: SW } = Dimensions.get("window");
 
 const C = {
-  bg:       "#F5F4F0",
-  white:    "#FFFFFF",
-  green:    "#22C55E",
-  greenLt:  "#E6F5EE",
-  ink:      "#191919",
-  ink2:     "#3A3A3A",
-  muted:    "#888888",
-  border:   "#E0E0E0",
+  bg:       palette.slate100,
+  white:    palette.white,
+  green:    palette.green700,
+  greenLt:  palette.green100,
+  ink:      palette.slate900,
+  ink2:     palette.slate700,
+  muted:    palette.slate500,
+  border:   palette.slate200,
   badge:    "rgba(0,0,0,0.58)",   // dark translucent badge on image
-  red:      "#FF4B6E",
-  star:     "#F59E0B",
-  sortActive:"#F59E0B",
+  red:      palette.violet600,
+  star:     palette.amber500,
+  sortActive:palette.amber500,
 };
 
 const PALETTES = [
-  "#C8E0D3", "#C2D9EE", "#EDD4C8",
-  "#DED0EE", "#EDE0CA", "#C2DDE8",
+  palette.green200, palette.violet200, palette.red200,
+  palette.violet200, palette.amber200, palette.violet300,
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -74,8 +75,8 @@ const SB = StyleSheet.create({
     backgroundColor: C.white, borderWidth: 1.5, borderColor: C.border,
   },
   btnActive: { backgroundColor: C.green, borderColor: C.green },
-  txt:       { fontSize: 12, fontWeight: "700", color: C.muted },
-  txtActive: { color: "#fff", fontWeight: "800" },
+  txt:       { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.muted },
+  txtActive: { color: palette.white, fontFamily: "Outfit_800ExtraBold" },
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -139,7 +140,7 @@ function EventCard({ ev, idx, wished, onWish, onPress }: {
           {/* Heart button top-right */}
           <TouchableOpacity style={EC.heartBtn} onPress={handleWish} hitSlop={12} activeOpacity={0.8}>
             <Animated.View style={{ transform: [{ scale: heartScale }] }}>
-              <Ionicons name={wished ? "heart" : "heart-outline"} size={18} color={wished ? C.red : "#555"} />
+              <Ionicons name={wished ? "heart" : "heart-outline"} size={18} color={wished ? C.red : palette.slate600} />
             </Animated.View>
           </TouchableOpacity>
 
@@ -209,7 +210,7 @@ const EC = StyleSheet.create({
   wrap: { marginBottom: 16 },
   card: {
     backgroundColor: C.white, borderRadius: 20, overflow: "hidden",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 4 },
+    shadowColor: palette.black, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.09, shadowRadius: 14, elevation: 4,
   },
   imgArea: {
@@ -223,7 +224,7 @@ const EC = StyleSheet.create({
     width: 34, height: 34, borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.90)",
     alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 1 },
+    shadowColor: palette.black, shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.12, shadowRadius: 3, elevation: 2,
   },
   badge: {
@@ -231,38 +232,38 @@ const EC = StyleSheet.create({
     backgroundColor: C.badge, borderRadius: 8,
     paddingHorizontal: 12, paddingVertical: 5,
   },
-  badgeTxt: { color: "#fff", fontSize: 12, fontWeight: "800" },
+  badgeTxt: { color: palette.white, fontSize: 12, fontFamily: "Outfit_800ExtraBold" },
 
   details: { padding: 16 },
 
   titleRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 6 },
-  title:    { flex: 1, fontSize: 18, fontWeight: "900", color: C.ink, letterSpacing: -0.3, lineHeight: 24 },
+  title:    { flex: 1, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.3, lineHeight: 24 },
   ratingWrap:{ flexDirection: "row", alignItems: "center", gap: 2, flexShrink: 0 },
-  ratingTxt: { fontSize: 12, fontWeight: "700", color: C.muted },
+  ratingTxt: { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.muted },
 
   locRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 8 },
-  locTxt: { fontSize: 12, fontWeight: "600", color: C.muted },
+  locTxt: { fontSize: 12, fontFamily: "Outfit_600SemiBold", color: C.muted },
 
   desc: { fontSize: 13, lineHeight: 19, color: C.ink2, marginBottom: 12 },
 
   chipRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   chip: {
     flexDirection: "row", alignItems: "center", gap: 5,
-    backgroundColor: "#F3F3F3", borderRadius: 999,
+    backgroundColor: palette.slate100, borderRadius: 999,
     paddingHorizontal: 12, paddingVertical: 6,
   },
-  chipTxt: { fontSize: 12, fontWeight: "700", color: C.ink2 },
+  chipTxt: { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.ink2 },
 
   footer:  { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
-  fromTxt: { fontSize: 11, fontWeight: "600", color: C.muted, marginBottom: 1 },
-  price:   { fontSize: 22, fontWeight: "900", letterSpacing: -0.5 },
+  fromTxt: { fontSize: 11, fontFamily: "Outfit_600SemiBold", color: C.muted, marginBottom: 1 },
+  price:   { fontSize: 22, fontFamily: "Outfit_800ExtraBold", letterSpacing: -0.5 },
   bookBtn: {
     backgroundColor: C.green, borderRadius: 14,
     paddingHorizontal: 28, paddingVertical: 12,
     shadowColor: C.green, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.30, shadowRadius: 8, elevation: 4,
   },
-  bookTxt: { color: "#fff", fontSize: 15, fontWeight: "900" },
+  bookTxt: { color: palette.white, fontSize: 15, fontFamily: "Outfit_800ExtraBold" },
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -441,7 +442,7 @@ const P = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 4,
     paddingHorizontal: 16, paddingVertical: 8,
   },
-  breadcrumbTxt: { fontSize: 12, fontWeight: "600", color: C.muted },
+  breadcrumbTxt: { fontSize: 12, fontFamily: "Outfit_600SemiBold", color: C.muted },
 
   topBar: {
     paddingHorizontal: 16, paddingBottom: 4,
@@ -450,12 +451,12 @@ const P = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 6,
     alignSelf: "flex-start",
   },
-  backTxt: { fontSize: 16, fontWeight: "800", color: C.ink },
+  backTxt: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink },
 
   heroBlock: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 14 },
-  heroSub:   { fontSize: 13, fontWeight: "600", color: C.muted, marginBottom: 2 },
-  heroTitle: { fontSize: 28, fontWeight: "900", color: C.ink, letterSpacing: -0.6, marginBottom: 4 },
-  heroCount: { fontSize: 13, fontWeight: "600", color: C.muted },
+  heroSub:   { fontSize: 13, fontFamily: "Outfit_600SemiBold", color: C.muted, marginBottom: 2 },
+  heroTitle: { fontSize: 28, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.6, marginBottom: 4 },
+  heroCount: { fontSize: 13, fontFamily: "Outfit_600SemiBold", color: C.muted },
 
   catScroll: { maxHeight: 52, flexGrow: 0 },
   catRow:    { paddingHorizontal: 16, gap: 8, alignItems: "center", paddingVertical: 6 },
@@ -465,18 +466,18 @@ const P = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   catPillActive: { backgroundColor: C.green, borderColor: C.green },
-  catTxt:        { fontSize: 13, fontWeight: "600", color: C.ink2 },
-  catTxtActive:  { color: "#fff", fontWeight: "800" },
+  catTxt:        { fontSize: 13, fontFamily: "Outfit_600SemiBold", color: C.ink2 },
+  catTxtActive:  { color: palette.white, fontFamily: "Outfit_800ExtraBold" },
 
   sortRow: {
     flexDirection: "row", alignItems: "center", gap: 8,
     paddingHorizontal: 16, paddingVertical: 10,
   },
-  sortLabel: { fontSize: 13, fontWeight: "700", color: C.muted, marginRight: 2 },
+  sortLabel: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.muted, marginRight: 2 },
 
   list:  { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 100 },
   empty: { alignItems: "center", paddingTop: 70 },
-  emptyTitle: { fontSize: 16, fontWeight: "800", color: C.ink, marginBottom: 16 },
+  emptyTitle: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 16 },
   emptyBtn:   { paddingHorizontal: 24, paddingVertical: 11, borderRadius: 99, backgroundColor: C.green },
-  emptyBtnTxt:{ color: "#fff", fontSize: 14, fontWeight: "900" },
+  emptyBtnTxt:{ color: palette.white, fontSize: 14, fontFamily: "Outfit_800ExtraBold" },
 });

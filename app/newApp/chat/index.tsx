@@ -1,43 +1,29 @@
 // app/newApp/chat/index.tsx
+import { palette } from "../../../constants/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View, Text, FlatList, TouchableOpacity, Image, TextInput,
   StyleSheet, ActivityIndicator, RefreshControl, Platform, StatusBar,
-  Animated, Pressable, ScrollView, Dimensions, Alert
+  Alert
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import Constants from "expo-constants";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { apiFetch } from "../../../lib/apiFetch";
 
-const { width: SW } = Dimensions.get("window");
-
-const C = {
-  bg:          "#FFFFFF",
-  white:       "#FFFFFF",
-  ink:         "#1A1C2E",
-  muted:       "#7E8494",
-  accent:      "#6366F1",
-  accentLight: "#EEF2FF",
-  border:      "#EAEFF5",
-  green:       "#10B981",
-  red:         "#EF4444",
-};
-
-const CHIPS = ["All", "Unread"];
+const C = { white: palette.white, ink: palette.slate900, muted: palette.slate500, accent: palette.violet600 };
 
 type Conversation = {
   otherUserId: string; otherName: string; otherAvatar: string;
-  lastMessage: string; lastMessageAt: string; unreadCount: number;
+  lastMessage: string; lastMessageAt: string; unreadCount: number; isVerified?: boolean; lastFromMe?: boolean; lastStatus?: string;
 };
 
 function fmtTime(iso: string) {
   if (!iso) return "";
   const d = new Date(iso), now = new Date();
   if (!Number.isFinite(d.getTime())) return "";
-  const diff = Math.floor((now.getTime() - d.getTime()) / 86400000);
+  const diff = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000); // calendar days
   if (diff === 0) return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   if (diff === 1) return "Yesterday";
   if (diff < 7) return d.toLocaleDateString(undefined, { weekday: "short" });
@@ -56,18 +42,7 @@ export default function ChatListScreen() {
   const [loading,    setLoading]    = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [search,     setSearch]     = useState("");
-  const [activeChip, setActiveChip] = useState("All");
-
-  const gradAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(gradAnim, { toValue: 1, duration: 4000, useNativeDriver: false }),
-        Animated.timing(gradAnim, { toValue: 0, duration: 4000, useNativeDriver: false })
-      ])
-    ).start();
-  }, []);
+  const [onlyUnread, setOnlyUnread] = useState(false);
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -95,7 +70,7 @@ export default function ChatListScreen() {
   const openChat = (conv: Conversation) => {
     router.push({
       pathname: "/newApp/chat/[userId]" as any,
-      params: { userId: conv.otherUserId, name: conv.otherName, avatarUrl: conv.otherAvatar, isVerified: String((conv as any).isVerified) },
+      params: { userId: conv.otherUserId, name: conv.otherName, avatarUrl: conv.otherAvatar, isVerified: String(conv.isVerified) },
     });
   };
 
@@ -128,113 +103,78 @@ export default function ChatListScreen() {
     );
   };
 
-  const filtered = conversations.filter(c => {
-    const matchesSearch = c.otherName.toLowerCase().includes(search.toLowerCase());
-    const matchesChip = activeChip === "All" || (activeChip === "Unread" && c.unreadCount > 0);
-    return matchesSearch && matchesChip;
-  });
-
+  const q = search.trim().toLowerCase();
+  const unreadChats = conversations.filter((c) => c.unreadCount > 0).length;
+  const filtered = conversations.filter((c) =>
+    (!onlyUnread || c.unreadCount > 0) &&
+    (!q || c.otherName.toLowerCase().includes(q) || (c.lastMessage || "").toLowerCase().includes(q)));
   const TOP = (Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) : 0) + 10;
-  const fallback = (name: string) =>
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=6366F1&color=fff&size=100`;
 
   return (
-    <View style={S.screen}>
-      <View style={StyleSheet.absoluteFill}>
-        <LinearGradient colors={["#E0E7FF", "#FCE7F3", "#EDE9FE"]} style={StyleSheet.absoluteFill} start={{x:0, y:0}} end={{x:1, y:1}} />
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: gradAnim }]}>
-          <LinearGradient colors={["#EDE9FE", "#FFE4E6", "#DBEAFE"]} style={StyleSheet.absoluteFill} start={{x:1, y:0}} end={{x:0, y:1}} />
-        </Animated.View>
-      </View>
-      <View style={{ flex: 1, paddingTop: TOP }}>
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+    <View style={[S.screen, { paddingTop: TOP }]}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
 
-      {/* Header */}
-      <View style={S.header}>
-        <Text style={[S.headerTitle, { color: C.ink }]}>Messages</Text>
-        <View style={S.headerActions}>
-          {/* Global search/create removed per request */}
-        </View>
+      <Text style={S.title}>Messages</Text>
+
+      <View style={S.search}>
+        <Ionicons name="search-outline" size={18} color={C.muted} />
+        <TextInput style={S.searchInput} placeholder="Search people or messages" placeholderTextColor={C.muted} value={search} onChangeText={setSearch} />
+        {!!search && (
+          <TouchableOpacity onPress={() => setSearch("")} hitSlop={12} accessibilityLabel="Clear search">
+            <Ionicons name="close-circle" size={18} color={C.muted} />
+          </TouchableOpacity>
+        )}
       </View>
 
-      {/* Search Bar */}
-      <View style={S.searchRow}>
-        <View style={S.searchShell}>
-          <Ionicons name="search-outline" size={20} color={C.muted} />
-          <TextInput
-            style={S.searchInput}
-            placeholder="Search conversations"
-            placeholderTextColor={C.muted}
-            value={search}
-            onChangeText={setSearch}
-          />
-        </View>
+      <View style={S.chips}>
+        {[{ label: "All", value: false }, { label: unreadChats ? `Unread ${unreadChats}` : "Unread", value: true }].map((c) => (
+          <TouchableOpacity key={String(c.value)} style={[S.chip, onlyUnread === c.value && S.chipOn]} onPress={() => setOnlyUnread(c.value)}>
+            <Text style={[S.chipText, onlyUnread === c.value && { color: C.white }]}>{c.label}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
-      {/* Filter Chips */}
-      <View style={S.chipRow}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.chipScroll}>
-          {CHIPS.map(chip => {
-            const active = activeChip === chip;
-            return (
-              <TouchableOpacity 
-                key={chip} 
-                style={[S.chip, active && S.chipActive]} 
-                onPress={() => setActiveChip(chip)}
-              >
-                <Text style={[S.chipText, active && S.chipTextActive]}>{chip}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-
-      {/* Conversations List */}
       {loading ? (
-        <View style={S.center}><ActivityIndicator color={C.accent} size="large" /></View>
+        <ActivityIndicator color={C.accent} size="large" style={{ marginTop: 50 }} />
       ) : (
         <FlatList
           data={filtered}
-          keyExtractor={item => item.otherUserId}
+          keyExtractor={(item) => item.otherUserId}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} />}
-          contentContainerStyle={S.listContent}
+          contentContainerStyle={{ paddingBottom: 40 }}
+          keyboardShouldPersistTaps="handled"
           ListEmptyComponent={
-            <View style={S.center}>
-              <Text style={S.emptyText}>No conversations found</Text>
+            <View style={S.empty}>
+              <View style={S.emptyIcon}><Ionicons name="chatbubbles-outline" size={36} color={C.accent} /></View>
+              <Text style={S.emptyTitle}>{q ? "No matches" : onlyUnread ? "All caught up" : "No messages yet"}</Text>
+              <Text style={S.emptyText}>
+                {q ? "Try another name or word." : onlyUnread ? "You have read everything." : "Join an event to start chatting with its host."}
+              </Text>
             </View>
           }
-          renderItem={({ item, index }) => {
-            const isFirst = index === 0;
+          renderItem={({ item }) => {
             const unread = item.unreadCount > 0;
-            const avatarUri = item.otherAvatar || fallback(item.otherName);
-            
             return (
-              <TouchableOpacity 
-                style={[S.convItem, isFirst && S.convItemCard]} 
-                onPress={() => openChat(item)}
-                onLongPress={() => promptDelete(item.otherUserId, item.otherName)}
-                activeOpacity={0.8}
-              >
-                <View style={S.avatarBox}>
-                  <Image source={{ uri: avatarUri }} style={S.avatar} />
-                  <View style={S.onlineDot} />
+              <TouchableOpacity style={S.row} onPress={() => openChat(item)} onLongPress={() => promptDelete(item.otherUserId, item.otherName)} activeOpacity={0.7}>
+                <View style={S.avatar}>
+                  <Text style={S.initial}>{item.otherName[0]?.toUpperCase()}</Text>
+                  {!!item.otherAvatar && <Image source={{ uri: item.otherAvatar }} style={StyleSheet.absoluteFill} />}
                 </View>
-
-                <View style={S.convDetails}>
-                  <View style={S.convRow}>
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flex: 1, marginRight: 10 }}>
-                      <Text style={S.convName} numberOfLines={1}>{item.otherName}</Text>
-                      {(item as any).isVerified && <Ionicons name="checkmark-circle" size={14} color="#0A84FF" />}
+                <View style={{ flex: 1 }}>
+                  <View style={S.line}>
+                    <View style={S.nameRow}>
+                      <Text style={S.name} numberOfLines={1}>{item.otherName}</Text>
+                      {item.isVerified && <Ionicons name="checkmark-circle" size={14} color={C.accent} />}
                     </View>
-                    <Text style={S.convTime}>{fmtTime(item.lastMessageAt)}</Text>
+                    <Text style={[S.time, unread && { color: C.accent }]}>{fmtTime(item.lastMessageAt)}</Text>
                   </View>
-                  <View style={S.convRow}>
-                    <Text style={S.convLast} numberOfLines={1}>{item.lastMessage || "Say hi!"}</Text>
-                    {unread && (
-                      <View style={S.unreadBadge}>
-                        <Text style={S.unreadBadgeTxt}>{item.unreadCount}</Text>
-                      </View>
+                  <View style={S.line}>
+                    {item.lastFromMe && (
+                      <Ionicons name={item.lastStatus === "read" ? "checkmark-done" : "checkmark"} size={15}
+                        color={item.lastStatus === "read" ? C.accent : C.muted} style={{ marginTop: 3, marginRight: -6 }} />
                     )}
+                    <Text style={[S.last, unread && S.lastUnread]} numberOfLines={1}>{item.lastFromMe ? "You: " : ""}{item.lastMessage || "Say hi!"}</Text>
+                    {unread && <View style={S.badge}><Text style={S.badgeText}>{item.unreadCount}</Text></View>}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -242,70 +182,32 @@ export default function ChatListScreen() {
           }}
         />
       )}
-      </View>
     </View>
   );
 }
 
 const S = StyleSheet.create({
-  screen: { flex: 1 },
-  
-  header: { 
-    flexDirection: "row", alignItems: "center", justifyContent: "space-between", 
-    paddingHorizontal: 20, paddingVertical: 10 
-  },
-  headerTitle: { fontSize: 24, fontFamily: "Outfit_900Black", color: "#2E3A59" },
-  headerActions: { flexDirection: "row", gap: 15 },
-  iconBtn: { padding: 5, backgroundColor: "rgba(255,255,255,0.2)", borderRadius: 12 },
-
-  searchRow: { paddingHorizontal: 20, marginTop: 15 },
-  searchShell: { 
-    flexDirection: "row", alignItems: "center", gap: 10,
-    backgroundColor: "rgba(255,255,255,0.95)", borderRadius: 15, paddingHorizontal: 15, height: 50,
-    borderWidth: 1, borderColor: "rgba(0,0,0,0.05)"
-  },
-  searchInput: { flex: 1, fontSize: 15, fontFamily: "Outfit_500Medium", color: C.ink },
-
-  chipRow: { marginTop: 20, marginBottom: 10 },
-  chipScroll: { paddingHorizontal: 20, gap: 10 },
-  chip: { 
-    paddingHorizontal: 20, paddingVertical: 10, borderRadius: 25, 
-    backgroundColor: "#E8EDF5", borderWidth: 1, borderColor: "transparent"
-  },
-  chipActive: { backgroundColor: C.accent, borderColor: C.accent },
-  chipText: { fontSize: 14, fontFamily: "Outfit_600SemiBold", color: "#7E8DA6" },
-  chipTextActive: { color: "#FFF" },
-
-  listContent: { paddingHorizontal: 20, paddingTop: 15, paddingBottom: 40 },
-  convItem: { 
-    flexDirection: "row", alignItems: "center", gap: 15, 
-    paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: "#F1F4F9" 
-  },
-  convItemCard: { 
-    backgroundColor: C.white, borderRadius: 25, padding: 18, marginBottom: 20,
-    shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 15, elevation: 3,
-    borderBottomWidth: 0
-  },
-  
-  avatarBox: { position: "relative" },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: "#E1E8F0" },
-  onlineDot: { 
-    position: "absolute", bottom: 2, right: 2, width: 12, height: 12, 
-    borderRadius: 6, backgroundColor: C.green, borderWidth: 2, borderColor: "#FFF" 
-  },
-
-  convDetails: { flex: 1, gap: 4 },
-  convRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  convName: { fontSize: 17, fontFamily: "Outfit_800ExtraBold", color: "#2E3A59" },
-  convTime: { fontSize: 11, fontFamily: "Outfit_500Medium", color: C.muted },
-  convLast: { fontSize: 14, fontFamily: "Outfit_500Medium", color: "#7E8494", flex: 1, marginRight: 10 },
-  
-  unreadBadge: { 
-    backgroundColor: C.accent, minWidth: 20, height: 20, borderRadius: 10, 
-    alignItems: "center", justifyContent: "center", paddingHorizontal: 5
-  },
-  unreadBadgeTxt: { color: "#FFF", fontSize: 11, fontFamily: "Outfit_900Black" },
-
-  center: { flex: 1, alignItems: "center", justifyContent: "center", marginTop: 50 },
-  emptyText: { fontSize: 16, fontFamily: "Outfit_600SemiBold", color: C.muted },
+  screen: { flex: 1, backgroundColor: palette.white },
+  title: { paddingHorizontal: 20, fontSize: 26, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  search: { flexDirection: "row", alignItems: "center", gap: 10, height: 46, marginHorizontal: 20, marginTop: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: palette.slate100 },
+  searchInput: { flex: 1, padding: 0, fontSize: 15, fontFamily: "Outfit_500Medium", color: palette.slate900 },
+  chips: { flexDirection: "row", gap: 8, paddingHorizontal: 20, paddingVertical: 12 },
+  chip: { height: 36, paddingHorizontal: 16, borderRadius: 999, justifyContent: "center", backgroundColor: palette.slate100 },
+  chipOn: { backgroundColor: palette.violet600 },
+  chipText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 20, paddingVertical: 12 },
+  avatar: { width: 54, height: 54, borderRadius: 27, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: palette.violet100 },
+  initial: { fontSize: 20, fontFamily: "Outfit_800ExtraBold", color: palette.violet600 },
+  line: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  nameRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: 4 },
+  name: { flexShrink: 1, fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  time: { fontSize: 12, fontFamily: "Outfit_600SemiBold", color: palette.slate400 },
+  last: { flex: 1, marginTop: 3, fontSize: 14, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  lastUnread: { fontFamily: "Outfit_700Bold", color: palette.slate900 },
+  badge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet600 },
+  badgeText: { fontSize: 11, fontFamily: "Outfit_800ExtraBold", color: palette.white },
+  empty: { alignItems: "center", paddingTop: 70, paddingHorizontal: 40 },
+  emptyIcon: { width: 80, height: 80, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet50 },
+  emptyTitle: { marginTop: 14, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  emptyText: { marginTop: 6, textAlign: "center", fontSize: 13, fontFamily: "Outfit_500Medium", color: palette.slate500 },
 });

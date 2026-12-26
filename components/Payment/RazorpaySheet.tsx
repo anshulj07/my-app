@@ -2,6 +2,7 @@
 // WebView-based Razorpay checkout — Expo Go compatible
 // Fixed: ERR|STEP_UNKNOWN — better script loading, retry, error handling
 
+import { palette } from "../../constants/theme";
 import React, { useRef, useState, useCallback } from "react";
 import {
   Modal,
@@ -71,7 +72,7 @@ function buildRazorpayHtml(order: RazorpayOrderData, user: RazorpayUserInfo): st
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #0B0B12;
+      background: #0B1120;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -80,21 +81,21 @@ function buildRazorpayHtml(order: RazorpayOrderData, user: RazorpayUserInfo): st
     }
     #status {
       text-align: center;
-      color: #fff;
+      color: #FFFFFF;
       padding: 20px;
     }
     .spinner {
       width: 48px; height: 48px;
       border: 4px solid rgba(255,255,255,0.1);
-      border-top: 4px solid #0A84FF;
+      border-top: 4px solid #7C3AED;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
       margin: 0 auto 16px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .amount { color: #fff; font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+    .amount { color: #FFFFFF; font-size: 28px; font-weight: 900; margin-bottom: 8px; }
     .msg { color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 600; }
-    .err { color: #ff6b6b; font-size: 13px; margin-top: 12px; }
+    .err { color: #F87171; font-size: 13px; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -226,7 +227,7 @@ function buildRazorpayHtml(order: RazorpayOrderData, user: RazorpayUserInfo): st
             }
           }
         },
-        theme: { color: '#0A84FF', hide_topbar: false },
+        theme: { color: '#7C3AED', hide_topbar: false },
         modal: {
           escape: true,
           backdropclose: false,
@@ -360,7 +361,7 @@ export default function RazorpaySheet({
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <View style={styles.lockIcon}>
-              <Ionicons name="lock-closed" size={14} color="#4ADE80" />
+              <Ionicons name="lock-closed" size={14} color={palette.green700} />
             </View>
             <Text style={styles.headerTitle}>Secure Payment</Text>
           </View>
@@ -389,7 +390,7 @@ export default function RazorpaySheet({
         <View style={styles.webViewContainer}>
           {loading && (
             <View style={styles.loaderOverlay}>
-              <ActivityIndicator size="large" color="#0A84FF" />
+              <ActivityIndicator size="large" color={palette.violet600} />
               <Text style={styles.loaderText}>Loading payment gateway...</Text>
             </View>
           )}
@@ -438,7 +439,7 @@ export default function RazorpaySheet({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#0B0B12",
+    backgroundColor: palette.slate950,
   },
 
   header: {
@@ -459,16 +460,16 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 8,
-    backgroundColor: "rgba(74,222,128,0.12)",
+    backgroundColor: "rgba(21,128,61,0.12)",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(74,222,128,0.2)",
+    borderColor: "rgba(21,128,61,0.2)",
   },
   headerTitle: {
-    color: "#fff",
+    color: palette.white,
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
   closeBtn: {
     width: 36,
@@ -493,18 +494,18 @@ const styles = StyleSheet.create({
   amountLabel: {
     color: "rgba(255,255,255,0.45)",
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
   amountValue: {
-    color: "#fff",
+    color: palette.white,
     fontSize: 22,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
   amountSub: {
     flex: 1,
     color: "rgba(255,255,255,0.45)",
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
     textAlign: "right",
   },
 
@@ -514,11 +515,11 @@ const styles = StyleSheet.create({
   },
   webView: {
     flex: 1,
-    backgroundColor: "#0B0B12",
+    backgroundColor: palette.slate950,
   },
   loaderOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "#0B0B12",
+    backgroundColor: palette.slate950,
     alignItems: "center",
     justifyContent: "center",
     zIndex: 10,
@@ -527,7 +528,7 @@ const styles = StyleSheet.create({
   loaderText: {
     color: "rgba(255,255,255,0.45)",
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
 
   footer: {
@@ -542,6 +543,6 @@ const styles = StyleSheet.create({
   footerText: {
     color: "rgba(255,255,255,0.28)",
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
 });

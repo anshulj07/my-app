@@ -1,3 +1,4 @@
+import { palette } from "../../constants/theme";
 import React, { useState, useMemo, useEffect } from "react";
 import {
   View, Text, TouchableOpacity, Modal, ScrollView,
@@ -378,7 +379,7 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
           <Image source={{ uri: creator.profile.photos[0] }} style={styles.heroPhoto} />
         ) : (
           <View style={[styles.heroPhoto, styles.photoPlaceholder]}>
-            <Ionicons name="person" size={80} color="#DDD" />
+            <Ionicons name="person" size={80} color={palette.slate300} />
           </View>
         )}
         <View style={styles.verifiedBadge}>
@@ -447,7 +448,7 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
                 {active ? (
                   <Ionicons name="checkmark-circle" size={18} color={C.purple} />
                 ) : (
-                  <Ionicons name="close-circle-outline" size={18} color="#EEE" />
+                  <Ionicons name="close-circle-outline" size={18} color={palette.slate200} />
                 )}
               </View>
             );
@@ -501,7 +502,7 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
           <Text style={styles.legendText}>Available</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: "#DDD" }]} />
+          <View style={[styles.legendDot, { backgroundColor: palette.slate300 }]} />
           <Text style={styles.legendText}>Unavailable</Text>
         </View>
       </View>
@@ -615,14 +616,14 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
           value={name}
           onChangeText={setName}
           placeholder="Your Name"
-          placeholderTextColor="#999"
+          placeholderTextColor={palette.slate400}
         />
         <TextInput
           style={[styles.contactInput, { marginTop: 10 }]}
           value={phone}
           onChangeText={setPhone}
           placeholder="Phone Number (WhatsApp preferred)"
-          placeholderTextColor="#999"
+          placeholderTextColor={palette.slate400}
           keyboardType="phone-pad"
         />
         
@@ -633,14 +634,14 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
             <Text style={styles.rzpTitle}>UPI / Cards / Wallet</Text>
             <Text style={styles.rzpSub}>Powered by Razorpay</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color="#CCC" style={{ marginLeft: "auto" }} />
+          <Ionicons name="chevron-forward" size={18} color={palette.slate300} style={{ marginLeft: "auto" }} />
         </View>
       </View>
 
       <View style={styles.escrowNotice}>
         <Ionicons name="lock-closed" size={20} color={C.purple} />
         <Text style={styles.escrowText}>
-          <Text style={{ fontWeight: "700" }}>🔒 Safe & Secure payment</Text>{"\n"}
+          <Text style={{ fontFamily: "Outfit_700Bold" }}>🔒 Safe & Secure payment</Text>{"\n"}
           Money released to host only after meetup is confirmed by you.
         </Text>
       </View>
@@ -673,7 +674,7 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
         </View>
         {confirmOtp && (
           <View style={[styles.summaryItem, { marginTop: 12, padding: 12, backgroundColor: C.purpleBg, borderRadius: 12 }]}>
-            <Text style={{ fontWeight: "800", color: C.purple }}>OTP: {confirmOtp}</Text>
+            <Text style={{ fontFamily: "Outfit_800ExtraBold", color: C.purple }}>OTP: {confirmOtp}</Text>
           </View>
         )}
       </View>

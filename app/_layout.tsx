@@ -1,4 +1,5 @@
 // app/_layout.tsx
+import { palette } from "../constants/theme";
 import React, { useEffect, useRef } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { Stack, useRouter, useSegments, useRootNavigationState } from "expo-router";
@@ -108,7 +109,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
             bottom: 0,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "#FFF7FA",
+            backgroundColor: palette.violet50,
           }}
         >
           <ActivityIndicator />

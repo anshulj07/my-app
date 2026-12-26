@@ -1,4 +1,5 @@
 // app/(onboarding)/username.tsx — Step 1 of 6
+import { palette } from "../../constants/theme";
 import { useRef, useEffect, useState } from "react";
 import {
   View,
@@ -104,7 +105,7 @@ export default function UsernameScreen() {
           />
           <View style={[styles.headerInner, { paddingTop: insets.top + 12 }]}>
             <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-              <Ionicons name="chevron-back" size={20} color="#fff" />
+              <Ionicons name="chevron-back" size={20} color={palette.white} />
             </TouchableOpacity>
           </View>
         </Animated.View>
@@ -131,7 +132,7 @@ export default function UsernameScreen() {
                 value={raw}
                 onChangeText={handleChange}
                 placeholder="your_username"
-                placeholderTextColor="#C0B8D8"
+                placeholderTextColor={palette.violet300}
                 style={styles.fieldInput}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -144,14 +145,14 @@ export default function UsernameScreen() {
                 <Ionicons
                   name={check === "valid" ? "checkmark-circle" : check === "invalid" ? "close-circle" : "ellipse-outline"}
                   size={20}
-                  color={check === "valid" ? "#22C55E" : check === "invalid" ? "#EF4444" : "#ccc"}
+                  color={check === "valid" ? palette.green700 : check === "invalid" ? palette.red600 : palette.slate300}
                 />
               )}
             </View>
             <Text style={[
               styles.helperText,
-              check === "invalid" && { color: "#EF4444" },
-              check === "valid" && { color: "#22C55E" },
+              check === "invalid" && { color: palette.red600 },
+              check === "valid" && { color: palette.green700 },
             ]}>
               {/* {hint || "3–30 characters · only a–z, 0–9, _"} */}
             </Text>
@@ -168,7 +169,7 @@ export default function UsernameScreen() {
             style={[styles.cta, !canContinue && styles.ctaDisabled]}
           >
             {saving
-              ? <ActivityIndicator color="#fff" />
+              ? <ActivityIndicator color={palette.white} />
               : <Text style={styles.ctaText}>Continue</Text>
             }
           </TouchableOpacity>
@@ -182,7 +183,7 @@ export default function UsernameScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#3D2875" },
+  safe: { flex: 1, backgroundColor: palette.violet900 },
 
   headerInner: {
     paddingHorizontal: 20,
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
 
   content: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     marginTop: -20,
@@ -215,21 +216,21 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#6B46C1",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 26,
-    fontWeight: "800",
-    color: "#111",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: "#666",
+    color: palette.slate600,
     lineHeight: 21,
     marginBottom: 28,
   },
@@ -241,49 +242,49 @@ const styles = StyleSheet.create({
     height: 54,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#E5E0F5",
-    backgroundColor: "#FAFAFA",
+    borderColor: palette.violet100,
+    backgroundColor: palette.slate50,
     paddingHorizontal: 16,
   },
-  fieldWrapOk: { borderColor: "#22C55E", backgroundColor: "#F0FDF4" },
-  fieldWrapErr: { borderColor: "#EF4444", backgroundColor: "#FFF5F5" },
+  fieldWrapOk: { borderColor: palette.green700, backgroundColor: palette.green50 },
+  fieldWrapErr: { borderColor: palette.red600, backgroundColor: palette.red50 },
   atPrefix: {
     fontSize: 16,
-    fontWeight: "700",
-    color: "#6B46C1",
+    fontFamily: "Outfit_700Bold",
+    color: palette.violet600,
     marginRight: 4,
   },
   fieldInput: {
     flex: 1,
-    color: "#111",
+    color: palette.slate950,
     fontSize: 15,
     paddingVertical: 0,
   },
   helperText: {
     marginTop: 8,
     fontSize: 12,
-    color: "#999",
+    color: palette.slate400,
     paddingHorizontal: 4,
   },
-  errText: { color: "#EF4444", fontSize: 13, marginBottom: 14 },
+  errText: { color: palette.red600, fontSize: 13, marginBottom: 14 },
 
   footer: {
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     paddingHorizontal: 24,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F0EDF8",
+    borderTopColor: palette.violet100,
   },
   cta: {
     height: 54,
     borderRadius: 14,
-    backgroundColor: "#5B3FA0",
+    backgroundColor: palette.violet700,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 10,
   },
-  ctaDisabled: { backgroundColor: "#C5B8E8" },
-  ctaText: { color: "#fff", fontWeight: "800", fontSize: 16 },
+  ctaDisabled: { backgroundColor: palette.violet300 },
+  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
   skipBtn: { alignItems: "center", paddingVertical: 6 },
-  skipText: { color: "#999", fontSize: 14, fontWeight: "600" },
+  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Outfit_600SemiBold" },
 });

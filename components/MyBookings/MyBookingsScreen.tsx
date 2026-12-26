@@ -1,8 +1,9 @@
 // components/MyBookings/MyBookingsScreen.tsx
+import { palette } from "../../constants/theme";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View, Text, ActivityIndicator, ScrollView,
-  TouchableOpacity, StatusBar, Animated, StyleSheet,
+  TouchableOpacity, StatusBar, StyleSheet,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
@@ -16,18 +17,17 @@ import HistorySummaryModal from "../profile/HistorySummaryModal";
 import { useNotifications } from "../../context/NotificationContext";
 import NotificationSheet from "./NotificationSheet";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { LinearGradient } from "expo-linear-gradient";
 
 const C = {
-  bg:          "#FFFFFF",
-  white:       "#FFFFFF",
-  card:        "#FFFFFF",
-  border:      "#E2E8F0",
-  ink:         "#111827",
-  muted:       "#6B7280",
-  accent:      "#6C63FF",
-  accentLight: "#EEF2FF",
-  red:         "#EF4444",
+  bg:          palette.white,
+  white:       palette.white,
+  card:        palette.white,
+  border:      palette.slate200,
+  ink:         palette.slate900,
+  muted:       palette.slate500,
+  accent:      palette.violet600,
+  accentLight: palette.violet50,
+  red:         palette.red600,
 };
 
 type TabKey = "created" | "going" | "past";
@@ -75,32 +75,7 @@ export default function MyBookingsScreen() {
   const [showNotifs, setShowNotifs] = useState(false);
   const [admitBusy, setAdmitBusy] = useState<Record<string, boolean>>({});
   
-  const gradAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(gradAnim, { toValue: 1, duration: 4000, useNativeDriver: false }),
-        Animated.timing(gradAnim, { toValue: 0, duration: 4000, useNativeDriver: false })
-      ])
-    ).start();
-  }, []);
-
   const { notifications, unreadCount, refresh: refreshNotifs, markAsRead, loading: notifsLoading } = useNotifications();
-
-  const [tabsW, setTabsW] = useState(0);
-  const indicatorX = useRef(new Animated.Value(0)).current;
-  const tabIndex = tab === "created" ? 0 : tab === "going" ? 1 : 2;
-
-  useEffect(() => {
-    if (!tabsW) return;
-    Animated.spring(indicatorX, {
-      toValue: tabIndex * (tabsW / 3),
-      useNativeDriver: true,
-      friction: 8,
-      tension: 50,
-    }).start();
-  }, [tabIndex, tabsW]);
 
   const load = useCallback(async () => {
     console.log("[MyBookingsScreen] load called. API_BASE:", API_BASE, "userId:", userId, "onboardingComplete:", onboardingComplete);
@@ -273,49 +248,34 @@ export default function MyBookingsScreen() {
 
   const filteredPast = useMemo(() => {
     let list = [...allCreated, ...goingEvents].filter(e => getEventState(e) === "past");
-    return list;
+    return list.sort((a, b) => eventStartMs(b) - eventStartMs(a)); // newest first
   }, [allCreated, goingEvents]);
 
-  const TOP = insets.top + 20;
+  const TOP = insets.top + 12;
 
   return (
     <View style={S.screen}>
-      <View style={StyleSheet.absoluteFill}>
-        <LinearGradient colors={["#E0E7FF", "#FCE7F3", "#EDE9FE"]} style={StyleSheet.absoluteFill} start={{x:0, y:0}} end={{x:1, y:1}} />
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: gradAnim }]}>
-          <LinearGradient colors={["#EDE9FE", "#FFE4E6", "#DBEAFE"]} style={StyleSheet.absoluteFill} start={{x:1, y:0}} end={{x:0, y:1}} />
-        </Animated.View>
-      </View>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       
       {/* ── HEADER ── */}
       <View style={[S.header, { paddingTop: TOP }]}>
-        <View style={S.headerInner}>
-          <View style={S.headerIconBox}>
-            <Ionicons name="calendar" size={24} color={C.accent} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[S.headerTitle, { color: C.ink }]}>My Bookings</Text>
-            <Text style={[S.headerSub, { color: C.muted }]}>Manage your nomad journey</Text>
-          </View>
-          <TouchableOpacity style={[S.iconBtn, { backgroundColor: "rgba(0,0,0,0.05)", borderColor: "rgba(0,0,0,0.1)" }]} onPress={() => setShowNotifs(true)}>
-            <Ionicons name="notifications-outline" size={22} color={C.ink} />
-            {unreadCount > 0 && <View style={S.notifBadge} />}
-          </TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Text style={S.headerTitle}>My Bookings</Text>
         </View>
+        <TouchableOpacity style={S.iconBtn} onPress={() => setShowNotifs(true)} accessibilityLabel="Notifications">
+          <Ionicons name="notifications-outline" size={22} color={C.ink} />
+          {unreadCount > 0 && (
+            <View style={S.notifBadge}><Text style={S.notifText}>{unreadCount > 9 ? "9+" : unreadCount}</Text></View>
+          )}
+        </TouchableOpacity>
       </View>
 
       {/* ── TABS ── */}
-      <View style={S.tabsContainer} onLayout={e => setTabsW(e.nativeEvent.layout.width)}>
-        {tabsW > 0 && (
-          <Animated.View style={[S.tabIndicator, { width: tabsW / 3, transform: [{ translateX: indicatorX }] }]} />
-        )}
-        <TabBtn label="Created" active={tab === "created"} onPress={() => setTab("created")} count={filteredCreated.length} />
+      <View style={S.tabs}>
+        <TabBtn label="Hosting" active={tab === "created"} onPress={() => setTab("created")} count={filteredCreated.length} />
         <TabBtn label="Going" active={tab === "going"} onPress={() => setTab("going")} count={filteredGoing.length} />
         <TabBtn label="Past" active={tab === "past"} onPress={() => setTab("past")} count={filteredPast.length} />
       </View>
-
-
 
       {/* ── CONTENT ── */}
       <View style={{ flex: 1, marginTop: 10, backgroundColor: "transparent", borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
@@ -364,45 +324,24 @@ export default function MyBookingsScreen() {
   );
 }
 
-function TabBtn({ label, active, onPress, count }: any) {
+function TabBtn({ label, active, onPress, count }: { label: string; active: boolean; onPress: () => void; count: number }) {
   return (
-    <TouchableOpacity style={S.tabBtn} onPress={onPress}>
-      <Text style={[S.tabText, active && S.tabTextActive]}>{label}</Text>
-      {count !== undefined && count > 0 && (
-        <View style={[S.countBadge, active && S.countBadgeActive]}>
-          <Text style={[S.countText, active && S.countTextActive]}>{count}</Text>
-        </View>
-      )}
+    <TouchableOpacity style={[S.tab, active && S.tabOn]} onPress={onPress} accessibilityState={{ selected: active }}>
+      <Text style={[S.tabText, active && { color: C.accent }]}>{label}{count > 0 ? `  ${count}` : ""}</Text>
     </TouchableOpacity>
   );
 }
 
-
 const S = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "transparent" },
-  header: { paddingBottom: 15 },
-  headerInner: { flexDirection: "row", alignItems: "center", gap: 15, paddingHorizontal: 20 },
-  headerIconBox: { width: 44, height: 44, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.3)", alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 22, fontWeight: "900", color: "#fff" },
-  headerSub: { fontSize: 13, color: "rgba(255,255,255,0.8)", fontWeight: "500", marginTop: 2 },
-
-  iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" },
-  notifBadge: { position: "absolute", top: 10, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: C.red, borderWidth: 1.5, borderColor: C.white },
-
-  tabsContainer: {
-    flexDirection: "row", marginHorizontal: 20, marginTop: 25,
-    backgroundColor: "#F1F5F9", borderRadius: 14, padding: 4, position: "relative",
-  },
-  tabIndicator: {
-    position: "absolute", top: 4, left: 4, bottom: 4,
-    backgroundColor: C.white, borderRadius: 10,
-    shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 5, elevation: 2,
-  },
-  tabBtn: { flex: 1, height: 38, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 6 },
-  tabText: { fontSize: 13, fontWeight: "700", color: C.muted },
-  tabTextActive: { color: C.accent },
-  countBadge: { backgroundColor: "#E2E8F0", paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6 },
-  countBadgeActive: { backgroundColor: C.accentLight },
-  countText: { fontSize: 10, fontWeight: "800", color: C.muted },
-  countTextActive: { color: C.accent },
+  screen: { flex: 1, backgroundColor: C.white },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20 },
+  headerTitle: { fontSize: 26, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.5 },
+  headerSub: { marginTop: 1, fontSize: 13, fontFamily: "Outfit_500Medium", color: C.muted },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: palette.slate100 },
+  notifBadge: { position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: C.red },
+  notifText: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: C.white },
+  tabs: { flexDirection: "row", marginTop: 14, paddingHorizontal: 20, borderBottomWidth: 1, borderBottomColor: C.border },
+  tab: { flex: 1, height: 44, alignItems: "center", justifyContent: "center", borderBottomWidth: 3, borderBottomColor: "transparent" },
+  tabOn: { borderBottomColor: C.accent },
+  tabText: { fontSize: 15, fontFamily: "Outfit_700Bold", color: C.muted },
 });

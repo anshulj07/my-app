@@ -280,6 +280,7 @@
 //   emptySub:   { fontSize: 14, fontWeight: "600", color: C.muted, textAlign: "center", lineHeight: 20 },
 // });
 // app/newApp/search.tsx
+import { palette } from "../../constants/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, FlatList, Image,
@@ -291,20 +292,20 @@ import { useRouter } from "expo-router";
 import { apiFetch } from "../../lib/apiFetch";
 
 const C = {
-  bg:          "#FFFBF5",
-  card:        "#FFFFFF",
-  cardBorder:  "#F0EBE3",
-  inputBg:     "#FAF7F2",
-  inputBorder: "#E8E0D5",
-  ink:         "#1C1A17",
-  muted:       "#8A8278",
-  hint:        "#BCB6AD",
-  teal:        "#22C55E",
-  tealBg:      "#E8FAF7",
-  tealText:    "#1A7A6A",
-  purple:      "#A78BFA",
-  purpleBg:    "#F3F0FF",
-  purpleText:  "#5B21B6",
+  bg:          palette.amber50,
+  card:        palette.white,
+  cardBorder:  palette.slate200,
+  inputBg:     palette.slate100,
+  inputBorder: palette.slate200,
+  ink:         palette.slate900,
+  muted:       palette.slate500,
+  hint:        palette.slate400,
+  teal:        palette.green700,
+  tealBg:      palette.green100,
+  tealText:    palette.green800,
+  purple:      palette.violet400,
+  purpleBg:    palette.violet50,
+  purpleText:  palette.violet700,
 };
 const R = { card: 20, input: 14, pill: 999 };
 
@@ -340,7 +341,7 @@ function PersonCard({ item, onPress, onMessage }: {
       <View style={S.cardBody}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 3 }}>
           <Text style={[S.cardName, { marginBottom: 0 }]} numberOfLines={1}>{name}</Text>
-          {item.profile?.isVerified && <Ionicons name="checkmark-circle" size={14} color="#0A84FF" />}
+          {item.profile?.isVerified && <Ionicons name="checkmark-circle" size={14} color={palette.violet600} />}
         </View>
         <Text style={S.cardSub} numberOfLines={1}>
           {uname ? `@${uname}` : item.profile?.about || "Member"}
@@ -437,7 +438,7 @@ export default function SearchScreen() {
           {!loading && !!query && (
             <TouchableOpacity onPress={() => { setQuery(""); setPeople([]); }} hitSlop={10}
               style={S.clearBtn}>
-              <Text style={{ color: C.muted, fontSize: 15, fontWeight: "700", lineHeight: 17 }}>×</Text>
+              <Text style={{ color: C.muted, fontSize: 15, fontFamily: "Outfit_700Bold", lineHeight: 17 }}>×</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -490,15 +491,15 @@ const S = StyleSheet.create({
     backgroundColor: C.tealBg, borderWidth: 1.5, borderColor: C.teal + "44",
     alignItems: "center", justifyContent: "center",
   },
-  headerTitle: { fontSize: 18, fontWeight: "900", color: C.ink, letterSpacing: -0.4 },
-  headerSub:   { fontSize: 12, color: C.muted, fontWeight: "600", marginTop: 2 },
+  headerTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.4 },
+  headerSub:   { fontSize: 12, color: C.muted, fontFamily: "Outfit_600SemiBold", marginTop: 2 },
   countPill:   {
     minWidth: 36, paddingHorizontal: 10, paddingVertical: 6,
     borderRadius: R.pill, backgroundColor: C.tealBg,
     borderWidth: 1.5, borderColor: C.teal + "55",
     alignItems: "center",
   },
-  countText: { fontSize: 13, fontWeight: "900", color: C.tealText },
+  countText: { fontSize: 13, fontFamily: "Outfit_800ExtraBold", color: C.tealText },
 
   searchShell: {
     flexDirection: "row", alignItems: "center", gap: 10,
@@ -507,7 +508,7 @@ const S = StyleSheet.create({
     borderWidth: 1.5, borderColor: C.inputBorder,
     paddingHorizontal: 14, paddingVertical: 11,
   },
-  searchInput: { flex: 1, fontSize: 14, fontWeight: "600", color: C.ink },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink },
   clearBtn:    {
     width: 22, height: 22, borderRadius: 11,
     backgroundColor: C.inputBorder, alignItems: "center", justifyContent: "center",
@@ -519,7 +520,7 @@ const S = StyleSheet.create({
     marginHorizontal: 14, marginVertical: 5,
     backgroundColor: C.card, borderRadius: R.card,
     padding: 14, borderWidth: 1.5, borderColor: C.cardBorder,
-    shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2,
+    shadowColor: palette.black, shadowOpacity: 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2,
   },
   avatarWrap: {
     width: 50, height: 50, borderRadius: 25,
@@ -527,8 +528,8 @@ const S = StyleSheet.create({
   },
   avatar:   { width: 50, height: 50 },
   cardBody: { flex: 1, minWidth: 0 },
-  cardName: { fontSize: 15, fontWeight: "800", color: C.ink, marginBottom: 3 },
-  cardSub:  { fontSize: 12, fontWeight: "600", color: C.muted },
+  cardName: { fontSize: 15, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 3 },
+  cardSub:  { fontSize: 12, fontFamily: "Outfit_600SemiBold", color: C.muted },
 
   msgBtn: {
     flexDirection: "row", alignItems: "center", gap: 5,
@@ -536,10 +537,10 @@ const S = StyleSheet.create({
     borderRadius: 12, backgroundColor: C.tealBg,
     borderWidth: 1.5, borderColor: C.teal + "55",
   },
-  msgText: { fontSize: 12, fontWeight: "800", color: C.tealText },
+  msgText: { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: C.tealText },
 
   empty:    { alignItems: "center", justifyContent: "center", padding: 40, marginTop: 40 },
   emptyIcon:{ width: 88, height: 88, borderRadius: 26, backgroundColor: C.inputBg, borderWidth: 1.5, borderColor: C.inputBorder, alignItems: "center", justifyContent: "center", marginBottom: 18 },
-  emptyTitle: { fontSize: 18, fontWeight: "900", color: C.ink, marginBottom: 8 },
-  emptySub:   { fontSize: 14, fontWeight: "600", color: C.muted, textAlign: "center", lineHeight: 20 },
+  emptyTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 8 },
+  emptySub:   { fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.muted, textAlign: "center", lineHeight: 20 },
 });

@@ -1,3 +1,4 @@
+import { palette } from "../../constants/theme";
 import React, { useEffect, useState } from "react";
 import { View, Text, Modal, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Dimensions } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -13,13 +14,13 @@ import { MotiView } from "moti";
 const { width: SW } = Dimensions.get("window");
 
 const C = {
-  bg: "#FFFFFF",
-  ink: "#0F172A",
-  muted: "#64748B",
-  accent: "#3ECFB2", // Teal
-  red: "#FF4D4D",
-  border: "#E2E8F0",
-  overlay: "rgba(15, 23, 42, 0.4)",
+  bg: palette.white,
+  ink: palette.slate900,
+  muted: palette.slate500,
+  accent: palette.green700, // Teal
+  red: palette.red400,
+  border: palette.slate200,
+  overlay: "rgba(15,23,42,0.4)",
 };
 
 export default function NewRequestPopup() {
@@ -140,7 +141,7 @@ export default function NewRequestPopup() {
           {/* Header */}
           <View style={S.header}>
             <View style={S.badge}>
-              <Ionicons name="notifications" size={12} color="#fff" />
+              <Ionicons name="notifications" size={12} color={palette.white} />
               <Text style={S.badgeText}>New Request</Text>
             </View>
             <TouchableOpacity onPress={() => closeAndNext(currentPopup.timestamp)}>
@@ -188,7 +189,7 @@ export default function NewRequestPopup() {
               disabled={loadingAction !== null}
             >
               {loadingAction === "admit" ? (
-                <ActivityIndicator color="#fff" size="small" />
+                <ActivityIndicator color={palette.white} size="small" />
               ) : (
                 <Text style={S.acceptBtnText}>Accept</Text>
               )}
@@ -223,7 +224,7 @@ const S = StyleSheet.create({
     maxWidth: 340,
     borderRadius: 24,
     padding: 24,
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.15,
     shadowRadius: 20,
     elevation: 10,
@@ -244,9 +245,9 @@ const S = StyleSheet.create({
     gap: 4,
   },
   badgeText: {
-    color: "#fff",
+    color: palette.white,
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
   userInfo: {
     flexDirection: "row",
@@ -258,14 +259,14 @@ const S = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: palette.slate100,
   },
   userDetails: {
     flex: 1,
   },
   userName: {
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.ink,
     marginBottom: 4,
   },
@@ -275,11 +276,11 @@ const S = StyleSheet.create({
     lineHeight: 20,
   },
   eventHighlight: {
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     color: C.ink,
   },
   messageBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: palette.slate50,
     padding: 12,
     borderRadius: 12,
     marginBottom: 20,
@@ -304,12 +305,12 @@ const S = StyleSheet.create({
     justifyContent: "center",
   },
   rejectBtn: {
-    backgroundColor: "#FEE2E2",
+    backgroundColor: palette.red100,
   },
   rejectBtnText: {
     color: C.red,
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
   acceptBtn: {
     backgroundColor: C.accent,
@@ -319,9 +320,9 @@ const S = StyleSheet.create({
     elevation: 4,
   },
   acceptBtnText: {
-    color: "#fff",
+    color: palette.white,
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
   profileBtn: {
     alignItems: "center",
@@ -330,6 +331,6 @@ const S = StyleSheet.create({
   profileBtnText: {
     color: C.muted,
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
 });

@@ -1,4 +1,5 @@
 // app/(onboarding)/gender.tsx — Step 3 of 6
+import { palette } from "../../constants/theme";
 import React, { useState } from "react";
 import {
   View,
@@ -65,7 +66,7 @@ export default function GenderScreen() {
         <Image source={heroImage} style={{ width, height: HEADER_FULL }} resizeMode="cover" />
         <View style={[styles.headerInner, { paddingTop: insets.top + 12 }]}>
           <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-            <Ionicons name="chevron-back" size={20} color="#fff" />
+            <Ionicons name="chevron-back" size={20} color={palette.white} />
           </TouchableOpacity>
         </View>
       </View>
@@ -91,7 +92,7 @@ export default function GenderScreen() {
                 style={[styles.option, on && styles.optionOn]}
               >
                 <View style={[styles.optionIconBox, on && styles.optionIconBoxOn]}>
-                  <Ionicons name={opt.icon} size={18} color={on ? "#fff" : "#6B46C1"} />
+                  <Ionicons name={opt.icon} size={18} color={on ? palette.white : palette.violet600} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.optionText, on && styles.optionTextOn]}>{opt.value}</Text>
@@ -116,7 +117,7 @@ export default function GenderScreen() {
           style={[styles.cta, !canContinue && styles.ctaDisabled]}
         >
           {saving
-            ? <ActivityIndicator color="#fff" />
+            ? <ActivityIndicator color={palette.white} />
             : <Text style={styles.ctaText}>{selected ? "Continue" : "Select an option"}</Text>
           }
         </TouchableOpacity>
@@ -130,7 +131,7 @@ export default function GenderScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#3D2875" },
+  safe: { flex: 1, backgroundColor: palette.violet900 },
 
   header: {
     overflow: "hidden",
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
 
   content: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     marginTop: -20,
@@ -166,21 +167,21 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#6B46C1",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 26,
-    fontWeight: "800",
-    color: "#111",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: "#666",
+    color: palette.slate600,
     lineHeight: 21,
     marginBottom: 24,
   },
@@ -191,70 +192,70 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    backgroundColor: "#FAFAFA",
+    backgroundColor: palette.slate50,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#E5E0F5",
+    borderColor: palette.violet100,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
   optionOn: {
-    backgroundColor: "#EDE8F8",
-    borderColor: "#6B46C1",
+    backgroundColor: palette.violet100,
+    borderColor: palette.violet600,
   },
 
   optionIconBox: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: "#EDE8F8",
+    backgroundColor: palette.violet100,
     alignItems: "center",
     justifyContent: "center",
   },
-  optionIconBoxOn: { backgroundColor: "#6B46C1" },
+  optionIconBoxOn: { backgroundColor: palette.violet600 },
 
-  optionText: { fontSize: 15, fontWeight: "700", color: "#111" },
-  optionTextOn: { color: "#3D2875" },
+  optionText: { fontSize: 15, fontFamily: "Outfit_700Bold", color: palette.slate950 },
+  optionTextOn: { color: palette.violet900 },
 
-  optionDesc: { fontSize: 12, color: "#999", marginTop: 2 },
-  optionDescOn: { color: "#7C5CBF" },
+  optionDesc: { fontSize: 12, color: palette.slate400, marginTop: 2 },
+  optionDescOn: { color: palette.violet600 },
 
   radio: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: "#ddd",
+    borderColor: palette.slate300,
     alignItems: "center",
     justifyContent: "center",
   },
-  radioOn: { borderColor: "#6B46C1" },
+  radioOn: { borderColor: palette.violet600 },
   radioDot: {
     width: 11,
     height: 11,
     borderRadius: 6,
-    backgroundColor: "#6B46C1",
+    backgroundColor: palette.violet600,
   },
 
-  errText: { color: "#EF4444", fontSize: 13, marginTop: 12 },
+  errText: { color: palette.red600, fontSize: 13, marginTop: 12 },
 
   footer: {
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     paddingHorizontal: 24,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F0EDF8",
+    borderTopColor: palette.violet100,
   },
   cta: {
     height: 54,
     borderRadius: 14,
-    backgroundColor: "#5B3FA0",
+    backgroundColor: palette.violet700,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 10,
   },
-  ctaDisabled: { backgroundColor: "#C5B8E8" },
-  ctaText: { color: "#fff", fontWeight: "800", fontSize: 16 },
+  ctaDisabled: { backgroundColor: palette.violet300 },
+  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
   skipBtn: { alignItems: "center", paddingVertical: 6 },
-  skipText: { color: "#999", fontSize: 14, fontWeight: "600" },
+  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Outfit_600SemiBold" },
 });

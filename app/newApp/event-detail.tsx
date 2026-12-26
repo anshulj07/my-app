@@ -1,19 +1,23 @@
 // app/newApp/event-detail.tsx
+import { palette } from "../../constants/theme";
 import React, { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   StyleSheet, Platform, StatusBar, Animated, BackHandler,
-  Dimensions, Share, Modal, TextInput, Alert, InteractionManager
+  Dimensions, Share, Modal, TextInput, Alert, InteractionManager, Linking
 } from "react-native";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Constants from "expo-constants";
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams, useNavigation } from "expo-router";
 import { apiFetch } from "../../lib/apiFetch";
 import JoinEventButton from "../../components/ClickPin/JoinEventButton";
 import AttendanceSheet from "../../components/MyBookings/AttendanceSheet";
+import ReviewsSection from "../../components/Reviews/ReviewsSection";
+import GoingCard from "../../components/Reviews/GoingCard";
 import OtpVerifyModal from "../../components/modals/OtpVerifyModal";
 import BroadcastModal from "../../components/modals/BroadcastModal";
 
@@ -23,25 +27,21 @@ const IMG_H = 320;
 const PAD = 20;
 
 const C = {
-  bg:      "#F7F8F4",
-  white:   "#FFFFFF",
-  accent:  "#6C63FF",
-  ink:     "#111827",
-  ink2:    "#374151",
-  muted:   "#6B7280",
-  border:  "#E5E7EB",
-  gold:    "#F59E0B",
-  green:   "#10B981",
-  red:     "#EF4444",
+  bg:      palette.green50,
+  white:   palette.white,
+  accent:  palette.violet600,
+  ink:     palette.slate900,
+  ink2:    palette.slate700,
+  muted:   palette.slate500,
+  border:  palette.slate200,
+  gold:    palette.amber500,
+  green:   palette.green700,
+  red:     palette.red600,
 };
 
-export default function EventDetailScreen() {
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const { userId } = useAuth();
-  const { user } = useUser();
-  const params = useLocalSearchParams<{ 
+export type EventDetailParams = { 
     eventId: string; 
+    isRecurring?: string;
     title: string; 
     emoji: string; 
     booking?: string; 
@@ -66,7 +66,29 @@ export default function EventDetailScreen() {
     endDate?: string;
     endTime?: string;
     bookingWindowDays?: string;
-  }>();
+};
+
+// embedded: rendered inside the map drawer instead of as its own route.
+type Embedded = { expanded: boolean; onBack: () => void };
+
+export default function EventDetailScreen() {
+  const params = useLocalSearchParams<EventDetailParams>();
+  return <EventDetail key={params.eventId} params={params} />;
+}
+
+export function EventDetail({ params, embedded }: { params: EventDetailParams; embedded?: Embedded }) {
+  const safeInsets = useSafeAreaInsets();
+  // Inside the drawer the tab bar already covers the bottom inset, and at half height there is no status bar above.
+  const insets = embedded
+    ? { ...safeInsets, bottom: 0, top: embedded.expanded ? safeInsets.top : 8 }
+    : safeInsets;
+  const router = useRouter();
+  const navigation = useNavigation();
+  const goBack = () => (embedded ? embedded.onBack() : router.back());
+  const goBackRef = useRef(goBack);
+  goBackRef.current = goBack;
+  const { userId } = useAuth();
+  const { user } = useUser();
 
   const [event, setEvent] = useState<any>(() => {
     try { return params.eventStr ? JSON.parse(params.eventStr) : null; } catch { return null; }
@@ -127,11 +149,13 @@ export default function EventDetailScreen() {
   useEffect(() => {
     if (Platform.OS !== "android") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      router.back();
+      // The drawer stays mounted under pushed screens, so only handle back while visible.
+      if (!navigation.isFocused()) return false;
+      goBackRef.current();
       return true; // prevents default (app exit)
     });
     return () => sub.remove();
-  }, [router]);
+  }, [navigation]);
 
   const submitReview = async () => {
     if (!newComment.trim() || !userId || !event) return;
@@ -175,6 +199,11 @@ export default function EventDetailScreen() {
     } catch {}
   };
 
+  const openDirections = () => {
+    const q = lat && lng ? `${lat},${lng}` : address;
+    if (q) Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`);
+  };
+
   const handleEdit = () => {
     router.push({
       pathname: isRecurringEvent ? "/edit-recurring/[eventId]" : "/edit-event/[eventId]",
@@ -191,6 +220,9 @@ export default function EventDetailScreen() {
   const title = ev?.title || params.title || "Event";
   const banner = ev?.bannerUri || (ev as any)?.bannerImage || params.bannerUri || "";
   const attendees = ev?.attendees ?? [];
+  const address: string = ev?.location?.formattedAddress || params.formattedAddress || "";
+  const lat = ev?.location?.lat ?? (params.lat ? Number(params.lat) : undefined);
+  const lng = ev?.location?.lng ?? (params.lng ? Number(params.lng) : undefined);
   const price = ev?.kind === "free" || params.kind === "free" ? "Free" : `₹${(((ev?.priceCents || Number(params.priceCents || 0)) ?? 0)/100).toFixed(0)}`;
   const isHost = userId === (ev?.creatorClerkId || ev?.clerkUserId) || (ev == null && !!params.creatorClerkId && userId === params.creatorClerkId);
 
@@ -395,12 +427,14 @@ export default function EventDetailScreen() {
 
   return (
     <View style={S.screen}>
-      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      {(!embedded || embedded.expanded) && (
+        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      )}
       
       {/* STICKY HEADER */}
       <Animated.View style={[S.stickyHeader, { height: insets.top + 55, opacity: headerOpacity }]}>
         <View style={[S.stickyInner, { paddingTop: insets.top }]}>
-          <TouchableOpacity onPress={() => router.back()} style={S.navIconBtn}>
+          <TouchableOpacity onPress={goBack} style={S.navIconBtn}>
             <Ionicons name="chevron-back" size={24} color={C.ink} />
           </TouchableOpacity>
           <Text style={S.stickyTitle} numberOfLines={1}>{title}</Text>
@@ -423,19 +457,19 @@ export default function EventDetailScreen() {
       >
         
         {/* HERO BANNER */}
-        <View style={S.bannerContainer}>
+        <View style={[S.bannerContainer, embedded && !embedded.expanded && { height: 170 }]}>
           {banner ? (
             <Image source={{ uri: banner }} style={S.banner} contentFit="cover" transition={300} placeholder={{ blurhash: "L6PZfSi_.AyE_3t7t7R**0o#DgR4" }} />
           ) : (
-            <View style={[S.banner, { backgroundColor: "#E5E7EB", justifyContent: "center", alignItems: "center" }]}>
+            <View style={[S.banner, { backgroundColor: palette.slate200, justifyContent: "center", alignItems: "center" }]}>
               <Text style={{ fontSize: 80 }}>{ev?.emoji || "📍"}</Text>
             </View>
           )}
-          <View style={S.bannerOverlay} />
+          <LinearGradient colors={["rgba(15,23,42,0.35)", "transparent", "rgba(15,23,42,0.25)"]} style={StyleSheet.absoluteFill} pointerEvents="none" />
           
           <TouchableOpacity 
             style={[S.circleBtn, { position: "absolute", left: PAD, top: insets.top + 10 }]} 
-            onPress={() => router.back()}
+            onPress={goBack}
           >
             <Ionicons name="arrow-back" size={20} color={C.ink} />
           </TouchableOpacity>
@@ -447,251 +481,135 @@ export default function EventDetailScreen() {
           </View>
         </View>
 
-        {/* FLOATING INFO CARD */}
-        <View style={S.floatingCard}>
-          <View style={S.rowBetween}>
-            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-              <View style={S.categoryTag}>
-                <Text style={S.categoryText}>{kind.toUpperCase()}</Text>
-              </View>
-              {/* JOIN POLICY BADGE */}
-              <View style={[
-                S.policyTag, 
-                joinPolicy === "approval" 
-                  ? { backgroundColor: "#FDF2F8", borderColor: "#FBCFE8" } // Soft pink/rose for approval
-                  : { backgroundColor: "#ECFDF5", borderColor: "#A7F3D0" } // Soft emerald green for open join
-              ]}>
-                <Ionicons 
-                  name={joinPolicy === "approval" ? "shield-checkmark-outline" : "globe-outline"} 
-                  size={12} 
-                  color={joinPolicy === "approval" ? "#DB2777" : "#059669"} 
-                />
-                <Text style={[
-                  S.policyTagText, 
-                  { color: joinPolicy === "approval" ? "#DB2777" : "#059669" }
-                ]}>
-                  {joinPolicy === "approval" ? "Approval Required" : "Anyone Can Join"}
-                </Text>
-              </View>
+        {/* CONTENT */}
+        <View style={S.body}>
+          <View style={S.tagRow}>
+            <View style={S.categoryTag}>
+              <Text style={S.categoryText}>{kind.toUpperCase()}</Text>
             </View>
-            <View style={S.ratingBadge}>
-              <Ionicons name="star" size={14} color={C.gold} />
-              <Text style={S.ratingText}>{ev?.rating || "4.8"}</Text>
+            <View style={S.policyTag}>
+              <Ionicons name={joinPolicy === "approval" ? "shield-checkmark-outline" : "globe-outline"} size={13} color={palette.slate700} />
+              <Text style={S.policyTagText}>{joinPolicy === "approval" ? "Approval required" : "Anyone can join"}</Text>
             </View>
+            {isLive && (
+              <View style={S.liveTag}>
+                <View style={S.liveDot} />
+                <Text style={S.liveText}>LIVE</Text>
+              </View>
+            )}
           </View>
-          
+
           <Text style={S.mainTitle}>{title}</Text>
-          
-          <View style={{ gap: 8, marginTop: 12 }}>
-            <View style={S.row}>
-              <Ionicons name="calendar-outline" size={16} color={C.accent} />
-              <Text style={[S.statText, { flexShrink: 1 }]} numberOfLines={2}>{dateDisplay}</Text>
+
+          {/* HOST */}
+          <View style={S.hostRow}>
+            <TouchableOpacity
+              style={S.hostTap}
+              activeOpacity={0.7}
+              onPress={() => {
+                const hostId = ev?.creatorClerkId || ev?.clerkUserId || params.creatorClerkId;
+                if (hostId) router.push({ pathname: "/profile/[clerkUserId]", params: { clerkUserId: hostId } } as any);
+              }}
+            >
+              <Image source={{ uri: finalCreatorAvatar }} style={S.hostImg} contentFit="cover" transition={200} />
+              <View style={{ flex: 1 }}>
+                <Text style={S.hostSub}>Hosted by</Text>
+                <View style={S.row}>
+                  <Text style={S.hostName} numberOfLines={1}>
+                    {finalCreatorName === "Local Host" && !isHost ? "Host" : finalCreatorName}
+                  </Text>
+                  {(ev?.isVerified || params.isVerified === "true") && (
+                    <Ionicons name="checkmark-circle" size={16} color={palette.violet600} style={{ marginLeft: 4 }} />
+                  )}
+                </View>
+              </View>
+            </TouchableOpacity>
+            {!isHost && (
+              <TouchableOpacity style={S.messageBtn} onPress={handleMessageHost} accessibilityLabel="Message host">
+                <Ionicons name="chatbubble-ellipses-outline" size={16} color={C.accent} />
+                <Text style={S.messageBtnText}>Message</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {/* WHEN / WHERE */}
+          <View style={S.infoCard}>
+            <View style={S.infoRow}>
+              <View style={S.infoIcon}><Ionicons name="calendar" size={20} color={C.accent} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={S.infoTitle}>{dateDisplay}</Text>
+                <Text style={S.infoSub}>{timeDisplay}</Text>
+              </View>
             </View>
-            <View style={S.row}>
-              <Ionicons name="time-outline" size={16} color={C.accent} />
-              <Text style={[S.statText, { flexShrink: 1 }]} numberOfLines={2}>{timeDisplay}</Text>
+            <View style={S.infoLine} />
+            <View style={S.infoRow}>
+              <View style={S.infoIcon}><Ionicons name="location" size={20} color={C.accent} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={S.infoTitle} numberOfLines={1}>{address.split(",")[0] || "Location not set"}</Text>
+                <Text style={S.infoSub} numberOfLines={2}>{address.split(",").slice(1).join(",").trim()}</Text>
+              </View>
+              <TouchableOpacity style={S.directionsBtn} onPress={openDirections} accessibilityLabel="Directions">
+                <Ionicons name="navigate" size={18} color={palette.white} />
+              </TouchableOpacity>
             </View>
           </View>
 
-          {/* REAL-TIME CAPACITY PILL */}
-          <View style={[S.row, { marginTop: 15, backgroundColor: "#F1F5F9", alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 }]}>
-            <Ionicons name="people-outline" size={14} color={C.ink2} />
-            <Text style={[S.statText, { fontSize: 11, color: C.ink2 }]}>
-              {maxCapacity ? `${attendees.length}/${maxCapacity}` : (loading ? "..." : "No Limit")}
-            </Text>
-          </View>
-        </View>
-
-        {/* ── JOINED OTP DISPLAY ── */}
-        {isJoined && !isPast && (
-          <View style={[S.section, { marginTop: 20 }]}>
+          {/* JOINED OTP */}
+          {isJoined && !isPast && (
             <View style={[S.otpCard, !showOtp && { borderStyle: "solid", borderColor: C.border }]}>
               <View style={S.row}>
                 <Ionicons name="ticket" size={20} color={showOtp ? C.accent : C.muted} />
-                <Text style={[S.otpLabel, !showOtp && { color: C.muted }]}>
-                  {showOtp ? "Your Check-in OTP" : "Check-in OTP"}
-                </Text>
+                <Text style={[S.otpLabel, !showOtp && { color: C.muted }]}>Check-in OTP</Text>
               </View>
               {showOtp ? (
                 <>
-                  <Text style={S.otpValue}>{joinedInfo?.checkInOtp || "----"}</Text>
+                  <Text style={S.otpValue}>{joinedInfo?.checkInOtp || (ev as any)?.myCheckInOtp || "----"}</Text>
                   <Text style={S.otpSub}>Show this to the host at the entrance</Text>
                 </>
               ) : (
-                <View style={{ marginTop: 10, alignItems: "center" }}>
-                   <Text style={[S.otpValue, { fontSize: 24, letterSpacing: 2, color: C.muted }]}>LOCKED</Text>
-                   <Text style={[S.otpSub, { textAlign: "center" }]}>
-                     OTP will be available 60 minutes before the event starts
-                   </Text>
-                </View>
-              )}
-            </View>
-          </View>
-        )}
-
-        {/* HOST ROW */}
-        <View style={S.hostCard}>
-          <TouchableOpacity 
-            style={{ flexDirection: "row", alignItems: "center", gap: 15, flex: 1 }}
-            onPress={() => {
-              const hostId = ev?.creatorClerkId || ev?.clerkUserId || params.creatorClerkId;
-              if (hostId) {
-                router.push({ pathname: "/profile/[clerkUserId]", params: { clerkUserId: hostId } } as any);
-              }
-            }}
-            activeOpacity={0.7}
-          >
-            <Image 
-              source={{ uri: finalCreatorAvatar }} 
-              style={S.hostImg} 
-              contentFit="cover" 
-              transition={200} 
-              placeholder={{ blurhash: "L6PZfSi_.AyE_3t7t7R**0o#DgR4" }}
-            />
-            <View style={{ flex: 1, justifyContent: "center" }}>
-              {finalCreatorName === "Local Host" && !isHost ? (
-                <Text style={S.hostName}>Host</Text>
-              ) : (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                  <Text style={S.hostName}>{finalCreatorName}</Text>
-                  {(ev?.isVerified || params.isVerified === "true") && (
-                    <Ionicons name="checkmark-circle" size={16} color="#0A84FF" />
-                  )}
-                </View>
-              )}
-              <Text style={S.hostSub}>HOST & ORGANIZER</Text>
-            </View>
-          </TouchableOpacity>
-          {!isHost && (
-            <TouchableOpacity style={S.messageBtn} onPress={handleMessageHost}>
-              <Text style={S.messageBtnText}>Message</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
-        {/* ABOUT THE EVENT */}
-        <View style={S.section}>
-          <Text style={S.sectionTitle}>About the Event</Text>
-          <Text style={S.aboutText}>
-            {ev?.description || `Experience an unforgettable evening. Join us for a perfect blend of networking, music, and great vibes.`}
-          </Text>
-        </View>
-
-        {/* WHAT TO EXPECT GRID */}
-        <View style={S.section}>
-          <Text style={S.sectionTitle}>What to Expect</Text>
-          <View style={S.grid}>
-            {[
-              { label: "Fiber WiFi", sub: "100 MBPS", icon: "wifi" },
-              { label: "Networking", sub: "ALL NOMADS", icon: "people" },
-              { label: "High Quality", sub: "TOP RATED", icon: "star" },
-              { label: "Co-working", sub: "FAST ACCESS", icon: "laptop" },
-            ].map((item, i) => (
-              <View key={i} style={S.gridItem}>
-                <View style={S.gridIconBox}>
-                  <Ionicons name={item.icon as any} size={24} color={C.accent} />
-                </View>
-                <Text style={S.gridLabel}>{item.label}</Text>
-                <Text style={S.gridSub}>{item.sub}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-        {/* WHO'S GOING / ATTENDEES */}
-        <View style={S.section}>
-          <View style={S.rowBetween}>
-            <Text style={S.sectionTitle}>Who's Going</Text>
-            <TouchableOpacity onPress={() => setShowAttendeesModal(true)}>
-              <Text style={S.seeAll}>See All ({attendees.length})</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={S.attendeeRow}>
-            {false ? null : (
-              <>
-                <View style={S.avatarStack}>
-                  {attendees.slice(0, 4).map((att: any, i: number) => (
-                    <View key={i} style={[S.avatarWrap, { marginLeft: i === 0 ? 0 : -15 }]}>
-                      <Image source={{ uri: att.imageUrl || `https://i.pravatar.cc/100?u=${att.clerkId || i}` }} style={S.avatar} contentFit="cover" transition={200} />
-                    </View>
-                  ))}
-                  {attendees.length > 4 && (
-                    <View style={[S.avatarWrap, S.extraAvatar, { marginLeft: -15 }]}>
-                      <Text style={S.extraText}>+{attendees.length - 4}</Text>
-                    </View>
-                  )}
-                </View>
-                <Text style={S.goingCountText}>
-                  {attendees.length > 0 
-                    ? attendees.length === 1
-                      ? `${attendees[0].name || "1 person"} has already joined`
-                      : `${attendees[0].name || "1 person"} and ${attendees.length - 1} others joined`
-                    : "Be the first one to join!"}
+                <Text style={[S.otpSub, { marginTop: 8, textAlign: "center" }]}>
+                  Unlocks 60 minutes before the event starts
                 </Text>
-              </>
-            )}
-          </View>
-        </View>
-
-        {/* REVIEWS SECTION */}
-        <View style={S.section}>
-          <View style={S.rowBetween}>
-            <View>
-              <Text style={S.sectionTitle}>Reviews</Text>
-              <Text style={S.reviewStats}>{reviews.length || 0} reviews • 4.8 avg</Text>
+              )}
             </View>
-            <TouchableOpacity style={S.writeBtn} onPress={() => setShowReviewModal(true)}>
-              <Ionicons name="create-outline" size={16} color={C.accent} />
-              <Text style={S.writeBtnText}>Write</Text>
-            </TouchableOpacity>
-          </View>
-          
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 15, paddingRight: 20, paddingTop: 15 }}>
-            {loading && reviews.length === 0 ? null : reviews.length > 0 ? (
-              <>
-                {reviews.slice(0, 10).map((r, i) => (
-                  <View key={i} style={S.reviewCard}>
-                    <View style={S.rowBetween}>
-                      <View style={S.row}>
-                        <Image source={{ uri: r.userAvatar || "https://i.pravatar.cc/100" }} style={S.reviewAvatar} contentFit="cover" transition={200} />
-                        <View style={{ marginLeft: 10 }}>
-                          <Text style={S.reviewName}>{r.userName || "Guest"}</Text>
-                          <Text style={S.reviewTime}>3 weeks ago</Text>
-                        </View>
-                      </View>
-                      <View style={S.row}>
-                        {[1,2,3,4,5].map(s => <Ionicons key={s} name="star" size={12} color={s <= (r.rating || 5) ? C.gold : C.border} />)}
-                      </View>
-                    </View>
-                    <Text style={S.reviewComment} numberOfLines={3}>"{r.comment || "Amazing experience!"}"</Text>
-                  </View>
-                ))}
-              </>
-            ) : (
-              <View style={[S.reviewCard, { width: SW - 80, alignItems: 'center', justifyContent: 'center' }]}>
-                <Text style={{ color: C.muted }}>No reviews yet. Be the first!</Text>
-              </View>
-            )}
-          </ScrollView>
-        </View>
+          )}
 
-        {/* LOCATION */}
-        <View style={S.section}>
-          <View style={S.rowBetween}>
-            <Text style={S.sectionTitle}>Location</Text>
-            <TouchableOpacity><Text style={S.directions}>DIRECTIONS</Text></TouchableOpacity>
-          </View>
-          <View style={S.row}>
-            <Ionicons name="location" size={14} color={C.red} />
-            <Text style={S.locText}>{ev?.location?.formattedAddress || "Ubud, Bali"}</Text>
-          </View>
-          <View style={S.squareMap}>
-             <Image 
-              source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?center=${ev?.location?.lat || 22.7196},${ev?.location?.lng || 75.8577}&zoom=14&size=600x400&scale=2&markers=color:purple%7C${ev?.location?.lat || 22.7196},${ev?.location?.lng || 75.8577}&key=${(Constants.expoConfig?.extra as any)?.googleMapsKey}` }} 
-              style={StyleSheet.absoluteFill} 
-              contentFit="cover"
-              transition={300}
-            />
-          </View>
+          {/* ATTENDEES */}
+          <GoingCard attendees={attendees} capacity={maxCapacity || ev?.capacity} onPress={() => setShowAttendeesModal(true)} />
+
+          {/* ABOUT */}
+          {!!ev?.description && (
+            <>
+              <Text style={S.sectionTitle}>About</Text>
+              <Text style={S.aboutText}>{ev.description}</Text>
+            </>
+          )}
+
+          {/* MAP */}
+          {!!ev?.meetupPoint && (
+            <>
+              <Text style={S.sectionTitle}>Meetup point</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, backgroundColor: palette.violet50, borderWidth: 1, borderColor: palette.violet200 }}>
+                <Ionicons name="flag" size={20} color={palette.violet600} />
+                <Text style={{ flex: 1, fontFamily: "Outfit_700Bold", fontSize: 14.5, color: palette.slate900 }}>{ev.meetupPoint}</Text>
+              </View>
+            </>
+          )}
+          {!!lat && !!lng && (
+            <>
+              <Text style={S.sectionTitle}>Location</Text>
+              <TouchableOpacity style={S.squareMap} activeOpacity={0.9} onPress={openDirections}>
+                <Image
+                  source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=14&size=600x340&scale=2&markers=color:purple%7C${lat},${lng}&key=${(Constants.expoConfig?.extra as any)?.googleMapsKey}` }}
+                  style={StyleSheet.absoluteFill}
+                  contentFit="cover"
+                  transition={300}
+                />
+              </TouchableOpacity>
+            </>
+          )}
+
+          <ReviewsSection reviews={reviews} loading={loading} onWrite={() => setShowReviewModal(true)} />
         </View>
 
       </Animated.ScrollView>
@@ -707,7 +625,7 @@ export default function EventDetailScreen() {
                 <Text style={[S.footerPrice, { color: C.gold }]}>Completed</Text>
               </View>
               <TouchableOpacity style={S.reserveBtn} onPress={() => setShowReviewModal(true)}>
-                <Ionicons name="star-outline" size={20} color="#fff" />
+                <Ionicons name="star-outline" size={20} color={palette.white} />
                 <Text style={S.reserveText}>Rate & Review</Text>
               </TouchableOpacity>
             </>
@@ -772,22 +690,22 @@ export default function EventDetailScreen() {
                    style={[
                      S.reserveBtn, 
                      (isJoined || isPending) && { backgroundColor: C.red },
-                     (isFull && !isJoined && !isPending) && { backgroundColor: "#9CA3AF" },
-                     (isLive && !isJoined && !isPending) && { backgroundColor: "#ef4444" }
+                     (isFull && !isJoined && !isPending) && { backgroundColor: palette.slate400 },
+                     (isLive && !isJoined && !isPending) && { backgroundColor: palette.red600 }
                    ]} 
                    onPress={(isJoined || isPending) ? () => { handleLeave(); } : () => { onPress(); }}
                    disabled={isButtonDisabled}
                  >
                    {submitting || (loading && !ev) ? (
-                     <ActivityIndicator color="#fff" />
+                     <ActivityIndicator color={palette.white} />
                    ) : (
                      <>
                        <Text style={S.reserveText}>
                          {isJoined ? "Cancel Booking" : (isPending ? "Cancel Request" : (isLive ? "Event Live" : (isFull ? "Event Full" : "Join Now")))}
                        </Text>
-                       {!isJoined && !isPending && !isFull && !isLive && <Ionicons name="arrow-forward" size={18} color="#fff" />}
-                       {!isJoined && (isFull || isLive) && !isPending && <Ionicons name="lock-closed" size={18} color="#fff" />}
-                       {(isJoined || isPending) && <Ionicons name="close-circle" size={18} color="#fff" />}
+                       {!isJoined && !isPending && !isFull && !isLive && <Ionicons name="arrow-forward" size={18} color={palette.white} />}
+                       {!isJoined && (isFull || isLive) && !isPending && <Ionicons name="lock-closed" size={18} color={palette.white} />}
+                       {(isJoined || isPending) && <Ionicons name="close-circle" size={18} color={palette.white} />}
                      </>
                    )}
                  </TouchableOpacity>
@@ -802,11 +720,11 @@ export default function EventDetailScreen() {
               <Text style={S.editBtnText}>{isRecurringEvent ? "Edit Recurring" : "Edit Event"}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={S.verifyBtn} onPress={() => setShowOtpModal(true)}>
-              <Ionicons name="scan-outline" size={20} color="#fff" />
+              <Ionicons name="scan-outline" size={20} color={palette.white} />
               <Text style={S.verifyBtnText}>Verify OTP</Text>
             </TouchableOpacity>
             <TouchableOpacity style={S.broadcastBtn} onPress={() => setShowBroadcastModal(true)}>
-              <Ionicons name="megaphone-outline" size={20} color="#fff" />
+              <Ionicons name="megaphone-outline" size={20} color={palette.white} />
             </TouchableOpacity>
           </View>
         )}
@@ -863,7 +781,7 @@ export default function EventDetailScreen() {
               onPress={submitReview}
               disabled={!newComment.trim() || submitting}
             >
-              {submitting ? <ActivityIndicator color="#fff" /> : <Text style={S.submitReviewText}>Submit Review</Text>}
+              {submitting ? <ActivityIndicator color={palette.white} /> : <Text style={S.submitReviewText}>Submit Review</Text>}
             </TouchableOpacity>
           </View>
         </View>
@@ -874,6 +792,7 @@ export default function EventDetailScreen() {
         visible={showAttendeesModal}
         onClose={() => setShowAttendeesModal(false)}
         attendees={attendees}
+        hostView={isHost}
       />
     </View>
 
@@ -881,12 +800,47 @@ export default function EventDetailScreen() {
 }
 
 const S = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fff" },
+  body: {
+    backgroundColor: palette.white, marginTop: -28, paddingHorizontal: PAD, paddingTop: 22,
+    borderTopLeftRadius: 28, borderTopRightRadius: 28,
+  },
+  tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
+  categoryTag: { backgroundColor: palette.violet600, paddingHorizontal: 12, height: 28, borderRadius: 999, justifyContent: "center" },
+  categoryText: { color: palette.white, fontSize: 12, fontFamily: "Outfit_800ExtraBold", letterSpacing: 0.6 },
+  policyTag: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, height: 28, borderRadius: 999, backgroundColor: palette.slate100 },
+  policyTagText: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.slate700 },
+  liveTag: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, height: 28, borderRadius: 999, backgroundColor: palette.red100 },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.red },
+  liveText: { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: C.red },
+  mainTitle: { fontSize: 28, lineHeight: 34, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginTop: 12 },
+
+  hostRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16 },
+  hostTap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
+  hostImg: { width: 44, height: 44, borderRadius: 22, backgroundColor: palette.slate100 },
+  hostSub: { fontSize: 12, fontFamily: "Outfit_500Medium", color: C.muted },
+  hostName: { flexShrink: 1, fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  messageBtn: { flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 14, backgroundColor: palette.violet50 },
+  messageBtnText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.accent },
+
+  infoCard: { marginTop: 20, borderRadius: 20, borderWidth: 1, borderColor: palette.slate200, paddingHorizontal: 14 },
+  infoRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
+  infoLine: { height: 1, backgroundColor: palette.slate100 },
+  infoIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: palette.violet50, alignItems: "center", justifyContent: "center" },
+  infoTitle: { fontSize: 15, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  infoSub: { fontSize: 13, fontFamily: "Outfit_500Medium", color: C.muted, marginTop: 2 },
+  directionsBtn: { width: 40, height: 40, borderRadius: 14, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" },
+
+
+  sectionTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginTop: 28, marginBottom: 10 },
+  aboutText: { fontSize: 15, color: C.ink2, lineHeight: 23, fontFamily: "Outfit_400Regular" },
+  squareMap: { height: 180, borderRadius: 20, overflow: "hidden", backgroundColor: palette.slate100 },
+  reviewCard: { backgroundColor: C.white, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: C.border, marginTop: 12 },
+  screen: { flex: 1, backgroundColor: palette.white },
   stickyHeader: {
     position: "absolute", top: 0, left: 0, right: 0,
-    backgroundColor: "#fff", zIndex: 100,
-    borderBottomWidth: 1, borderBottomColor: "#F1F5F9",
-    shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 10, elevation: 5,
+    backgroundColor: palette.white, zIndex: 100,
+    borderBottomWidth: 1, borderBottomColor: palette.slate100,
+    shadowColor: palette.black, shadowOpacity: 0.05, shadowRadius: 10, elevation: 5,
   },
   stickyInner: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 15 },
   stickyTitle: { fontSize: 16, fontFamily: "Outfit_700Bold", color: C.ink, flex: 1, textAlign: "center" },
@@ -900,38 +854,22 @@ const S = StyleSheet.create({
     width: 40, height: 40, borderRadius: 20,
     backgroundColor: "rgba(255,255,255,0.9)",
     justifyContent: "center", alignItems: "center",
-    shadowColor: "#000", shadowOpacity: 0.1, shadowRadius: 5, elevation: 3,
+    shadowColor: palette.black, shadowOpacity: 0.1, shadowRadius: 5, elevation: 3,
     zIndex: 10
   },
 
   floatingCard: {
-    backgroundColor: "#fff", marginTop: -40, marginHorizontal: PAD, borderRadius: 24, padding: 20,
-    shadowColor: "#000", shadowOpacity: 0.08, shadowRadius: 20, elevation: 10,
+    backgroundColor: palette.white, marginTop: -40, marginHorizontal: PAD, borderRadius: 24, padding: 20,
+    shadowColor: palette.black, shadowOpacity: 0.08, shadowRadius: 20, elevation: 10,
   },
-  categoryTag: { backgroundColor: "#EEF2FF", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  categoryText: { color: C.accent, fontSize: 10, fontFamily: "Outfit_700Bold" },
-  policyTag: {
-     flexDirection: "row",
-     alignItems: "center",
-     gap: 4,
-     paddingHorizontal: 8,
-     paddingVertical: 4,
-     borderRadius: 8,
-     borderWidth: 1,
-   },
-   policyTagText: {
-     fontSize: 10,
-     fontFamily: "Outfit_700Bold",
-   },
   ratingBadge: { flexDirection: "row", alignItems: "center", gap: 4 },
   ratingText: { fontFamily: "Outfit_700Bold", color: C.ink },
-  mainTitle: { fontSize: 26, fontFamily: "Outfit_700Bold", color: C.ink, marginTop: 10 },
   statText: { fontSize: 13, fontFamily: "Outfit_500Medium", color: C.ink2, marginLeft: 6 },
   capacityContainer: {
      marginTop: 15,
      paddingTop: 15,
      borderTopWidth: 1,
-     borderTopColor: "#F1F5F9",
+     borderTopColor: palette.slate100,
      width: "100%",
    },
    capacityLabel: {
@@ -944,24 +882,6 @@ const S = StyleSheet.create({
      fontFamily: "Outfit_800ExtraBold",
      color: C.ink,
    },
-   progressBarBackground: {
-     height: 8,
-     backgroundColor: "#F1F5F9",
-     borderRadius: 4,
-     marginTop: 8,
-     overflow: "hidden",
-     width: "100%",
-   },
-   progressBarFill: {
-     height: "100%",
-     borderRadius: 4,
-   },
-   capacityLeft: {
-     fontSize: 11,
-     fontFamily: "Outfit_600SemiBold",
-     color: C.muted,
-     marginTop: 6,
-   },
    capacityWarning: {
      fontSize: 11,
      fontFamily: "Outfit_700Bold",
@@ -970,7 +890,6 @@ const S = StyleSheet.create({
    },
 
   section: { paddingHorizontal: PAD, marginTop: 30 },
-  sectionTitle: { fontSize: 20, fontFamily: "Outfit_700Bold", color: C.ink, marginBottom: 15 },
   row: { flexDirection: "row", alignItems: "center" },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 
@@ -982,35 +901,28 @@ const S = StyleSheet.create({
   seeAll: { color: C.accent, fontSize: 13, fontFamily: "Outfit_600SemiBold" },
   attendeeRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatarStack: { flexDirection: "row", alignItems: "center" },
-  avatarWrap: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: "#fff", overflow: "hidden" },
+  avatarWrap: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: palette.white, overflow: "hidden" },
   avatar: { width: "100%", height: "100%" },
   extraAvatar: { backgroundColor: C.accent, justifyContent: "center", alignItems: "center" },
-  extraText: { color: "#fff", fontSize: 10, fontFamily: "Outfit_700Bold" },
+  extraText: { color: palette.white, fontSize: 10, fontFamily: "Outfit_700Bold" },
   goingCountText: { fontSize: 12, color: C.muted, fontFamily: "Outfit_500Medium" },
 
   hostCard: {
     flexDirection: "row", alignItems: "center", gap: 15,
-    backgroundColor: "#F8FAFC", marginHorizontal: PAD, marginTop: 25,
-    padding: 15, borderRadius: 20, borderWidth: 1, borderColor: "#F1F5F9",
+    backgroundColor: palette.slate50, marginHorizontal: PAD, marginTop: 25,
+    padding: 15, borderRadius: 20, borderWidth: 1, borderColor: palette.slate100,
   },
-  hostImg: { width: 50, height: 50, borderRadius: 25 },
-  hostName: { fontSize: 16, fontFamily: "Outfit_700Bold", color: C.ink },
-  hostSub: { fontSize: 10, fontFamily: "Outfit_700Bold", color: C.muted, marginTop: 2 },
-  messageBtn: { backgroundColor: "#fff", paddingHorizontal: 15, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: C.border },
-  messageBtnText: { fontSize: 13, fontFamily: "Outfit_600SemiBold", color: C.ink },
 
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 15 },
-  gridItem: { width: (SW - PAD * 2 - 15) / 2, backgroundColor: "#F8FAFC", padding: 15, borderRadius: 20, alignItems: "center" },
-  gridIconBox: { width: 48, height: 48, borderRadius: 15, backgroundColor: "#fff", justifyContent: "center", alignItems: "center", marginBottom: 10 },
+  gridItem: { width: (SW - PAD * 2 - 15) / 2, backgroundColor: palette.slate50, padding: 15, borderRadius: 20, alignItems: "center" },
+  gridIconBox: { width: 48, height: 48, borderRadius: 15, backgroundColor: palette.white, justifyContent: "center", alignItems: "center", marginBottom: 10 },
   gridLabel: { fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink },
   gridSub: { fontSize: 10, color: C.muted, fontFamily: "Outfit_500Medium", marginTop: 2 },
 
-  aboutText: { fontSize: 14, color: C.ink2, lineHeight: 22, fontFamily: "Outfit_400Regular" },
   readMore: { color: C.accent, fontFamily: "Outfit_700Bold", fontSize: 12, marginTop: 5 },
 
   directions: { color: C.accent, fontSize: 11, fontFamily: "Outfit_700Bold" },
   locText: { fontSize: 13, color: C.muted, fontFamily: "Outfit_500Medium", marginLeft: 6, marginBottom: 12 },
-  squareMap: { width: SW - PAD * 2, height: 200, borderRadius: 24, overflow: "hidden", backgroundColor: "#F1F5F9" },
 
   // Joined OTP Card
   otpCard: {
@@ -1027,11 +939,6 @@ const S = StyleSheet.create({
   otpSub: { fontSize: 11, color: C.muted, fontFamily: "Outfit_600SemiBold" },
 
   // Reviews
-  reviewCard: {
-    width: SW * 0.75, backgroundColor: C.white, borderRadius: 20, padding: 15,
-    borderWidth: 1, borderColor: C.border,
-    shadowColor: "#000", shadowOpacity: 0.02, shadowRadius: 5, elevation: 2,
-  },
   reviewAvatar: { width: 36, height: 36, borderRadius: 18 },
   reviewName: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.ink },
   reviewTime: { fontSize: 10, color: C.muted, fontFamily: "Outfit_400Regular" },
@@ -1043,24 +950,24 @@ const S = StyleSheet.create({
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
-  modalContent: { backgroundColor: "#fff", borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 25, paddingBottom: 40 },
+  modalContent: { backgroundColor: palette.white, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 25, paddingBottom: 40 },
   modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 25 },
   modalTitle: { fontSize: 20, fontFamily: "Outfit_700Bold", color: C.ink },
   modalLabel: { fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink, marginBottom: 10, marginTop: 10 },
   starPicker: { flexDirection: "row", gap: 10, marginBottom: 20 },
-  modalInput: { backgroundColor: "#F8FAFC", borderRadius: 16, padding: 15, fontSize: 14, color: C.ink, minHeight: 120, textAlignVertical: "top", borderWidth: 1, borderColor: C.border, fontFamily: "Outfit_400Regular" },
+  modalInput: { backgroundColor: palette.slate50, borderRadius: 16, padding: 15, fontSize: 14, color: C.ink, minHeight: 120, textAlignVertical: "top", borderWidth: 1, borderColor: C.border, fontFamily: "Outfit_400Regular" },
   submitReviewBtn: { backgroundColor: C.accent, borderRadius: 16, padding: 18, alignItems: "center", marginTop: 25, shadowColor: C.accent, shadowOpacity: 0.3, shadowRadius: 10, elevation: 5 },
-  submitReviewText: { color: "#fff", fontSize: 16, fontFamily: "Outfit_700Bold" },
+  submitReviewText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_700Bold" },
 
   // Attendees Modal
-  attendeeItem: { flexDirection: "row", alignItems: "center", gap: 15, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#F1F5F9" },
+  attendeeItem: { flexDirection: "row", alignItems: "center", gap: 15, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.slate100 },
   attendeeAvatar: { width: 44, height: 44, borderRadius: 22 },
   attendeeName: { fontSize: 15, fontFamily: "Outfit_700Bold", color: C.ink },
   attendeeSub: { fontSize: 11, color: C.muted, fontFamily: "Outfit_400Regular", marginTop: 2 },
 
   footer: {
     position: "absolute", bottom: 0, left: 0, right: 0,
-    backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: "#F1F5F9",
+    backgroundColor: palette.white, borderTopWidth: 1, borderTopColor: palette.slate100,
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: PAD, paddingTop: 15,
   },
@@ -1074,13 +981,13 @@ const S = StyleSheet.create({
     shadowColor: C.accent, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6,
     flex: 1, marginLeft: 20, justifyContent: "center"
   },
-  reserveText: { color: "#fff", fontSize: 16, fontFamily: "Outfit_700Bold" },
+  reserveText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_700Bold" },
 
   hostActionsRow: { flexDirection: "row", gap: 12, flex: 1 },
   editBtn: { 
     flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
-    backgroundColor: "#F1F5F9", paddingVertical: 15, borderRadius: 18,
-    borderWidth: 1, borderColor: "#E2E8F0"
+    backgroundColor: palette.slate100, paddingVertical: 15, borderRadius: 18,
+    borderWidth: 1, borderColor: palette.slate200
   },
   editBtnText: { color: C.ink, fontSize: 15, fontFamily: "Outfit_700Bold" },
   verifyBtn: { 
@@ -1088,7 +995,7 @@ const S = StyleSheet.create({
     backgroundColor: C.accent, paddingVertical: 15, borderRadius: 18,
     shadowColor: C.accent, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6,
   },
-  verifyBtnText: { color: "#fff", fontSize: 15, fontFamily: "Outfit_700Bold" },
+  verifyBtnText: { color: palette.white, fontSize: 15, fontFamily: "Outfit_700Bold" },
   broadcastBtn: {
     backgroundColor: C.gold,
     width: 50, height: 50, borderRadius: 18,
@@ -1097,7 +1004,7 @@ const S = StyleSheet.create({
   },
 
   otpInput: { 
-    backgroundColor: "#F8FAFC", borderRadius: 16, padding: 20, 
+    backgroundColor: palette.slate50, borderRadius: 16, padding: 20, 
     fontSize: 32, fontFamily: "Outfit_900Black", textAlign: "center", 
     letterSpacing: 15, color: C.ink, marginVertical: 20,
     borderWidth: 1, borderColor: C.border

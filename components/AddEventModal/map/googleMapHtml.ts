@@ -7,7 +7,7 @@ export function makeGoogleMapHtml(key?: string, initial?: { lat: number; lng: nu
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
     <style>
-      html, body { height: 100%; margin: 0; padding: 0; background: #0b1220; }
+      html, body { height: 100%; margin: 0; padding: 0; background: #F1F5F9; }
       #map { height: 100%; width: 100%; border-radius: 16px; overflow: hidden; }
     </style>
   </head>

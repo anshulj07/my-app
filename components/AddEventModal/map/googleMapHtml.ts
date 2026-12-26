@@ -34,7 +34,7 @@ export function makeGoogleMapHtml(key?: string, initial?: { lat: number; lng: nu
             disableDefaultUI: true,
             zoomControl: true,
             clickableIcons: false,
-            gestureHandling: 'greedy',
+            gestureHandling: 'cooperative',
           });
   
           marker = new google.maps.Marker({

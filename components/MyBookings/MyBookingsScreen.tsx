@@ -8,7 +8,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import { useAuth, useUser } from "@clerk/clerk-expo";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { apiFetch } from "../../lib/apiFetch";
 import CreatedTab, { EventDoc } from "./Tabs/CreatedTab";
 import GoingTab from "./Tabs/GoingTab";
@@ -118,7 +118,8 @@ export default function MyBookingsScreen() {
     }
   }, [API_BASE, userId, EVENT_API_KEY]);
 
-  useEffect(() => { load(); }, [load]);
+  // reload every time the tab is opened, so new and deleted events show up
+  useFocusEffect(useCallback(() => { load(); }, [load]));
   const [summaryModal, setSummaryModal] = useState<{ visible: boolean; event: EventDoc | null }>({ visible: false, event: null });
 
   const onRefresh = () => { setRefreshing(true); load(); refreshNotifs(); };

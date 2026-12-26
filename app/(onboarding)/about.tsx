@@ -142,7 +142,7 @@ export default function AboutScreen() {
                 <TouchableOpacity
                   key={i}
                   activeOpacity={0.85}
-                  onPress={() => { if (!about.trim()) setAbout(fill); }}
+                  onPress={() => { if (about.trim().length < MIN_LEN || QUICK_FILLS.includes(about)) setAbout(fill); }}
                   style={styles.quickChip}
                 >
                   <Ionicons name="flash-outline" size={13} color={palette.violet600} />
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.violet100,
     borderRadius: 12,
     padding: 12,
-    maxWidth: 230,
+    width: 230,
   },
   quickChipText: {
     fontSize: 12,

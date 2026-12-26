@@ -94,6 +94,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
     try { return params.eventStr ? JSON.parse(params.eventStr) : null; } catch { return null; }
   });
   const [reviews, setReviews] = useState<any[]>([]);
+  const [hostRating, setHostRating] = useState<{ avg: number; count: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [showAttendeesModal, setShowAttendeesModal] = useState(false);
@@ -122,6 +123,16 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
       const rJson = await rRes.json().catch(() => ({}));
       setEvent(eJson?.event ?? eJson);
       if (rJson.ok) setReviews(rJson.reviews || []);
+
+      const found = eJson?.event ?? eJson;
+      const hostId = found?.creatorClerkId || found?.clerkUserId;
+      if (hostId) {
+        const hRes = await apiFetch(`${API_BASE}/api/reviews?hostId=${encodeURIComponent(hostId)}`, {
+          method: "GET", headers: { "x-api-key": EVENT_API_KEY || "" },
+        });
+        const hJson = await hRes.json().catch(() => ({}));
+        if (hJson.ok) setHostRating({ avg: hJson.avg, count: hJson.count });
+      }
     } catch (err) {
       console.log("Load error", err);
     } finally {
@@ -191,11 +202,27 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
   };
 
   const handleShare = async () => {
+    const date = ev?.date || params.date || "";
+    const time = ev?.time || params.time || "";
+    const d = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+    const t = /^(\d{1,2}):(\d{2})/.exec(time);
+    const when = [
+      d && new Date(+d[1], +d[2] - 1, +d[3]).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }),
+      t && `${+t[1] % 12 || 12}:${t[2]} ${+t[1] < 12 ? "AM" : "PM"}`,
+    ].filter(Boolean).join(" · ");
+    const link = API_BASE ? `${String(API_BASE).replace(/\/$/, "")}/e/${params.eventId}` : "";
+    const message = [
+      isHost ? "You're invited to my event!" : "Want to join me for this?",
+      "",
+      `${ev?.emoji || params.emoji || "🎉"} ${title}`,
+      when && `📅 ${when}`,
+      address && `📍 ${address}`,
+      ev?.meetupPoint && `🤝 Meet at: ${ev.meetupPoint}`,
+      `🎟️ ${price === "₹0" ? "Free" : price}`,
+      link && `\nSee details and join:\n${link}`,
+    ].filter((line) => line === "" || !!line).join("\n");
     try {
-      await Share.share({
-        title: event?.title || "Check out this event",
-        message: `Join me at ${event?.title || "this event"}! \n\nAssisto App`,
-      });
+      await Share.share({ title, message });
     } catch {}
   };
 
@@ -313,6 +340,8 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
     if (ev?.endsAt) {
       d2 = new Date(ev.endsAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
     }
+    // a one-day event stores the same end date; don't show it twice
+    if (d2 === (ev?.date || params.date)) d2 = "";
     if (!d1) return "TBD";
     if (!d2 || d1 === d2) return d1;
     return `${d1} - ${d2}`;
@@ -522,6 +551,14 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
                     <Ionicons name="checkmark-circle" size={16} color={palette.violet600} style={{ marginLeft: 4 }} />
                   )}
                 </View>
+                {!!hostRating && (
+                  <View style={S.ratingBadge}>
+                    <Ionicons name={hostRating.count ? "star" : "star-outline"} size={13} color={C.gold} />
+                    <Text style={S.ratingText}>
+                      {hostRating.count ? `${hostRating.avg.toFixed(1)} (${hostRating.count})` : "No ratings yet"}
+                    </Text>
+                  </View>
+                )}
               </View>
             </TouchableOpacity>
             {!isHost && (
@@ -609,7 +646,10 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
             </>
           )}
 
-          <ReviewsSection reviews={reviews} loading={loading} onWrite={() => setShowReviewModal(true)} />
+          {/* One-time events show only the host's rating; recurring ones keep their own reviews too */}
+          {isRecurringEvent && (
+            <ReviewsSection reviews={reviews} loading={loading} onWrite={isHost ? undefined : () => setShowReviewModal(true)} />
+          )}
         </View>
 
       </Animated.ScrollView>
@@ -626,7 +666,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
               </View>
               <TouchableOpacity style={S.reserveBtn} onPress={() => setShowReviewModal(true)}>
                 <Ionicons name="star-outline" size={20} color={palette.white} />
-                <Text style={S.reserveText}>Rate & Review</Text>
+                <Text style={S.reserveText}>{isRecurringEvent ? "Rate & Review" : "Rate host"}</Text>
               </TouchableOpacity>
             </>
           ) : (
@@ -751,7 +791,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
         <View style={S.modalOverlay}>
           <View style={S.modalContent}>
             <View style={S.modalHeader}>
-              <Text style={S.modalTitle}>Write a Review</Text>
+              <Text style={S.modalTitle}>{isRecurringEvent ? "Write a Review" : "Rate the host"}</Text>
               <TouchableOpacity onPress={() => setShowReviewModal(false)}>
                 <Ionicons name="close" size={24} color={C.ink} />
               </TouchableOpacity>

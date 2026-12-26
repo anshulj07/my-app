@@ -201,57 +201,6 @@ export default function EventsListModal({
           </View>
         </View>
 
-        <View style={S.searchBar}>
-          <Ionicons name="search" size={20} color={palette.violet600} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search events or places"
-            placeholderTextColor={palette.slate400}
-            style={S.searchInput}
-            returnKeyType="search"
-          />
-          {!!search && (
-            <Pressable onPress={() => setSearch("")} hitSlop={10} accessibilityLabel="Clear search">
-              <Ionicons name="close-circle" size={20} color={palette.slate400} />
-            </Pressable>
-          )}
-        </View>
-
-        <View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.chips}>
-            {PRICES.map(p => <Chip key={p} label={p} active={price === p} onPress={() => setPrice(p)} />)}
-          </ScrollView>
-        </View>
-
-        {myLoc ? (
-          <View style={S.distance}>
-            <View style={S.stepRow}>
-              <View style={S.flex}>
-                <Text style={S.total} accessibilityLiveRegion="polite">{items.length} {items.length === 1 ? "event" : "events"}</Text>
-                <Text style={S.totalSub}>within {radius} km of you</Text>
-              </View>
-              <Pressable style={[S.stepBtn, radius === RADII[0] && S.stepOff]} onPress={() => step(-1)} disabled={radius === RADII[0]} accessibilityLabel="Smaller distance">
-                <Ionicons name="remove" size={20} color={palette.violet600} />
-              </Pressable>
-              <Text style={S.km}>{radius} km</Text>
-              <Pressable style={[S.stepBtn, radius === RADII[RADII.length - 1] && S.stepOff]} onPress={() => step(1)} disabled={radius === RADII[RADII.length - 1]} accessibilityLabel="Bigger distance">
-                <Ionicons name="add" size={20} color={palette.violet600} />
-              </Pressable>
-            </View>
-            <View style={S.quickRow}>
-              {QUICK_RADII.map(r => (
-                <Pressable key={r} style={[S.quick, radius === r && S.quickOn]} onPress={() => setRadius(r)} accessibilityState={{ selected: radius === r }}>
-                  <Text style={[S.quickKm, radius === r && S.quickTextOn]}>{r} km</Text>
-                  <Text style={[S.quickCount, radius === r && S.quickTextOn]}>{countWithin(r)}</Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        ) : (
-          <Text style={S.noLoc}>{matches.length} events. Turn on location to filter by distance.</Text>
-        )}
-
         <View style={S.flex} {...listPan.panHandlers}>
           <FlatList
             data={items}
@@ -261,8 +210,62 @@ export default function EventsListModal({
             showsVerticalScrollIndicator={false}
             scrollEventThrottle={16}
             onScroll={e => { scrollTop.current = e.nativeEvent.contentOffset.y; }}
+            keyboardShouldPersistTaps="handled"
+            // search and filters scroll away with the list; only the title bar stays
             ListHeaderComponent={
-              items.length ? <Text style={S.count}>Closest first</Text> : null
+              <View style={S.listHeader}>
+                <View style={S.searchBar}>
+                  <Ionicons name="search" size={20} color={palette.violet600} />
+                  <TextInput
+                    value={search}
+                    onChangeText={setSearch}
+                    placeholder="Search events or places"
+                    placeholderTextColor={palette.slate400}
+                    style={S.searchInput}
+                    returnKeyType="search"
+                  />
+                  {!!search && (
+                    <Pressable onPress={() => setSearch("")} hitSlop={10} accessibilityLabel="Clear search">
+                      <Ionicons name="close-circle" size={20} color={palette.slate400} />
+                    </Pressable>
+                  )}
+                </View>
+
+                <View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.chips}>
+                    {PRICES.map(p => <Chip key={p} label={p} active={price === p} onPress={() => setPrice(p)} />)}
+                  </ScrollView>
+                </View>
+
+                {myLoc ? (
+                  <View style={S.distance}>
+                    <View style={S.stepRow}>
+                      <View style={S.flex}>
+                        <Text style={S.total} accessibilityLiveRegion="polite">{items.length} {items.length === 1 ? "event" : "events"}</Text>
+                        <Text style={S.totalSub}>within {radius} km of you</Text>
+                      </View>
+                      <Pressable style={[S.stepBtn, radius === RADII[0] && S.stepOff]} onPress={() => step(-1)} disabled={radius === RADII[0]} accessibilityLabel="Smaller distance">
+                        <Ionicons name="remove" size={20} color={palette.violet600} />
+                      </Pressable>
+                      <Text style={S.km}>{radius} km</Text>
+                      <Pressable style={[S.stepBtn, radius === RADII[RADII.length - 1] && S.stepOff]} onPress={() => step(1)} disabled={radius === RADII[RADII.length - 1]} accessibilityLabel="Bigger distance">
+                        <Ionicons name="add" size={20} color={palette.violet600} />
+                      </Pressable>
+                    </View>
+                    <View style={S.quickRow}>
+                      {QUICK_RADII.map(r => (
+                        <Pressable key={r} style={[S.quick, radius === r && S.quickOn]} onPress={() => setRadius(r)} accessibilityState={{ selected: radius === r }}>
+                          <Text style={[S.quickKm, radius === r && S.quickTextOn]}>{r} km</Text>
+                          <Text style={[S.quickCount, radius === r && S.quickTextOn]}>{countWithin(r)}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  </View>
+                ) : (
+                  <Text style={S.noLoc}>{matches.length} events. Turn on location to filter by distance.</Text>
+                )}
+                {items.length ? <Text style={[S.count, S.sorted]}>Closest first</Text> : null}
+              </View>
             }
             ListEmptyComponent={
               <View style={S.empty}>
@@ -325,6 +328,8 @@ const S = StyleSheet.create({
   quickTextOn: { color: palette.white },
   noLoc: { marginHorizontal: 16, marginBottom: 12, fontFamily: "Outfit_600SemiBold", fontSize: 13, color: palette.slate500 },
   list: { paddingHorizontal: 16, gap: 16 },
+  listHeader: { marginHorizontal: -16 },
+  sorted: { marginHorizontal: 16 },
   count: { fontFamily: "Outfit_700Bold", fontSize: 13, color: palette.slate500 },
   card: { borderRadius: 24, backgroundColor: palette.white, overflow: "hidden", ...shadow },
   media: { height: 180, justifyContent: "flex-end", backgroundColor: palette.slate200 },

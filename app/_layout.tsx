@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { Stack, useRouter, useSegments, useRootNavigationState } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import AppAlertHost from "../components/AppAlert";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import Constants from "expo-constants";
@@ -163,6 +164,7 @@ export default function RootLayout() {
         <NotificationProvider>
           <AuthGate>
             <StatusBar style="dark" />
+            <AppAlertHost />
             <Stack
               screenOptions={{
                 headerShown: false,

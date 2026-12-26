@@ -366,7 +366,7 @@ import { useRouter } from "expo-router";
 import { useAuth } from "@clerk/clerk-expo";
 import { apiFetch } from "../../../lib/apiFetch";
 import { palette } from "../../../constants/theme";
-import { Screen, Group, Row, Loading, useApi } from "../../../components/profile/SettingsUI";
+import { Screen, Group, Row, useApi } from "../../../components/profile/SettingsUI";
 
 export default function AccountSettings() {
   const router = useRouter();
@@ -424,18 +424,16 @@ export default function AccountSettings() {
 
   return (
     <Screen title="Privacy and account">
-      {loading ? <Loading /> : (
-        <>
+      <>
           <Group title="Privacy">
             <Row icon="eye-off-outline" label="Private profile" hint="Only connections can see your full profile" last
-              right={<Switch value={privateProfile} onValueChange={togglePrivate} trackColor={{ false: palette.slate200, true: palette.violet300 }} thumbColor={privateProfile ? palette.violet600 : palette.white} />} />
+              right={<Switch disabled={loading} value={privateProfile} onValueChange={togglePrivate} trackColor={{ false: palette.slate200, true: palette.violet300 }} thumbColor={privateProfile ? palette.violet600 : palette.white} />} />
           </Group>
           <Group title="Danger zone">
             <Row icon="trash-outline" label={deleting ? "Deleting account…" : "Delete account"} hint="Removes your account and data for good" danger last
               onPress={deleting ? undefined : confirmDelete} right={deleting ? <ActivityIndicator color={palette.red600} /> : undefined} />
           </Group>
-        </>
-      )}
+      </>
     </Screen>
   );
 }

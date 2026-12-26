@@ -63,7 +63,6 @@ export default function SettingsIndex() {
       </Group>
 
       <Group title="Account">
-        <Row icon="lock-closed-outline" label="Privacy and account" hint="Private profile, delete account" onPress={open("AccountSettings")} />
         <Row icon="shield-checkmark-outline" label="Security" hint="Password and signed-in devices" onPress={open("Security")} />
         <Row icon="time-outline" label="History" hint="Events you joined or hosted" onPress={open("History")} last />
       </Group>

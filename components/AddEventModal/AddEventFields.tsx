@@ -77,6 +77,7 @@ function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
 type Props = {
   userLoc?: { lat: number; lng: number } | null;
   isVerified?: boolean;
+  otherCountry?: boolean;
   coord?: { lat: number; lng: number } | null;
   emoji: string; title: string; kind: ListingKind; onClose: () => void;
   setTitle: (v: string) => void; setKind: (k: ListingKind) => void;
@@ -359,7 +360,7 @@ type PickerTarget =
 // ─────────────────────────────────────────────
 export default function AddEventFields(props: Props & { isRecurringFlow?: boolean }) {
   const {
-    userLoc, isVerified, coord, emoji, title, kind, onClose, setTitle, setKind,
+    userLoc, isVerified, otherCountry, coord, emoji, title, kind, onClose, setTitle, setKind,
     priceText, setPriceText, priceCents, description, setDescription, meetupPoint, setMeetupPoint,
     limitEnabled, setLimitEnabled, capacityText, setCapacityText,
     showWhen, setShowWhen, dateISO, setDateISO, time24, setTime24, endTime24, setEndTime24,
@@ -404,6 +405,7 @@ export default function AddEventFields(props: Props & { isRecurringFlow?: boolea
     if (step === 3) {
       if (!isRecurringFlow) {
         if (!dateISO) next.date = "Date is required";
+        else if (dateISO < toLocalISODate(new Date())) next.date = "This date has passed. Pick a new one.";
         if (!time24) next.time = "Start time is required";
         else if (dateISO === toLocalISODate(new Date()) && timeToDate(time24).getTime() < Date.now()) next.time = "Pick a time later than now";
         if (time24 && endTime24 && endTime24 <= time24) next.end = "End time must be after the start time";
@@ -414,6 +416,7 @@ export default function AddEventFields(props: Props & { isRecurringFlow?: boolea
       }
       if (!selectedAddress || !coord) next.location = "Location is required";
       else if (tooFarKm > 100) next.location = "This place is too far for an unverified account";
+      else if (otherCountry) next.location = "Choose a place inside your own country";
       if (!meetupPoint.trim()) next.meetupPoint = "Add a meetup point so people can find you";
     }
     if (step === 4) {
@@ -614,7 +617,7 @@ export default function AddEventFields(props: Props & { isRecurringFlow?: boolea
               <View style={S.center}><Text style={S.hint}>Google Maps key missing (extra.googleMapsKey)</Text></View>
             ) : mapHtml ? (
               <>
-                <WebView ref={mapRef} style={{ flex: 1 }} originWhitelist={["*"]} javaScriptEnabled domStorageEnabled nestedScrollEnabled
+                <WebView ref={mapRef} style={{ flex: 1 }} originWhitelist={["*"]} javaScriptEnabled domStorageEnabled
                   source={{ html: mapHtml, baseUrl: "https://localhost" }} onMessage={onMapMessage} />
                 <Pressable style={S.gpsBtn} accessibilityLabel="Use my current location"
                   onPress={() => { clearError("location"); Keyboard.dismiss(); if (onUseCurrentLocation) onUseCurrentLocation(); else onRetryGps?.(); }}>
@@ -651,6 +654,7 @@ export default function AddEventFields(props: Props & { isRecurringFlow?: boolea
             </View>
           </View>
         </View>
+        {otherCountry && <FieldError text="You can create events only inside your own country." />}
         {tooFarKm > 100 && (
           <FieldError text={`Unverified accounts can create events within 100 km only. This place is ${tooFarKm.toFixed(0)} km away. Verify your identity to host anywhere.`} />
         )}

@@ -113,7 +113,7 @@ export default function EditEventModalView(props: {
           )}
           {!!props.GOOGLE_KEY && (
             <View style={L.map}>
-              <WebView ref={props.mapRef} style={{ flex: 1 }} originWhitelist={["*"]} nestedScrollEnabled
+              <WebView ref={props.mapRef} style={{ flex: 1 }} originWhitelist={["*"]}
                 source={{ html: props.mapHtml, baseUrl: "https://localhost" }} onMessage={props.onMapMessage} />
             </View>
           )}

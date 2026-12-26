@@ -380,6 +380,42 @@ export default function TripScreen() {
 
   const listHeader = (
     <View>
+      <View style={S.searchRow}>
+        <View style={S.searchShell}>
+          <Ionicons name="search-outline" size={18} color={C.hint} />
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search events, places, hosts"
+            placeholderTextColor={C.hint}
+            style={S.searchInput}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity onPress={() => setSearch("")} hitSlop={12} accessibilityLabel="Clear search">
+              <Ionicons name="close-circle" size={18} color={C.hint} />
+            </TouchableOpacity>
+          )}
+        </View>
+        <TouchableOpacity style={[S.filterBtn, !!filters && { backgroundColor: C.accent }]} onPress={() => setShowFilters(true)} accessibilityLabel="Filters">
+          <Ionicons name="options-outline" size={20} color={filters ? C.white : C.accent} />
+          {!!filters && <View style={S.filterCount}><Text style={S.filterCountTxt}>{countActive(filters)}</Text></View>}
+        </TouchableOpacity>
+      </View>
+
+      <View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.catScroll}>
+          {cats.map(c => {
+            const active = cat === c.key;
+            return (
+              <TouchableOpacity key={c.key} style={[S.catItem, active && S.catItemActive]} onPress={() => setCat(c.key)}>
+                <Ionicons name={c.icon as any} size={15} color={active ? C.white : C.accent} />
+                <Text style={[S.catLabel, active && { color: C.white }]}>{c.key}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+
       {browsing && featured.length > 0 && (
         <View style={{ marginTop: 18 }}>
           <FlatList
@@ -439,42 +475,6 @@ export default function TripScreen() {
           </View>
           <Text style={S.headerTitle}>Explore</Text>
         </View>
-      </View>
-
-      <View style={S.searchRow}>
-        <View style={S.searchShell}>
-          <Ionicons name="search-outline" size={18} color={C.hint} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search events, places, hosts"
-            placeholderTextColor={C.hint}
-            style={S.searchInput}
-          />
-          {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch("")} hitSlop={12} accessibilityLabel="Clear search">
-              <Ionicons name="close-circle" size={18} color={C.hint} />
-            </TouchableOpacity>
-          )}
-        </View>
-        <TouchableOpacity style={[S.filterBtn, !!filters && { backgroundColor: C.accent }]} onPress={() => setShowFilters(true)} accessibilityLabel="Filters">
-          <Ionicons name="options-outline" size={20} color={filters ? C.white : C.accent} />
-          {!!filters && <View style={S.filterCount}><Text style={S.filterCountTxt}>{countActive(filters)}</Text></View>}
-        </TouchableOpacity>
-      </View>
-
-      <View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.catScroll}>
-          {cats.map(c => {
-            const active = cat === c.key;
-            return (
-              <TouchableOpacity key={c.key} style={[S.catItem, active && S.catItemActive]} onPress={() => setCat(c.key)}>
-                <Ionicons name={c.icon as any} size={15} color={active ? C.white : C.accent} />
-                <Text style={[S.catLabel, active && { color: C.white }]}>{c.key}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
       </View>
 
       <FilterSheet

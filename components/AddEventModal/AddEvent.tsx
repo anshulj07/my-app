@@ -100,9 +100,9 @@ export default function AddEventModal({
 
   useEffect(() => {
     if (visible && userId && API_BASE) {
-      apiFetch(`${API_BASE}/api/profile?userId=${userId}`)
+      apiFetch(`${API_BASE}/api/profile?clerkUserId=${encodeURIComponent(userId)}`, { headers: EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : {} })
         .then(res => res.json())
-        .then(data => setIsVerified(data?.profile?.verificationStatus === "verified" || data?.profile?.verification?.idVerified))
+        .then(data => setIsVerified(data?.verificationStatus === "verified" || !!data?.isVerified))
         .catch(e => console.log("Failed to fetch profile verification:", e));
     }
   }, [visible, userId, API_BASE]);
@@ -110,6 +110,12 @@ export default function AddEventModal({
   // GPS: the map only ever opens on a real position, never on a default city
   const [gpsDenied, setGpsDenied] = useState(false);
   const autoPicked = useRef(false);
+  const [userCountry, setUserCountry] = useState("");
+  const countryAt = async (latitude: number, longitude: number) => {
+    const rev = await Location.reverseGeocodeAsync({ latitude, longitude }).catch(() => []);
+    return String(rev?.[0]?.isoCountryCode || "").toUpperCase();
+  };
+  useEffect(() => { if (userLoc) countryAt(userLoc.lat, userLoc.lng).then(c => c && setUserCountry(c)); }, [userLoc]);
   const locate = async () => {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -435,7 +441,8 @@ export default function AddEventModal({
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status === "granted") {
           const cur = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-          userCurrentLocation = { lat: cur.coords.latitude, lng: cur.coords.longitude };
+          const countryCode = (await countryAt(cur.coords.latitude, cur.coords.longitude)) || userCountry;
+          userCurrentLocation = { lat: cur.coords.latitude, lng: cur.coords.longitude, countryCode };
         }
       } catch (e) {
         console.warn("Failed to get user location for event creation:", e);
@@ -449,7 +456,8 @@ export default function AddEventModal({
       const live = ev?.status === "active";
       Alert.alert(
         live ? "Published" : "Under Review",
-        live ? "Your event is live on the map." : "Your event has been submitted and is waiting for review. It will be live soon!"
+        live ? `"${title.trim()}" is live on the map.` : "Your event has been submitted and is waiting for review. It will be live soon!",
+        [{ text: live ? "Awesome" : "OK" }]
       );
     } catch (e: any) {
       setErr(e?.message || "Something went wrong. Please try again.");
@@ -499,6 +507,7 @@ export default function AddEventModal({
         isRecurringFlow={isRecurringFlow}
         userLoc={userLoc}
         isVerified={isVerified}
+        otherCountry={isVerified && !!userCountry && !!locationPayload?.countryCode && locationPayload.countryCode.toUpperCase() !== userCountry}
         emoji={emoji} title={title} setTitle={setTitle}
         kind={kind}
         onClose={() => { hardReset(); sheetRef.current?.close(); }}

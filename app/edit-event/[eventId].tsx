@@ -10,6 +10,7 @@ import EditEventModal from "../../components/EditEventModal/EditEvent";
 export default function EditEventPage() {
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const router = useRouter();
+  const deleted = React.useRef(false);
   const { userId } = useAuth();
   const [eventData, setEventData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -51,14 +52,13 @@ export default function EditEventPage() {
       <EditEventModal
         visible={true}
         event={eventData}
-        onClose={() => router.back()}
+        // closing after a delete must not go back to the deleted event's page
+        onClose={() => (deleted.current ? router.replace("/newApp/mybookings") : router.back())}
         onUpdated={() => {
           // You might want to refresh state or just go back
           router.back();
         }}
-        onDeleted={() => {
-          router.replace("/newApp/mybookings");
-        }}
+        onDeleted={() => { deleted.current = true; }}
       />
     </View>
   );

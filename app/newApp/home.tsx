@@ -1,19 +1,21 @@
 // app/newApp/home.tsx
+import { palette } from "../../constants/theme";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   TouchableOpacity, Text, StyleSheet, Platform,
-  Modal, View, Pressable, Animated, Dimensions, Alert
+  Modal, View, Pressable, Alert, ActivityIndicator
 } from "react-native";
 import * as Location from "expo-location";
 import Constants from "expo-constants";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, useNavigation } from "expo-router";
-import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { useAuth } from "@clerk/clerk-expo";
 
 import MapView from "../../components/Map/MapView";
 import type { EventPin } from "../../components/Map/MapView";
+import EventPinSheet from "../../components/Map/EventPinSheet";
 import type { ListingKind } from "../../components/AddEventModal/types";
 import MapSearchHeader from "../../components/SearchHeaderHomeScreen/MapSearchHeader";
 import ModalizeEventSheet from "../../components/AddEventModal/AddEvent";
@@ -23,35 +25,35 @@ import EditRecurringModal, { type RecurringEvent } from "../../components/EditRe
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
 const C = {
-  bg: "#0F0F0F",
-  card: "#1A1A1A",
-  cardBorder: "#2A2A2A",
+  bg: palette.slate950,
+  card: palette.slate900,
+  cardBorder: palette.slate800,
   glass: "rgba(255,255,255,0.06)",
   glassBorder: "rgba(255,255,255,0.10)",
-  inputBg: "#141414",
-  inputBorder: "#2C2C2C",
-  ink: "#F5F5F5",
-  muted: "#888888",
-  hint: "#444444",
+  inputBg: palette.slate900,
+  inputBorder: palette.slate800,
+  ink: palette.slate100,
+  muted: palette.slate500,
+  hint: palette.slate700,
 
   // Green accent
-  green: "#00E676",
-  greenDim: "rgba(0,230,118,0.12)",
-  greenGlow: "rgba(0,230,118,0.25)",
-  greenText: "#00E676",
+  green: palette.green700,
+  greenDim: "rgba(21,128,61,0.12)",
+  greenGlow: "rgba(21,128,61,0.25)",
+  greenText: palette.green700,
 
   // Purple accent (Standardized to Indigo)
-  purple: "#6366F1",
-  purpleDim: "#EEF2FF",
-  purpleGlow: "rgba(99,102,241,0.15)",
-  purpleText: "#4F46E5",
+  purple: palette.violet600,
+  purpleDim: palette.violet50,
+  purpleGlow: "rgba(124,58,237,0.15)",
+  purpleText: palette.violet600,
 
 
   // Amber for chat
-  amber: "#FFB300",
-  amberDim: "rgba(255,179,0,0.12)",
+  amber: palette.amber500,
+  amberDim: "rgba(245,158,11,0.12)",
 
-  white: "#FFFFFF",
+  white: palette.white,
   overlay: "rgba(0,0,0,0.75)",
 };
 
@@ -115,20 +117,17 @@ function toEditableEvent(pin: EventPin): NonNullable<EditEventValue> {
   } as NonNullable<EditEventValue>;
 }
 
-function PickerOption({ onPress, iconName, iconColor, iconBg, borderColor, glowColor, title, subtitle, badgeText, badgeColor, badgeBg }: any) {
+function PickerOption({ onPress, icon, title, subtitle }: { onPress: () => void; icon: React.ComponentProps<typeof Ionicons>["name"]; title: string; subtitle: string }) {
   return (
-    <TouchableOpacity style={[P.option, { borderColor }]} activeOpacity={0.8} onPress={onPress}>
-      <BlurView intensity={20} style={[P.optionGlow, { backgroundColor: glowColor }]} />
-      <View style={[P.iconWrap, { backgroundColor: iconBg, borderColor }]}>
-        <Ionicons name={iconName as any} size={24} color={iconColor} />
+    <TouchableOpacity style={P.option} activeOpacity={0.8} onPress={onPress} accessibilityRole="button">
+      <View style={P.iconWrap}>
+        <Ionicons name={icon} size={24} color={palette.white} />
       </View>
       <View style={P.optionBody}>
         <Text style={P.optionTitle}>{title}</Text>
         <Text style={P.optionSub}>{subtitle}</Text>
       </View>
-      <View style={[P.badge, { backgroundColor: badgeBg, borderColor }]}>
-        <Text style={[P.badgeText, { color: badgeColor }]}>{badgeText}</Text>
-      </View>
+      <Ionicons name="chevron-forward" size={18} color={palette.slate400} />
     </TouchableOpacity>
   );
 }
@@ -167,8 +166,6 @@ export default function Home() {
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [mapStackOpen, setMapStackOpen] = useState(false);
 
-  const fabSize = useMemo(() => (Platform.OS === "ios" ? 58 : 62), []);
-
   const API_BASE = (Constants.expoConfig?.extra as any)?.apiBaseUrl as string | undefined;
   const EVENT_API_KEY = (Constants.expoConfig?.extra as any)?.eventApiKey as string | undefined;
 
@@ -184,19 +181,6 @@ export default function Home() {
     myLocRef.current = myLoc;
   }, [myLoc]);
 
-  // FAB pulse animation
-  const fabPulse = useMemo(() => new Animated.Value(1), []);
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(fabPulse, { toValue: 1.08, duration: 1200, useNativeDriver: true }),
-        Animated.timing(fabPulse, { toValue: 1.00, duration: 1200, useNativeDriver: true }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, []);
-
   // ✅ FIX: loadEvents no longer depends on myLoc — reads from ref instead
   // This prevents the polling useEffect from restarting on every GPS update
   const loadEvents = useCallback(async (customLat?: number, customLng?: number) => {
@@ -208,7 +192,7 @@ export default function Home() {
     const lat = customLat ?? loc?.lat;
     const lng = customLng ?? loc?.lng;
 
-    const baseQuery = `?limit=100&includePausedFor=${userId || ""}&_t=${Date.now()}`;
+    const baseQuery = `?limit=300&includePausedFor=${userId || ""}&_t=${Date.now()}`;
 
     isFetchingRef.current = true;
     try {
@@ -371,28 +355,13 @@ export default function Home() {
   const [pinsVersion, setPinsVersion] = useState(0);
   const mapKey = `map:${pinsVersion}`;
 
+  // Tapping a pin opens the half drawer; dragging it up shows the full event page.
+  const [selectedPin, setSelectedPin] = useState<EventPin | null>(null);
   const onPinPress = useCallback((pin: EventPin) => {
-    router.push({
-      pathname: "/newApp/event-detail",
-      params: {
-        eventId: pin._id,
-        title: pin.title,
-        emoji: pin.emoji,
-        bannerUri: pin.bannerUri || (pin as any).bannerImage || "",
-        date: pin.date || "",
-        time: pin.time || "",
-        formattedAddress: pin.address || "",
-        creatorName: (pin as any).creatorName || "",
-        creatorAvatar: (pin as any).creatorAvatar || "",
-        creatorClerkId: pin.creatorClerkId || "",
-        kind: (pin as any).kind || "event",
-        priceCents: String((pin as any).priceCents ?? 0),
-        joinPolicy: (pin as any).joinPolicy || "anyone_can_join",
-        isRecurring: String((pin as any).isRecurring === true),
-        eventStr: JSON.stringify(pin)
-      }
-    });
-  }, [router]);
+    setSelectedPin(events.find(e => e._id === pin._id) ?? pin);
+  }, [events]);
+  const closePinSheet = useCallback(() => setSelectedPin(null), []);
+  const [sheetFull, setSheetFull] = useState(false);
 
   // ✅ Stable callbacks for MapView — wrapped in useCallback to prevent prop churn
   const handleLocationUpdate = useCallback((lat: number, lng: number) => {
@@ -403,6 +372,16 @@ export default function Home() {
       setMyLoc({ lat, lng });
     }
   }, []);
+
+  // Refresh button feedback.
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefreshPress = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    // Keep the label up long enough to read even when the server answers instantly.
+    await Promise.all([loadEvents(), new Promise(r => setTimeout(r, 800))]);
+    setRefreshing(false);
+  };
 
   const handleStackOpen = useCallback(() => setMapStackOpen(true), []);
   const handleStackClose = useCallback(() => setMapStackOpen(false), []);
@@ -426,15 +405,17 @@ export default function Home() {
         />
       )}
 
-      <MapSearchHeader
-        top={insets.top + 10}
-        onPick={(lat, lng, label) => {
-          setMyLoc({ lat, lng });
-          setSearchLabel(label ?? null);
-        }}
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-      />
+      <View style={[StyleSheet.absoluteFill, sheetFull && { display: "none" }]} pointerEvents="box-none">
+        <MapSearchHeader
+          top={insets.top + 10}
+          onPick={(lat, lng, label) => {
+            setMyLoc({ lat, lng });
+            setSearchLabel(label ?? null);
+          }}
+          activeFilter={activeFilter}
+          onFilterChange={setActiveFilter}
+        />
+      </View>
 
       {/* ── Chat button ───────────────────────────────── */}
       <TouchableOpacity
@@ -442,17 +423,20 @@ export default function Home() {
         onPress={() => router.push("/newApp/chat" as any)}
         activeOpacity={0.8}
       >
-        <Ionicons name="chatbubble-ellipses" size={18} color={C.amber} />
+        <Ionicons name="chatbubble-ellipses" size={18} color={palette.violet600} />
       </TouchableOpacity>
 
       {/* ── Refresh button ────────────────────────────── */}
       {!mapStackOpen && (
         <TouchableOpacity
-          style={[OL.refreshBtn, { top: insets.top + 125 }]}
-          onPress={() => loadEvents()}
+          style={OL.refreshBtn}
+          onPress={onRefreshPress}
+          disabled={refreshing}
+          accessibilityRole="button"
+          accessibilityLabel="Refresh events"
           activeOpacity={0.8}
         >
-          <Ionicons name="refresh" size={20} color={C.greenText} />
+          <Ionicons name="refresh" size={22} color={palette.violet600} />
         </TouchableOpacity>
       )}
 
@@ -487,33 +471,31 @@ export default function Home() {
         }}
       />
 
-      {/* ── FAB ──────────────────────────────────────── */}
+      {/* ── Bottom actions: Nearby + Create ──────────── */}
       {!mapStackOpen && (
-        <Animated.View style={[OL.fabGlow, { transform: [{ scale: fabPulse }] }]} pointerEvents="none" />
-      )}
-      {!mapStackOpen && (
-        <TouchableOpacity
-          style={[OL.fab, { width: fabSize, height: fabSize, borderRadius: fabSize / 2 }]}
-          onPress={() => setShowPicker(true)}
-          activeOpacity={0.85}
-        >
-          <Ionicons name="add" size={30} color="#000" />
-        </TouchableOpacity>
-      )}
-
-      {/* ── Nearby pill ──────────────────────────────── */}
-      {!mapStackOpen && (
-        <TouchableOpacity style={OL.nearbyPill} activeOpacity={0.88} onPress={() => setShowList(true)}>
-          <Ionicons name="map-outline" size={15} color={C.greenText} />
-          <Text style={OL.nearbyText}>Nearby</Text>
-        </TouchableOpacity>
+        <View style={OL.actionBar} pointerEvents="box-none">
+          <TouchableOpacity style={OL.nearbyPill} activeOpacity={0.9} onPress={() => setShowList(true)} accessibilityRole="button">
+            <View style={OL.nearbyIcon}>
+              <Ionicons name="compass" size={22} color={palette.violet600} />
+            </View>
+            <View>
+              <Text style={OL.nearbyText}>Nearby</Text>
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity style={OL.fabShadow} activeOpacity={0.85} onPress={() => setShowPicker(true)} accessibilityRole="button" accessibilityLabel="Create event">
+            <LinearGradient colors={[palette.violet400, palette.violet600, palette.violet700]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={OL.fab}>
+              <Ionicons name="add" size={24} color={palette.white} />
+              <Text style={OL.fabText}>Create</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
       )}
 
       <EventsListModal
         visible={showList} onClose={() => setShowList(false)}
         events={filteredEvents as any} myCity={myCity}
         myLoc={myLoc}
-        onPinPress={onPinPress as any}
+        onPinPress={((pin: EventPin) => { setShowList(false); onPinPress(pin); }) as any}
       />
 
       {/* ── FAB Picker Modal ─────────────────────────── */}
@@ -526,55 +508,40 @@ export default function Home() {
 
             {/* Header */}
             <View style={P.headerRow}>
-              <View>
-                <Text style={P.heading}>Create something</Text>
-                <Text style={P.subheading}>What do you want to put on the map?</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={P.heading}>Create an event</Text>
+                <Text style={P.subheading}>How often does it happen?</Text>
               </View>
-              <TouchableOpacity style={P.closeBtn} onPress={() => setShowPicker(false)}>
-                <Ionicons name="close" size={18} color={C.muted} />
+              <TouchableOpacity style={P.closeBtn} onPress={() => setShowPicker(false)} accessibilityLabel="Close">
+                <Ionicons name="close" size={18} color={palette.slate700} />
               </TouchableOpacity>
             </View>
 
-            {/* Divider */}
-            <View style={P.divider} />
-
-            {/* Option — Event */}
             <PickerOption
+              icon="calendar"
+              title="One-time event"
+              subtitle="Happens once, on a date you pick"
               onPress={() => { setDefaultKind("event_free"); setDefaultIsRecurring(false); setShowPicker(false); setTimeout(() => setOpen(true), 120); }}
-              iconName="calendar"
-              iconColor={C.purpleText}
-              iconBg={C.purpleDim}
-              borderColor={C.purple + "30"}
-              glowColor={C.purpleGlow}
-              title="One-time Event"
-              subtitle="Free or paid · People join & attend"
-              badgeText="Free / Paid"
-              badgeColor={C.purpleText}
-              badgeBg={C.purpleDim}
             />
-
-            {/* Option — Recurring Activity */}
             <PickerOption
+              icon="repeat"
+              title="Recurring event"
+              subtitle="Repeats weekly and stays on the map"
               onPress={() => { setDefaultKind("event_free"); setDefaultIsRecurring(true); setShowPicker(false); setTimeout(() => setOpen(true), 120); }}
-              iconName="repeat"
-              iconColor={C.greenText}
-              iconBg={C.greenDim}
-              borderColor={C.green + "30"}
-              glowColor={C.greenGlow}
-              title="Recurring Event"
-              subtitle="Daily or weekly · Stays on map"
-              badgeText="Perpetual"
-              badgeColor={C.greenText}
-              badgeBg={C.greenDim}
             />
-            {/* Cancel */}
-            <TouchableOpacity style={P.cancelBtn} activeOpacity={0.8} onPress={() => setShowPicker(false)}>
-              <Text style={P.cancelText}>Cancel</Text>
-            </TouchableOpacity>
 
           </Pressable>
         </Pressable>
       </Modal>
+
+      {refreshing && (
+        <View style={[OL.toast, { top: insets.top + 130 }]} pointerEvents="none" accessibilityLiveRegion="polite">
+          <ActivityIndicator size={12} color={palette.violet600} />
+          <Text style={OL.toastText}>Refreshing...</Text>
+        </View>
+      )}
+
+      <EventPinSheet pin={selectedPin} onClose={closePinSheet} onExpandedChange={setSheetFull} />
 
       <ModalizeEventSheet
         visible={open} onClose={() => setOpen(false)} defaultKind={defaultKind} defaultIsRecurring={defaultIsRecurring}
@@ -601,126 +568,63 @@ export default function Home() {
 const OL = StyleSheet.create({
   chatBtn: {
     position: "absolute", left: 16,
-    width: 44, height: 44, borderRadius: 22,
+    width: 46, height: 46, borderRadius: 14,
     backgroundColor: "rgba(255,255,255,0.9)",
     borderWidth: 1, borderColor: "rgba(0,0,0,0.05)",
     alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 15, shadowOffset: { width: 0, height: 6 },
+    shadowColor: palette.black, shadowOpacity: 0.15, shadowRadius: 15, shadowOffset: { width: 0, height: 6 },
     elevation: 8, zIndex: 10,
   },
   refreshBtn: {
-    position: "absolute", right: 16,
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: "rgba(255,255,255,0.9)",
-    borderWidth: 1, borderColor: "rgba(0,0,0,0.05)",
+    position: "absolute", right: 16, bottom: 162,
+    width: 48, height: 48, borderRadius: 16,
+    backgroundColor: palette.white,
     alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 15, shadowOffset: { width: 0, height: 6 },
+    shadowColor: palette.slate900, shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 6 },
     elevation: 8, zIndex: 10,
   },
-  fabGlow: {
-    position: "absolute", bottom: Platform.OS === "ios" ? 40 : 30, right: 12,
-    width: 84, height: 84, borderRadius: 42,
-    backgroundColor: C.greenGlow,
-    zIndex: 9,
+  toast: {
+    position: "absolute", alignSelf: "center", zIndex: 20,
+    flexDirection: "row", alignItems: "center", gap: 5,
+    height: 24, paddingHorizontal: 10, borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.85)",
   },
-  fab: {
-    position: "absolute", bottom: Platform.OS === "ios" ? 50 : 40, right: 22,
-    backgroundColor: C.green,
-    alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: 10 },
-    elevation: 15, zIndex: 10,
+  toastText: { color: palette.slate600, fontFamily: "Outfit_600SemiBold", fontSize: 11 },
+  actionBar: {
+    position: "absolute", left: 16, right: 16, bottom: 30, zIndex: 10,
+    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
   },
   nearbyPill: {
-    position: "absolute", bottom: Platform.OS === "ios" ? 60 : 50, left: "50%",
-    transform: [{ translateX: -58 }],
-    width: 116, height: 44,
-    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    borderWidth: 1, borderColor: "rgba(0,0,0,0.05)",
-    shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 15, shadowOffset: { width: 0, height: 8 },
-    elevation: 10, zIndex: 10,
+    height: 60, paddingLeft: 8, paddingRight: 22, borderRadius: 20,
+    flexDirection: "row", alignItems: "center", gap: 10,
+    backgroundColor: palette.white,
+    shadowColor: palette.slate900, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
   },
-  nearbyText: { color: C.greenText, fontWeight: "700", fontSize: 13, letterSpacing: 0.3 },
+  fab: { height: 60, paddingHorizontal: 24, borderRadius: 20, flexDirection: "row", alignItems: "center", gap: 6 },
+  nearbyText: { color: palette.slate900, fontFamily: "Outfit_800ExtraBold", fontSize: 15 },
+  nearbySub: { color: palette.slate500, fontFamily: "Outfit_600SemiBold", fontSize: 12 },
+  nearbyIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet50 },
+  fabText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
+  fabShadow: {
+    borderRadius: 20,
+    shadowColor: palette.violet700, shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: { width: 0, height: 8 },
+    elevation: 12,
+  },
 });
 
 // ─── Picker sheet styles ──────────────────────────────────────────────────────
 const P = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: C.overlay,
-    justifyContent: "flex-end",
-  },
-  sheet: {
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 36, borderTopRightRadius: 36,
-    paddingHorizontal: 24, paddingBottom: 60, paddingTop: 12,
-    borderTopWidth: 1, borderLeftWidth: 1, borderRightWidth: 1,
-    borderColor: "rgba(0,0,0,0.05)",
-    shadowColor: "#000", shadowOpacity: 0.1, shadowRadius: 20,
-    elevation: 10,
-  },
-  grabber: {
-    width: 40, height: 4, borderRadius: 999,
-    backgroundColor: "#E0E0E0",
-    alignSelf: "center", marginBottom: 24,
-  },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    marginBottom: 18,
-  },
-  heading: { fontSize: 24, fontWeight: "900", color: "#111111", letterSpacing: -0.6 },
-  subheading: { fontSize: 14, fontWeight: "500", color: "#666666", marginTop: 4 },
-  closeBtn: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: "#F5F5F5",
-    borderWidth: 1, borderColor: "#EEEEEE",
-    alignItems: "center", justifyContent: "center",
-  },
-  divider: {
-    height: 1, backgroundColor: "#F0F0F0", marginBottom: 20,
-  },
-
-  // Option card
-  option: {
-    flexDirection: "row", alignItems: "center", gap: 14,
-    padding: 20, borderRadius: 28,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5,
-    borderColor: "#F1F5F9",
-    marginBottom: 16,
-    overflow: "hidden",
-    shadowColor: "#6366F1", shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 6 },
-    elevation: 3,
-  },
-  optionGlow: {
-    position: "absolute", top: 0, left: 0, right: 0, height: 1,
-    borderRadius: 999,
-  },
-  iconWrap: {
-    width: 52, height: 52, borderRadius: 16,
-    borderWidth: 1,
-    alignItems: "center", justifyContent: "center",
-    flexShrink: 0,
-  },
+  backdrop: { flex: 1, backgroundColor: C.overlay, justifyContent: "flex-end" },
+  sheet: { backgroundColor: palette.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingBottom: 40, paddingTop: 10 },
+  grabber: { width: 40, height: 4, borderRadius: 999, backgroundColor: palette.slate200, alignSelf: "center", marginBottom: 18 },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", marginBottom: 18 },
+  heading: { fontSize: 22, fontFamily: "Outfit_800ExtraBold", color: palette.slate900, letterSpacing: -0.5 },
+  subheading: { fontSize: 14, fontFamily: "Outfit_500Medium", color: palette.slate500, marginTop: 2 },
+  closeBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: palette.slate100, alignItems: "center", justifyContent: "center" },
+  option: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: 18, borderWidth: 1.5, borderColor: palette.slate200, marginBottom: 12 },
+  iconWrap: { width: 48, height: 48, borderRadius: 15, backgroundColor: palette.violet600, alignItems: "center", justifyContent: "center" },
   optionBody: { flex: 1 },
-  optionTitle: { fontSize: 17, fontWeight: "800", color: "#111111", letterSpacing: -0.2 },
-  optionSub: { fontSize: 12, fontWeight: "500", color: "#888888", marginTop: 3 },
-
-  badge: {
-    paddingHorizontal: 10, paddingVertical: 5,
-    borderRadius: 999, borderWidth: 1, flexShrink: 0,
-  },
-  badgeText: { fontSize: 11, fontWeight: "700", letterSpacing: 0.2 },
-
-  // Cancel
-  cancelBtn: {
-    marginTop: 8, height: 58, borderRadius: 24,
-    backgroundColor: "#F5F7FF",
-    borderWidth: 1, borderColor: "#E0E7FF",
-    alignItems: "center", justifyContent: "center",
-  },
-  cancelText: { fontSize: 15, fontWeight: "800", color: "#6366F1" },
+  optionTitle: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  optionSub: { fontSize: 12.5, fontFamily: "Outfit_500Medium", color: palette.slate500, marginTop: 2 },
 });

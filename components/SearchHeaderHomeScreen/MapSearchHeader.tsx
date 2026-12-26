@@ -133,7 +133,7 @@
 // //     }
 // //   }
 
-// //   const panelTop = top + 62; // below the bar
+// //   const panelTop = top + 64; // below the bar
 
 // //   return (
 // //     <>
@@ -656,7 +656,7 @@
 //     } finally { setLoading(false); }
 //   }
 
-//   const panelTop = top + 62;
+//   const panelTop = top + 64;
 
 //   return (
 //     <>
@@ -955,6 +955,7 @@
 //   gridTextActive: { color: "#fff" },
 // });
 // components/SearchHeaderHomeScreen/MapSearchHeader.tsx
+import { palette } from "../../constants/theme";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View, TextInput, StyleSheet, Pressable, FlatList, Text,
@@ -970,28 +971,28 @@ import type { Suggestion } from "../AddEventModal/types";
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
 const C = {
-  bg:          "#FFFBF5",
-  card:        "#FFFFFF",
-  border:      "rgba(240,235,227,0.95)",
-  borderDark:  "rgba(28,26,23,0.10)",
-  ink:         "#1C1A17",
-  muted:       "#8E8B85",
-  hint:        "#C2BDB5",
-  teal:        "#6ccf3e",
-  tealBg:      "#E8FAF7",
-  tealText:    "#1A7A6A",
-  tealDark:    "#22C55E",
-  purple:      "#A78BFA",
-  purpleBg:    "#F3F0FF",
-  purpleText:  "#5B21B6",
-  amber:       "#F59E0B",
-  amberBg:     "#FFFBEB",
-  amberText:   "#92400E",
-  green:       "#22C55E",
-  greenText:   "#065F46",
-  blue:        "#60A5FA",
-  blueText:    "#1D4ED8",
-  blueBg:      "#EFF6FF",
+  bg:          palette.amber50,
+  card:        palette.white,
+  border:      "rgba(226,232,240,0.95)",
+  borderDark:  "rgba(15,23,42,0.10)",
+  ink:         palette.slate900,
+  muted:       palette.slate500,
+  hint:        palette.slate400,
+  teal:        palette.violet600,
+  tealBg:      palette.violet50,
+  tealText:    palette.violet700,
+  tealDark:    palette.violet700,
+  purple:      palette.violet400,
+  purpleBg:    palette.violet50,
+  purpleText:  palette.violet700,
+  amber:       palette.amber500,
+  amberBg:     palette.amber50,
+  amberText:   palette.red800,
+  green:       palette.green700,
+  greenText:   palette.green900,
+  blue:        palette.violet600,
+  blueText:    palette.violet600,
+  blueBg:      palette.slate100,
 };
 
 // ─── Filters ─────────────────────────────────────────────────────────────────
@@ -1012,9 +1013,9 @@ const ACTIVITY_FILTERS: Filter[] = [
 ];
 
 const KIND_FILTERS: KindFilter[] = [
-  { key: "free",    label: "Free",    dotColor: "#22C55E", activeBg: "#DCFCE7", activeText: "#166534", icon: "gift-outline" },
-  { key: "paid",    label: "Paid",    dotColor: "#F59E0B", activeBg: "#FEF3C7", activeText: "#92400E", icon: "cash-outline" },
-  { key: "recurring", label: "Recurring", dotColor: "#14B8A6", activeBg: "#CCFBF1", activeText: "#115E59", icon: "repeat-outline" },
+  { key: "free",    label: "Free",    dotColor: palette.violet600, activeBg: palette.violet600, activeText: palette.white, icon: "gift-outline" },
+  { key: "paid",    label: "Paid",    dotColor: palette.violet600, activeBg: palette.violet600, activeText: palette.white, icon: "cash-outline" },
+  { key: "recurring", label: "Recurring", dotColor: palette.violet600, activeBg: palette.violet600, activeText: palette.white, icon: "repeat-outline" },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1041,10 +1042,7 @@ export default function MapSearchHeader({
   const [err,     setErr]     = useState<string | null>(null);
 
   const inputRef = useRef<TextInput>(null);
-  const moreRef  = useRef<Modalize>(null);
 
-  const quickActivity = useMemo(() => ACTIVITY_FILTERS.slice(0, 4), []);
-  const restActivity  = useMemo(() => ACTIVITY_FILTERS.slice(4), []);
 
   const closePanel = () => { setOpen(false); setItems([]); setErr(null); Keyboard.dismiss(); };
 
@@ -1073,7 +1071,7 @@ export default function MapSearchHeader({
     } finally { setLoading(false); }
   }
 
-  const panelTop = top + 62;
+  const panelTop = top + 64;
 
   return (
     <>
@@ -1120,7 +1118,7 @@ export default function MapSearchHeader({
       </View>
 
       {/* ── Filter chips row ── */}
-      <View pointerEvents="box-none" style={[S.filtersWrap, { top: top + 60 }]}>
+      <View pointerEvents="box-none" style={[S.filtersWrap, { top: top + 62 }]}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.filtersRow}>
 
           {/* All Filter */}
@@ -1130,11 +1128,11 @@ export default function MapSearchHeader({
             style={[
               S.kindChip,
               activeFilter === null
-                ? { backgroundColor: "#1C1A17", borderColor: "#1C1A17" }
-                : { backgroundColor: "rgba(255,255,255,0.95)", borderColor: C.border },
+                ? { backgroundColor: palette.violet600, borderColor: palette.violet600 }
+                : { backgroundColor: palette.white, borderColor: palette.white },
             ]}
           >
-            <Text style={[S.kindChipTxt, activeFilter === null && { color: "#FFF", fontWeight: "900" }]}>
+            <Text style={[S.kindChipTxt, activeFilter === null && { color: palette.white, fontFamily: "Outfit_800ExtraBold" }]}>
               All
             </Text>
           </TouchableOpacity>
@@ -1150,12 +1148,12 @@ export default function MapSearchHeader({
                 style={[
                   S.kindChip,
                   active
-                    ? { backgroundColor: f.activeBg, borderColor: f.dotColor + "88" }
-                    : { backgroundColor: "rgba(255,255,255,0.95)", borderColor: C.border },
+                    ? { backgroundColor: f.activeBg, borderColor: f.activeBg }
+                    : { backgroundColor: palette.white, borderColor: palette.white },
                 ]}
               >
                 <Ionicons name={f.icon as any} size={14} color={active ? f.activeText : f.dotColor} style={{ marginRight: 2 }} />
-                <Text style={[S.kindChipTxt, active && { color: f.activeText, fontWeight: "900" }]}>
+                <Text style={[S.kindChipTxt, active && { color: f.activeText, fontFamily: "Outfit_800ExtraBold" }]}>
                   {f.label}
                 </Text>
                 {active && <Ionicons name="close" size={11} color={f.activeText} style={{ marginLeft: 2 }} />}
@@ -1163,107 +1161,8 @@ export default function MapSearchHeader({
             );
           })}
 
-          {/* Vertical divider */}
-          <View style={S.divider} />
-
-          {/* Activity filters */}
-          {quickActivity.map((f) => {
-            const active = activeFilter === f.key;
-            return (
-              <TouchableOpacity
-                key={f.key}
-                activeOpacity={0.88}
-                onPress={() => onFilterChange(active ? null : f.key)}
-                style={[S.actChip, active && S.actChipActive]}
-              >
-                <Ionicons name={f.icon} size={14} color={active ? C.tealText : C.muted} />
-                <Text style={[S.actChipTxt, active && { color: C.tealText, fontWeight: "900" }]}>
-                  {f.label}
-                </Text>
-                {active && <Ionicons name="close" size={11} color={C.tealText} />}
-              </TouchableOpacity>
-            );
-          })}
-
-          <TouchableOpacity
-            activeOpacity={0.88}
-            onPress={() => moreRef.current?.open()}
-            style={S.moreChip}
-          >
-            <Ionicons name="options-outline" size={14} color={C.muted} />
-            <Text style={S.actChipTxt}>More</Text>
-          </TouchableOpacity>
-
         </ScrollView>
       </View>
-
-      {/* ── More sheet ── */}
-      <Modalize
-        ref={moreRef}
-        adjustToContentHeight
-        handlePosition="inside"
-        modalStyle={S.sheet}
-        handleStyle={S.sheetHandle}
-      >
-        <View style={S.sheetInner}>
-          <View style={S.sheetHeader}>
-            <Text style={S.sheetTitle}>More filters</Text>
-            <TouchableOpacity
-              activeOpacity={0.88}
-              onPress={() => { onFilterChange(null); moreRef.current?.close(); }}
-              style={S.resetBtn}
-            >
-              <Ionicons name="refresh-outline" size={14} color={C.tealText} />
-              <Text style={S.resetTxt}>Reset all</Text>
-            </TouchableOpacity>
-          </View>
-
-          <Text style={S.sheetSectionLbl}>Type</Text>
-          <View style={S.grid}>
-            {KIND_FILTERS.map((f) => {
-              const active = activeFilter === f.key;
-              return (
-                <TouchableOpacity
-                  key={f.key}
-                  activeOpacity={0.88}
-                  onPress={() => { onFilterChange(active ? null : f.key); moreRef.current?.close(); }}
-                  style={[
-                    S.gridChip,
-                    active
-                      ? { backgroundColor: f.activeBg, borderColor: f.dotColor + "88" }
-                      : {},
-                  ]}
-                >
-                  <View style={[S.kindDot, { backgroundColor: active ? f.dotColor : f.dotColor + "99" }]} />
-                  <Text style={[S.gridChipTxt, active && { color: f.activeText, fontWeight: "900" }]}>
-                    {f.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <Text style={[S.sheetSectionLbl, { marginTop: 18 }]}>Activity</Text>
-          <View style={S.grid}>
-            {restActivity.map((f) => {
-              const active = activeFilter === f.key;
-              return (
-                <TouchableOpacity
-                  key={f.key}
-                  activeOpacity={0.88}
-                  onPress={() => { onFilterChange(active ? null : f.key); moreRef.current?.close(); }}
-                  style={[S.gridChip, active && S.gridChipActive]}
-                >
-                  <Ionicons name={f.icon} size={16} color={active ? C.tealText : C.muted} />
-                  <Text style={[S.gridChipTxt, active && { color: C.tealText, fontWeight: "900" }]}>
-                    {f.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-      </Modalize>
 
       {/* ── Search dropdown ── */}
       {open ? (
@@ -1314,94 +1213,86 @@ const S = StyleSheet.create({
 
   // Search bar — warm white pill with teal accent
   bar: {
-    height: 52, flexDirection: "row", alignItems: "center", gap: 10,
-    paddingLeft: 10, paddingRight: 8, borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.97)",
-    borderWidth: 1.5, borderColor: "rgba(240,235,227,0.9)",
-    shadowColor: C.teal,
-    shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
+    height: 56, flexDirection: "row", alignItems: "center", gap: 8,
+    paddingLeft: 8, paddingRight: 8, borderRadius: 18,
+    backgroundColor: palette.white,
+    shadowColor: palette.slate900,
+    shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
   },
   barPressed: { transform: [{ scale: 0.996 }] },
 
-  searchIconWrap: {
-    width: 34, height: 34, borderRadius: 10,
-    alignItems: "center", justifyContent: "center",
-    backgroundColor: C.tealBg,
-    borderWidth: 1, borderColor: C.teal + "44",
-  },
+  searchIconWrap: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: C.tealBg },
   input: {
-    flex: 1, fontSize: 14, fontWeight: "700", color: C.ink,
+    flex: 1, fontSize: 15, fontFamily: "Outfit_600SemiBold", color: C.ink,
     paddingVertical: Platform.OS === "ios" ? 10 : 8,
   },
   trailingBtn: {
     width: 30, height: 30, borderRadius: 999,
     alignItems: "center", justifyContent: "center",
-    backgroundColor: "rgba(240,235,227,0.6)",
-    borderWidth: 1, borderColor: "rgba(240,235,227,0.9)",
+    backgroundColor: "rgba(226,232,240,0.6)",
+    borderWidth: 1, borderColor: "rgba(226,232,240,0.9)",
   },
   trailingSpacer: { width: 30, height: 30 },
-  profileWrap: {
-    width: 40, height: 40, borderRadius: 20,
-    overflow: "hidden", alignItems: "center", justifyContent: "center",
-    borderWidth: 2, borderColor: C.teal + "55",
-  },
+  profileWrap: { width: 40, height: 40, borderRadius: 20, overflow: "hidden", alignItems: "center", justifyContent: "center" },
 
   // Filter chips row
   filtersWrap: { position: "absolute", left: 0, right: 0, paddingHorizontal: 12, zIndex: 9997, elevation: 25 },
-  filtersRow:  { paddingVertical: 8, paddingRight: 16, gap: 7, flexDirection: "row", alignItems: "center" },
+  filtersRow: { paddingVertical: 10, paddingRight: 16, gap: 8, flexDirection: "row", alignItems: "center" },
 
   // Kind chips
   kindChip: {
     flexDirection: "row", alignItems: "center", gap: 6,
-    paddingHorizontal: 11, height: 34, borderRadius: 999, borderWidth: 1.5,
-    shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    paddingHorizontal: 14, height: 38, borderRadius: 999,
+    backgroundColor: palette.white,
+    borderWidth: 1, borderColor: palette.white,
+    shadowColor: palette.slate900, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
   kindDot:    { width: 7, height: 7, borderRadius: 999 },
-  kindChipTxt:{ fontSize: 12, fontWeight: "700", color: C.muted },
+  kindChipTxt: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700 },
 
-  divider: { width: 1, height: 22, backgroundColor: "rgba(28,26,23,0.12)", borderRadius: 1, marginHorizontal: 2 },
+  divider: { width: 1, height: 22, backgroundColor: "rgba(15,23,42,0.12)", borderRadius: 1, marginHorizontal: 2 },
 
   // Activity chips
   actChip: {
-    flexDirection: "row", alignItems: "center", gap: 5,
-    paddingHorizontal: 11, height: 34, borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.97)",
-    borderWidth: 1.5, borderColor: "rgba(240,235,227,0.9)",
-    shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    flexDirection: "row", alignItems: "center", gap: 6,
+    paddingHorizontal: 14, height: 38, borderRadius: 999,
+    backgroundColor: palette.white,
+    borderWidth: 1, borderColor: palette.white,
+    shadowColor: palette.slate900, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
-  actChipActive: { backgroundColor: C.tealBg, borderColor: C.teal + "88" },
-  actChipTxt:    { fontSize: 12, fontWeight: "700", color: C.muted },
+  actChipActive: { backgroundColor: palette.violet600, borderColor: palette.violet600 },
+  actChipTxt: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700 },
   moreChip: {
-    flexDirection: "row", alignItems: "center", gap: 5,
-    paddingHorizontal: 11, height: 34, borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.97)",
-    borderWidth: 1.5, borderColor: "rgba(240,235,227,0.9)",
-    shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    flexDirection: "row", alignItems: "center", gap: 6,
+    paddingHorizontal: 14, height: 38, borderRadius: 999,
+    backgroundColor: palette.white,
+    borderWidth: 1, borderColor: palette.white,
+    shadowColor: palette.slate900, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
 
   // Backdrop
   backdrop: {
     position: "absolute", left: 0, right: 0, bottom: 0,
-    backgroundColor: "rgba(28,26,23,0.18)", zIndex: 9998,
+    backgroundColor: "rgba(15,23,42,0.18)", zIndex: 9998,
   },
 
   // Dropdown
   dropdown: {
     position: "absolute", left: 12, right: 12, maxHeight: 400,
     borderRadius: 20, overflow: "hidden",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1.5, borderColor: "rgba(240,235,227,0.9)",
+    backgroundColor: palette.white,
+    borderWidth: 1.5, borderColor: "rgba(226,232,240,0.9)",
     shadowColor: C.teal, shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 12 },
     elevation: 20, zIndex: 9999,
   },
   ddRow: {
     paddingHorizontal: 14, paddingVertical: 13,
     flexDirection: "row", alignItems: "center", gap: 12,
-    borderTopWidth: 1, borderTopColor: "rgba(240,235,227,0.8)",
+    borderTopWidth: 1, borderTopColor: "rgba(226,232,240,0.8)",
   },
   ddIcon: {
     width: 32, height: 32, borderRadius: 10,
@@ -1410,33 +1301,33 @@ const S = StyleSheet.create({
     borderWidth: 1, borderColor: C.teal + "44",
   },
   ddTextWrap: { flex: 1 },
-  ddMain:     { color: C.ink,  fontSize: 14, fontWeight: "800" },
-  ddSec:      { color: C.muted, fontSize: 12, fontWeight: "600", marginTop: 2 },
+  ddMain:     { color: C.ink,  fontSize: 14, fontFamily: "Outfit_800ExtraBold" },
+  ddSec:      { color: C.muted, fontSize: 12, fontFamily: "Outfit_600SemiBold", marginTop: 2 },
   ddEmpty:    { padding: 18 },
-  ddEmptyTxt: { color: C.muted, fontWeight: "700", fontSize: 14 },
-  ddEmptySub: { marginTop: 6, color: C.hint, fontWeight: "600", fontSize: 12 },
+  ddEmptyTxt: { color: C.muted, fontFamily: "Outfit_700Bold", fontSize: 14 },
+  ddEmptySub: { marginTop: 6, color: C.hint, fontFamily: "Outfit_600SemiBold", fontSize: 12 },
 
   // More sheet
-  sheet:       { borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden", backgroundColor: "#FFFFFF" },
-  sheetHandle: { width: 44, height: 4, borderRadius: 999, backgroundColor: "rgba(240,235,227,1)", marginTop: 12 },
+  sheet:       { borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden", backgroundColor: palette.white },
+  sheetHandle: { width: 44, height: 4, borderRadius: 999, backgroundColor: "rgba(226,232,240,1)", marginTop: 12 },
   sheetInner:  { padding: 20, paddingBottom: 40 },
   sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
-  sheetTitle:  { fontSize: 17, fontWeight: "900", color: C.ink, letterSpacing: -0.3 },
+  sheetTitle:  { fontSize: 17, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.3 },
   resetBtn: {
     flexDirection: "row", alignItems: "center", gap: 6,
     paddingHorizontal: 14, height: 34, borderRadius: 999,
     backgroundColor: C.tealBg,
     borderWidth: 1.5, borderColor: C.teal + "44",
   },
-  resetTxt:        { fontSize: 12, fontWeight: "800", color: C.tealText },
-  sheetSectionLbl: { fontSize: 11, fontWeight: "800", color: C.hint, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 },
+  resetTxt:        { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: C.tealText },
+  sheetSectionLbl: { fontSize: 11, fontFamily: "Outfit_800ExtraBold", color: C.hint, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 },
   grid:            { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   gridChip: {
     flexDirection: "row", alignItems: "center", gap: 8,
     paddingHorizontal: 14, height: 40, borderRadius: 12,
-    backgroundColor: "rgba(250,247,242,1)",
-    borderWidth: 1.5, borderColor: "rgba(240,235,227,0.9)",
+    backgroundColor: "rgba(241,245,249,1)",
+    borderWidth: 1.5, borderColor: "rgba(226,232,240,0.9)",
   },
   gridChipActive: { backgroundColor: C.tealBg, borderColor: C.teal + "88" },
-  gridChipTxt:    { fontSize: 13, fontWeight: "700", color: C.muted },
+  gridChipTxt:    { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.muted },
 });

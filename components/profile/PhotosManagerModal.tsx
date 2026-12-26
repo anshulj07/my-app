@@ -1,3 +1,4 @@
+import { palette } from "../../constants/theme";
 import React, { useMemo, useState } from "react";
 import {
   Modal,
@@ -86,7 +87,7 @@ export default function PhotosManagerModal({
           <View style={styles.header}>
             <Text style={styles.title}>Your Photos</Text>
             <Pressable onPress={onClose} hitSlop={12}>
-              <Ionicons name="close" size={22} color="#111827" />
+              <Ionicons name="close" size={22} color={palette.slate900} />
             </Pressable>
           </View>
 
@@ -104,14 +105,14 @@ export default function PhotosManagerModal({
                 <ActivityIndicator />
               ) : (
                 <>
-                  <Ionicons name="cloud-upload-outline" size={18} color="#fff" />
+                  <Ionicons name="cloud-upload-outline" size={18} color={palette.white} />
                   <Text style={styles.primaryTxt}>{canUpload ? "Upload Photo" : "Max Reached"}</Text>
                 </>
               )}
             </Pressable>
 
             <View style={styles.hintPill}>
-              <Ionicons name={canDelete ? "trash-outline" : "lock-closed-outline"} size={16} color="#FF4D6D" />
+              <Ionicons name={canDelete ? "trash-outline" : "lock-closed-outline"} size={16} color={palette.violet600} />
               <Text style={styles.hintTxt}>
                 {canDelete ? "Delete enabled" : "Delete locked (keep 5)"}
               </Text>
@@ -133,13 +134,13 @@ export default function PhotosManagerModal({
                   disabled={!canDelete || busy}
                   hitSlop={10}
                 >
-                  <Ionicons name="trash" size={16} color="#fff" />
+                  <Ionicons name="trash" size={16} color={palette.white} />
                 </Pressable>
               </View>
             )}
             ListEmptyComponent={
               <View style={{ padding: 16 }}>
-                <Text style={{ color: "#6B7280", fontWeight: "700" }}>No photos yet.</Text>
+                <Text style={{ color: palette.slate500, fontFamily: "Outfit_700Bold" }}>No photos yet.</Text>
               </View>
             }
           />
@@ -152,22 +153,22 @@ export default function PhotosManagerModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(2,6,23,0.45)",
+    backgroundColor: "rgba(11,17,32,0.45)",
     justifyContent: "flex-end",
   },
   sheet: {
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     padding: 16,
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.12,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: -10 },
   },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { fontSize: 18, fontWeight: "900", color: "#111827" },
-  sub: { marginTop: 6, color: "#6B7280", fontWeight: "700" },
+  title: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  sub: { marginTop: 6, color: palette.slate500, fontFamily: "Outfit_700Bold" },
 
   actions: { marginTop: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   primaryBtn: {
@@ -178,10 +179,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderRadius: 14,
-    backgroundColor: "#FF4D6D",
+    backgroundColor: palette.violet600,
     flex: 1,
   },
-  primaryTxt: { color: "#fff", fontWeight: "900" },
+  primaryTxt: { color: palette.white, fontFamily: "Outfit_800ExtraBold" },
   hintPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -189,18 +190,18 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 999,
-    backgroundColor: "#FFF1F5",
+    backgroundColor: palette.violet50,
     borderWidth: 1,
-    borderColor: "#FFD1DC",
+    borderColor: palette.violet200,
   },
-  hintTxt: { color: "#111827", fontWeight: "800", fontSize: 12 },
+  hintTxt: { color: palette.slate900, fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
 
   tile: {
     flex: 1,
     aspectRatio: 1,
     borderRadius: 14,
     overflow: "hidden",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: palette.slate100,
   },
   img: { width: "100%", height: "100%" },
   deleteBtn: {
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: "rgba(239,68,68,0.92)",
+    backgroundColor: "rgba(220,38,38,0.92)",
     alignItems: "center",
     justifyContent: "center",
   },

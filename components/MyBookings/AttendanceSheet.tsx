@@ -1,7 +1,9 @@
-import React from "react";
+import { palette } from "../../constants/theme";
+import React, { useState } from "react";
+import { timeAgo } from "../Reviews/timeAgo";
 import {
   View, Text, TouchableOpacity, ScrollView, Image,
-  Modal, StyleSheet, Dimensions, Platform
+  Modal, StyleSheet, Dimensions, TextInput
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
@@ -9,12 +11,12 @@ import { useRouter } from "expo-router";
 const { height: SH } = Dimensions.get("window");
 
 const C = {
-  bg:          "#F8FAFC",
-  white:       "#FFFFFF",
-  ink:         "#0F172A",
-  muted:       "#64748B",
-  accent:      "#6366F1",
-  border:      "#E2E8F0",
+  bg:          palette.slate50,
+  white:       palette.white,
+  ink:         palette.slate900,
+  muted:       palette.slate500,
+  accent:      palette.violet600,
+  border:      palette.slate200,
 };
 
 interface AttendanceSheetProps {
@@ -22,69 +24,108 @@ interface AttendanceSheetProps {
   onClose: () => void;
   attendees: any[];
   title?: string;
+  /** Host sees check-in status and filters. Guests only see who is coming. */
+  hostView?: boolean;
+  /** Runs before a profile opens, to close whatever modal sits underneath. */
+  onOpenProfile?: () => void;
 }
 
-export default function AttendanceSheet({ visible, onClose, attendees, title }: AttendanceSheetProps) {
+export default function AttendanceSheet({ visible, onClose, attendees, title, hostView = true, onOpenProfile }: AttendanceSheetProps) {
   const router = useRouter();
 
-  const timeAgo = (date: string | Date | undefined) => {
-    if (!date) return "Recently";
-    const seconds = Math.floor((new Date().getTime() - new Date(date).getTime()) / 1000);
-    if (seconds < 60) return "Just now";
-    let interval = seconds / 3600;
-    if (interval > 1) return Math.floor(interval) + "h ago";
-    interval = seconds / 60;
-    if (interval > 1) return Math.floor(interval) + "m ago";
-    return "Just now";
+  const [query, setQuery] = useState("");
+  const [onlyIn, setOnlyIn] = useState<boolean | null>(null); // null = all
+
+  const inCount = attendees.filter((a) => a.checkedIn).length;
+  const q = query.trim().toLowerCase();
+  const list = attendees
+    .filter((a) => (onlyIn === null || !!a.checkedIn === onlyIn) && (!q || String(a.name || "guest").toLowerCase().includes(q)))
+    .sort((a, b) => new Date(b.joinedAt || 0).getTime() - new Date(a.joinedAt || 0).getTime());
+
+  const openProfile = (att: any) => {
+    const id = att.clerkId || att.clerkUserId;
+    if (!id) return;
+    onClose();
+    onOpenProfile?.();
+    router.push(`/profile/${id}`);
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <View style={S.overlay}>
         <TouchableOpacity style={S.dismissArea} activeOpacity={1} onPress={onClose} />
         <View style={S.sheet}>
           <View style={S.handle} />
-          
+
           <View style={S.header}>
-            <Text style={S.headerTitle}>Attendance List ({attendees.length})</Text>
-            <TouchableOpacity onPress={onClose} style={S.closeBtn}>
-              <Ionicons name="close" size={24} color={C.ink} />
+            <View style={{ flex: 1 }}>
+              <Text style={S.headerTitle}>{title || (hostView ? "Attendance" : "Who's going")}</Text>
+              <Text style={S.status}>
+                {attendees.length} going{hostView ? ` · ${inCount} checked in` : ""}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={S.closeBtn} accessibilityLabel="Close">
+              <Ionicons name="close" size={20} color={C.ink} />
             </TouchableOpacity>
           </View>
 
-          <ScrollView 
-            showsVerticalScrollIndicator={false} 
+          <View style={S.search}>
+            <Ionicons name="search" size={18} color={C.muted} />
+            <TextInput
+              style={S.searchInput}
+              placeholder="Search by name"
+              placeholderTextColor={C.muted}
+              value={query}
+              onChangeText={setQuery}
+            />
+          </View>
+
+          {hostView && (
+            <View style={S.chips}>
+              {([["All", null, attendees.length], ["Checked in", true, inCount], ["Pending", false, attendees.length - inCount]] as const).map(
+                ([label, value, n]) => (
+                  <TouchableOpacity key={label} style={[S.chip, onlyIn === value && S.chipOn]} onPress={() => setOnlyIn(value)}>
+                    <Text style={[S.chipText, onlyIn === value && { color: C.white }]}>{label} ({n})</Text>
+                  </TouchableOpacity>
+                )
+              )}
+            </View>
+          )}
+
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={S.listContent}
           >
-            {attendees.length > 0 ? attendees.map((att, i) => (
-              <View key={i} style={S.attendeeItem}>
-                <Image 
-                  source={{ uri: att.imageUrl || `https://i.pravatar.cc/100?u=${att.clerkId || i}` }} 
-                  style={S.avatar} 
-                />
+            {list.length > 0 ? list.map((att, i) => (
+              <TouchableOpacity key={att.clerkId || i} style={S.attendeeItem} activeOpacity={0.7} onPress={() => openProfile(att)}>
+                {att.imageUrl ? (
+                  <Image source={{ uri: att.imageUrl }} style={S.avatar} />
+                ) : (
+                  <View style={[S.avatar, S.initialBox]}>
+                    <Text style={S.initial}>{String(att.name || "G")[0].toUpperCase()}</Text>
+                  </View>
+                )}
                 <View style={S.info}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                    <Text style={S.name}>{att.name || "Guest"}</Text>
-                    {att.isVerified && <Ionicons name="checkmark-circle" size={16} color="#0A84FF" />}
+                    <Text style={S.name} numberOfLines={1}>{att.name || "Guest"}</Text>
+                    {att.isVerified && <Ionicons name="checkmark-circle" size={16} color={palette.violet600} />}
                   </View>
-                  <Text style={S.status}>
-                    {att.checkedIn ? "Checked in" : "Not checked in"} • {timeAgo(att.joinedAt)}
-                  </Text>
+                  <Text style={S.status}>Joined {timeAgo(att.joinedAt).toLowerCase()}</Text>
                 </View>
-                <TouchableOpacity 
-                  style={S.profileBtn} 
-                  onPress={() => {
-                    onClose();
-                    router.push(`/profile/${att.clerkId || att.clerkUserId}`);
-                  }}
-                >
-                  <Text style={S.profileBtnText}>Profile</Text>
-                </TouchableOpacity>
-              </View>
+                {hostView && (
+                  <View style={[S.badge, att.checkedIn && { backgroundColor: palette.green50 }]}>
+                    <Text style={[S.badgeText, att.checkedIn && { color: palette.green700 }]}>
+                      {att.checkedIn ? "Checked in" : "Pending"}
+                    </Text>
+                  </View>
+                )}
+                <Ionicons name="chevron-forward" size={18} color={C.muted} style={{ marginLeft: 6 }} />
+              </TouchableOpacity>
             )) : (
               <View style={S.empty}>
                 <Ionicons name="people-outline" size={48} color={C.border} />
-                <Text style={S.emptyText}>No attendees yet</Text>
+                <Text style={S.emptyText}>{attendees.length ? "No one matches" : "No attendees yet"}</Text>
               </View>
             )}
           </ScrollView>
@@ -107,7 +148,7 @@ const S = StyleSheet.create({
     backgroundColor: C.white, 
     borderTopLeftRadius: 32, 
     borderTopRightRadius: 32, 
-    height: SH * 0.7,
+    height: SH * 0.8,
     paddingTop: 12,
   },
   handle: {
@@ -129,7 +170,7 @@ const S = StyleSheet.create({
   },
   headerTitle: { 
     fontSize: 20, 
-    fontWeight: "900", 
+    fontFamily: "Outfit_800ExtraBold", 
     color: C.ink 
   },
   closeBtn: { 
@@ -148,13 +189,13 @@ const S = StyleSheet.create({
     alignItems: "center", 
     paddingVertical: 15,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: palette.slate100,
   },
   avatar: { 
     width: 48, 
     height: 48, 
     borderRadius: 24, 
-    backgroundColor: "#F1F5F9" 
+    backgroundColor: palette.slate100 
   },
   info: { 
     flex: 1, 
@@ -162,28 +203,25 @@ const S = StyleSheet.create({
   },
   name: { 
     fontSize: 16, 
-    fontWeight: "800", 
+    fontFamily: "Outfit_800ExtraBold", 
     color: C.ink 
   },
   status: { 
     fontSize: 13, 
     color: C.muted, 
     marginTop: 2,
-    fontWeight: "500"
+    fontFamily: "Outfit_500Medium"
   },
-  profileBtn: { 
-    paddingHorizontal: 15, 
-    paddingVertical: 8, 
-    borderRadius: 12, 
-    backgroundColor: "#F8FAFC",
-    borderWidth: 1,
-    borderColor: C.border,
-  },
-  profileBtnText: { 
-    fontSize: 13, 
-    fontWeight: "700", 
-    color: C.ink 
-  },
+  search: { flexDirection: "row", alignItems: "center", gap: 8, height: 44, marginHorizontal: 20, marginTop: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: palette.slate100 },
+  searchInput: { flex: 1, padding: 0, fontSize: 14, fontFamily: "Outfit_500Medium", color: C.ink },
+  chips: { flexDirection: "row", gap: 8, marginHorizontal: 20, marginTop: 10 },
+  chip: { height: 34, paddingHorizontal: 12, borderRadius: 999, justifyContent: "center", backgroundColor: palette.slate100 },
+  chipOn: { backgroundColor: C.accent },
+  chipText: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.slate700 },
+  badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: palette.slate100 },
+  badgeText: { fontSize: 11, fontFamily: "Outfit_700Bold", color: C.muted },
+  initialBox: { alignItems: "center", justifyContent: "center", backgroundColor: palette.violet100 },
+  initial: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.accent },
   empty: { 
     alignItems: "center", 
     justifyContent: "center", 
@@ -193,6 +231,6 @@ const S = StyleSheet.create({
   emptyText: { 
     fontSize: 16, 
     color: C.muted, 
-    fontWeight: "600" 
+    fontFamily: "Outfit_600SemiBold" 
   },
 });

@@ -1,11 +1,13 @@
 // app/newApp/trip.tsx
+import { palette } from "../../constants/theme";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, Image, Animated, Dimensions, Platform,
+  TextInput, Dimensions, Platform, FlatList,
   StatusBar, RefreshControl, ActivityIndicator,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -13,8 +15,7 @@ import Constants from "expo-constants";
 import * as Location from "expo-location";
 import { useAuth } from "@clerk/clerk-expo";
 import { formatEventDateTime } from "../../lib/dateUtils";
-import FilterSheet, { FilterData } from "../../components/Filter/FilterSheet";
-import type { EventPin } from "../../components/Map/MapView";
+import FilterSheet, { FilterData, countActive, matchesFilters } from "../../components/Filter/FilterSheet";
 
 function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
   const R = 6371; // km
@@ -29,33 +30,37 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
 
 const { width: SW } = Dimensions.get("window");
 const PAD = 20;
+const PAGE = 20;
+const CARD_W = SW - PAD * 2;
 
 const C = {
-  bg: "#FFFFFF",
-  white: "#FFFFFF",
-  card: "#FFFFFF",
-  border: "#EEEEEE",
-  ink: "#191919",
-  ink2: "#3A3A3A",
-  muted: "#888888",
-  hint: "#C0C0C0",
-  accent: "#6C63FF",
-  green: "#22C55E",
-  gold: "#F59E0B",
-  red: "#FF4B6E",
+  white: palette.white,
+  border: palette.slate200,
+  ink: palette.slate900,
+  ink2: palette.slate700,
+  muted: palette.slate500,
+  hint: palette.slate400,
+  accent: palette.violet600,
 };
 
-const PALETTES = ["#D3E9DE", "#D4E5F7", "#F5DDD3", "#EAD9F5", "#F5EAD1", "#D3EDF5"];
-
-const CATS = [
-  { key: "All", label: "All", icon: "grid", color: "#6C63FF" },
-  { key: "All Events", label: "All Events", icon: "calendar-outline", color: "#10B981" },
-  { key: "Recurring", label: "Recurring", icon: "repeat-outline", color: "#14B8A6" },
-  { key: "Fitness", label: "Fitness", icon: "barbell-outline", color: "#FF6B6B" },
-  { key: "Wellness", label: "Wellness", icon: "leaf-outline", color: "#22C55E" },
-  { key: "Food", label: "Food", icon: "restaurant-outline", color: "#F59E0B" },
-  { key: "Activity", label: "Activity", icon: "bicycle-outline", color: "#06B6D4" },
+const CATS: { key: string; icon: string; words?: RegExp }[] = [
+  { key: "All", icon: "grid-outline" },
+  { key: "Free", icon: "gift-outline" },
+  { key: "Paid", icon: "cash-outline" },
+  { key: "Recurring", icon: "repeat-outline" },
+  { key: "Food", icon: "restaurant-outline", words: /food|dinner|brunch|cafe|coffee/i },
+  { key: "Music", icon: "musical-notes-outline", words: /music|jam|concert|karaoke|open mic/i },
+  { key: "Fitness", icon: "barbell-outline", words: /fit|yoga|run\b|running|gym|cycl|zumba|marathon/i },
+  { key: "Outdoor", icon: "trail-sign-outline", words: /trek|hike|camp|walk|ride/i },
+  { key: "Tech", icon: "laptop-outline", words: /tech|startup|code|hack|developer/i },
 ];
+
+const SORTS = [
+  { key: "soon", label: "Soonest" },
+  { key: "near", label: "Nearest" },
+  { key: "popular", label: "Popular" },
+] as const;
+type Sort = (typeof SORTS)[number]["key"];
 
 export type TripEvent = {
   _id: string;
@@ -80,89 +85,139 @@ export type TripEvent = {
   creatorName?: string;
   creatorClerkId?: string;
   distanceKm?: number;
+  isRecurring?: boolean | string;
+  attendees?: any[];
+  tags?: string[];
 };
 
 async function apiFetch(url: string, opts: any) {
   return fetch(url, { ...opts, headers: { ...opts.headers, "ngrok-skip-browser-warning": "1" } });
 }
 
-import { BlurView } from "expo-blur";
+const isRecurringEv = (e: TripEvent) => e.isRecurring === true || String(e.isRecurring) === "true" || e.kind === "recurring";
+const goingOf = (e: TripEvent) => e.attendees?.length || 0;
+const priceOf = (e: TripEvent) => (e.kind === "paid" ? `₹${((e.priceCents ?? 0) / 100).toFixed(0)}` : "Free");
+const imageOf = (e: any): string => e.bannerUri || e.bannerImage || e.banner || "";
+const venueOf = (e: TripEvent) =>
+  (e.location?.formattedAddress || e.location?.address || e.location?.city || "").split(",")[0].trim();
+const distanceText = (km?: number) =>
+  km === undefined ? "" : km < 1 ? "< 1 km" : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+const startOf = (e: TripEvent) => {
+  const t = e.date ? new Date(`${e.date.slice(0, 10)}T${/^\d{2}:\d{2}/.test(e.time || "") ? e.time!.slice(0, 5) : "00:00"}:00`).getTime() : NaN;
+  return Number.isNaN(t) ? Number.MAX_SAFE_INTEGER : t;
+};
 
-// ── Hero Card: image fills bg, content overlays at bottom ─────────────────────
-function HeroCard({ ev, onPress }: { ev: TripEvent; onPress?: () => void }) {
-  const isPaid = ev.kind === "paid";
-  const price = isPaid ? `₹${((ev.priceCents ?? 0) / 100).toFixed(0)}` : "Free";
-  const loc = ev.location?.city || ev.location?.address || ev.location?.formattedAddress || "";
-  const imgUri = ev.bannerUri || (ev as any).bannerImage || (ev as any).banner;
-  const palette = PALETTES[Math.abs(ev._id.length) % PALETTES.length];
+function Banner({ ev, emojiSize }: { ev: TripEvent; emojiSize: number }) {
+  const uri = imageOf(ev);
+  return uri
+    ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+    : <Text style={{ fontSize: emojiSize }}>{ev.emoji || "📍"}</Text>;
+}
 
+function DateBadge({ ev }: { ev: TripEvent }) {
+  const t = startOf(ev);
+  if (t === Number.MAX_SAFE_INTEGER) return null;
+  const d = new Date(t);
   return (
-    <TouchableOpacity style={S.heroCard} onPress={onPress} activeOpacity={0.9}>
-      {/* Background Image */}
-      <View style={[S.heroImg, { backgroundColor: palette }]}>
-        {imgUri
-          ? <Image source={{ uri: imgUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-          : <Text style={{ fontSize: 56 }}>{ev.emoji || "📍"}</Text>
-        }
-        {/* Top Right Badge */}
-        <View style={S.heroBadge}>
-          <Text style={S.heroBadgeTxt}>{price}</Text>
-        </View>
+    <View style={S.dateBadge}>
+      <Text style={S.dateDay}>{d.getDate()}</Text>
+      <Text style={S.dateMonth}>{d.toLocaleString("en-US", { month: "short" }).toUpperCase()}</Text>
+    </View>
+  );
+}
 
-        {/* Bottom Content Overlay (Glassmorphism) */}
-        <BlurView intensity={25} tint="dark" style={S.heroGlass}>
-          <Text style={S.heroTitle} numberOfLines={1}>{ev.title}</Text>
+function Faces({ ev, light }: { ev: TripEvent; light?: boolean }) {
+  const total = goingOf(ev);
+  if (!total) return null;
+  return (
+    <View style={S.faces}>
+      {ev.attendees!.filter((a) => a.imageUrl).slice(0, 3).map((a, i) => (
+        <Image key={a.clerkId || i} source={{ uri: a.imageUrl }} style={[S.face, i > 0 && { marginLeft: -8 }]} />
+      ))}
+      <Text style={[S.goingText, light && { color: C.white }]}>{total} going</Text>
+    </View>
+  );
+}
 
-          <View style={S.heroMetaRow}>
-            <View style={S.heroMetaItem}>
-              <Ionicons name="time-outline" size={12} color="#fff" />
-              <Text style={S.heroMetaText}>Today, {ev.time || "18:30"}</Text>
-            </View>
-            {ev.distanceKm !== undefined && (
-              <View style={[S.heroMetaItem, { marginLeft: 12 }]}>
-                <Ionicons name="navigate-outline" size={12} color="#fff" />
-                <Text style={S.heroMetaText}>{ev.distanceKm < 1 ? "< 1" : ev.distanceKm.toFixed(1)} km away</Text>
-              </View>
-            )}
-          </View>
-
-          <TouchableOpacity style={S.heroJoinBtn} onPress={onPress}>
-            <Text style={S.heroJoinText}>Join Event</Text>
-          </TouchableOpacity>
-        </BlurView>
+function FeaturedCard({ ev, onPress }: { ev: TripEvent; onPress: () => void }) {
+  return (
+    <TouchableOpacity style={S.featured} onPress={onPress} activeOpacity={0.92} accessibilityLabel={ev.title}>
+      <Banner ev={ev} emojiSize={64} />
+      <LinearGradient colors={["transparent", "rgba(15,23,42,0.35)", "rgba(15,23,42,0.92)"]} style={StyleSheet.absoluteFill} />
+      <DateBadge ev={ev} />
+      <View style={S.featuredPrice}><Text style={S.featuredPriceTxt}>{priceOf(ev)}</Text></View>
+      <View style={S.featuredBody}>
+        <Text style={S.featuredTitle} numberOfLines={2}>{ev.title}</Text>
+        <Text style={S.featuredMeta} numberOfLines={1}>
+          {[venueOf(ev), distanceText(ev.distanceKm)].filter(Boolean).join(" · ")}
+        </Text>
+        <View style={{ marginTop: 10 }}><Faces ev={ev} light /></View>
       </View>
     </TouchableOpacity>
   );
 }
 
-// ── Small Card ─────────────────────────────────────────────────
-function SmallCard({ ev, onPress, width }: { ev: TripEvent; onPress?: () => void; width: number }) {
-  const isPaid = ev.kind === "paid";
-  const price = isPaid ? `₹${((ev.priceCents ?? 0) / 100).toFixed(0)}` : "Free";
-  const loc = ev.location?.city || ev.location?.address || "";
-  const imgUri = ev.bannerUri || (ev as any).bannerImage || (ev as any).banner;
-  const palette = PALETTES[Math.abs(ev._id.length) % PALETTES.length];
-
+function TileCard({ ev, onPress }: { ev: TripEvent; onPress: () => void }) {
   return (
-    <TouchableOpacity style={[S.smallCard, { width }]} onPress={onPress} activeOpacity={0.88}>
-      <View style={[S.smallImg, { backgroundColor: palette }]}>
-        {imgUri
-          ? <Image source={{ uri: imgUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-          : <Text style={{ fontSize: 30 }}>{ev.emoji || "📍"}</Text>
-        }
-        <View style={S.smallBadge}><Text style={S.smallBadgeTxt}>{price}</Text></View>
+    <TouchableOpacity style={S.tile} onPress={onPress} activeOpacity={0.88}>
+      <View style={S.tileImg}>
+        <Banner ev={ev} emojiSize={34} />
+        <DateBadge ev={ev} />
       </View>
-      <View style={S.smallBody}>
-        <Text style={S.smallTitle} numberOfLines={2}>{ev.title}</Text>
-        {!!loc && (
-          <View style={S.smallRow}>
-            <Ionicons name="location-sharp" size={10} color={C.accent} />
-            <Text style={S.smallLoc} numberOfLines={1}>{loc}</Text>
-          </View>
-        )}
-        <Text style={S.smallTime} numberOfLines={1}>{formatEventDateTime(ev.date, ev.time) || "Upcoming"}</Text>
+      <View style={{ padding: 12 }}>
+        <Text style={S.cardTitle} numberOfLines={1}>{ev.title}</Text>
+        <Text style={S.cardMeta} numberOfLines={1}>
+          {[venueOf(ev), distanceText(ev.distanceKm)].filter(Boolean).join(" · ")}
+        </Text>
+        <Text style={S.cardPrice}>{priceOf(ev)}</Text>
       </View>
     </TouchableOpacity>
+  );
+}
+
+function RowCard({ ev, onPress }: { ev: TripEvent; onPress: () => void }) {
+  return (
+    <TouchableOpacity style={S.rowCard} onPress={onPress} activeOpacity={0.88}>
+      <View style={S.rowImg}><Banner ev={ev} emojiSize={30} /></View>
+      <View style={{ flex: 1 }}>
+        <Text style={S.rowDate} numberOfLines={1}>{formatEventDateTime(ev.date, ev.time) || "Upcoming"}</Text>
+        <Text style={S.cardTitle} numberOfLines={2}>{ev.title}</Text>
+        <Text style={S.cardMeta} numberOfLines={1}>
+          {[venueOf(ev), distanceText(ev.distanceKm)].filter(Boolean).join(" · ")}
+        </Text>
+        <View style={S.rowFooter}>
+          <Faces ev={ev} />
+          <Text style={S.cardPrice}>{priceOf(ev)}</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+function Rail({ title, sub, data, onOpen, onSeeAll }: {
+  title: string; sub: string; data: TripEvent[]; onOpen: (e: TripEvent) => void; onSeeAll?: () => void;
+}) {
+  if (!data.length) return null;
+  return (
+    <View style={{ marginTop: 26 }}>
+      <View style={S.sectionHead}>
+        <View style={{ flex: 1 }}>
+          <Text style={S.sectionTitle}>{title}</Text>
+          <Text style={S.sectionSub}>{sub}</Text>
+        </View>
+        {onSeeAll && (
+          <TouchableOpacity onPress={onSeeAll} hitSlop={12}><Text style={S.seeAll}>See all</Text></TouchableOpacity>
+        )}
+      </View>
+      <FlatList
+        horizontal
+        data={data}
+        keyExtractor={(e) => e._id}
+        renderItem={({ item }) => <TileCard ev={item} onPress={() => onOpen(item)} />}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: PAD, gap: 12, paddingBottom: 4 }}
+      />
+    </View>
   );
 }
 
@@ -176,31 +231,19 @@ export default function TripScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [events, setEvents] = useState<TripEvent[]>([]);
   const [search, setSearch] = useState("");
-  const [catFilter, setCatFilter] = useState("All");
+  const [cat, setCat] = useState("All");
+  const [sort, setSort] = useState<Sort>("soon");
   const [city, setCity] = useState("Nearby");
   const [showFilters, setShowFilters] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<EventPin | null>(null);
   const [filters, setFilters] = useState<FilterData | null>(null);
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [userCountry, setUserCountry] = useState<string>("");
-  const [displayCount, setDisplayCount] = useState(20); // ✅ Start with 20
-  const LOAD_MORE_SIZE = 20; // ✅ Load 20 at a time
-  const isLoadingMore = useRef(false); // ✅ Prevent double-trigger
-  const scrollRef = useRef<any>(null);
-
-  const fade = useRef(new Animated.Value(0)).current;
-  const gradAnim = useRef(new Animated.Value(0)).current;
+  const [limit, setLimit] = useState(PAGE);
+  const [page, setPage] = useState(0); // featured carousel dot
+  const listRef = useRef<FlatList<TripEvent>>(null);
   const API_BASE = (Constants.expoConfig?.extra as any)?.apiBaseUrl as string;
   const EVENT_API_KEY = (Constants.expoConfig?.extra as any)?.eventApiKey as string;
 
   useEffect(() => {
-    Animated.timing(fade, { toValue: 1, duration: 380, useNativeDriver: true }).start();
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(gradAnim, { toValue: 1, duration: 4000, useNativeDriver: false }),
-        Animated.timing(gradAnim, { toValue: 0, duration: 4000, useNativeDriver: false })
-      ])
-    ).start();
     (async () => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
@@ -210,7 +253,6 @@ export default function TripScreen() {
         const rev = await Location.reverseGeocodeAsync({ latitude: cur.coords.latitude, longitude: cur.coords.longitude });
         const c = (rev?.[0]?.city || rev?.[0]?.district || rev?.[0]?.subregion || "").trim();
         if (c) setCity(c);
-        if (rev?.[0]?.country) setUserCountry(rev[0].country);
       } catch { }
     })();
   }, []);
@@ -232,173 +274,82 @@ export default function TripScreen() {
   }, [API_BASE, headers, userId]);
 
   useEffect(() => { load(); }, [load]);
-  const onRefresh = useCallback(() => { setRefreshing(true); setDisplayCount(20); load(); }, [load]);
+  const onRefresh = useCallback(() => { setRefreshing(true); setLimit(PAGE); load(); }, [load]);
 
-  const filtered = useMemo(() => {
-    let list = events.filter(e => {
+  // Visible events with distance attached.
+  const live = useMemo(() => events
+    .filter(e => {
       const st = String((e as any).status || "active").toLowerCase();
       return st === "active" || st === "live" || (st === "paused" && e.creatorClerkId === userId);
-    });
-
-    // Reset display count on filter change
-    setDisplayCount(50);
-
-    // 1. Search (Smart Multi-field Search: City, Country, Event title, etc.)
-    if (search.trim()) {
-      const q = search.toLowerCase().trim();
-      list = list.filter(e => {
-        const titleMatch = e.title.toLowerCase().includes(q);
-        const descriptionMatch = (e.description ?? "").toLowerCase().includes(q);
-        const cityMatch = (e.location?.city ?? "").toLowerCase().includes(q);
-        const addressMatch = (e.location?.address ?? "").toLowerCase().includes(q);
-        const formattedAddressMatch = (e.location?.formattedAddress ?? "").toLowerCase().includes(q);
-        const admin1Match = (e.location?.admin1 ?? "").toLowerCase().includes(q);
-        const countryMatch = (e.location?.countryName ?? "").toLowerCase().includes(q) ||
-          (e.location?.countryCode ?? "").toLowerCase().includes(q);
-        const creatorMatch = (e.creatorName ?? "").toLowerCase().includes(q);
-        const kindMatch = (e.kind === "paid" && "paid".includes(q)) ||
-          (e.kind === "free" && "free".includes(q));
-
-        return (
-          titleMatch ||
-          descriptionMatch ||
-          cityMatch ||
-          addressMatch ||
-          formattedAddressMatch ||
-          admin1Match ||
-          countryMatch ||
-          creatorMatch ||
-          kindMatch
-        );
-      });
-    }
-
-    // 2. Category Tabs (Main UI)
-    if (catFilter !== "All") {
-      const f = catFilter.toLowerCase();
-      list = list.filter(e => {
-        const t = e.title.toLowerCase();
-        const k = (e.kind || "").toLowerCase();
-        if (f === "all events") return k.includes("free") || k.includes("paid");
-        if (f === "recurring") return k.includes("recurring");
-        if (f === "fitness") return t.includes("fit") || k.includes("fitness");
-        if (f === "wellness") return t.includes("well") || k.includes("wellness");
-        if (f === "food") return t.includes("food") || k.includes("food");
-        if (f === "activity") return t.includes("active") || k.includes("activity");
-        return true;
-      });
-    }
-
-    // 3. Filter Sheet Logic
-    if (filters) {
-      // Kind Filter
-      if (filters.kind !== "All") {
-        const fk = filters.kind.toLowerCase();
-        list = list.filter(e => {
-          const ek = (e.kind || "free").toLowerCase();
-          if (fk === "free") return ek === "free" || ek === "event_free";
-          if (fk === "paid") return ek === "paid" || ek === "event_paid";
-          return true;
-        });
-      }
-
-      // Category Sheet Filter
-      if (filters.cat !== "All") {
-        const fc = filters.cat.toLowerCase();
-        list = list.filter(e => {
-          const t = e.title.toLowerCase();
-          const ek = (e.kind || "").toLowerCase();
-          return t.includes(fc) || ek.includes(fc);
-        });
-      }
-
-      // Price Filter
-      list = list.filter(e => {
-        const price = (e.priceCents || 0) / 100;
-        const max = filters.priceHigh === 5000 ? 999999 : filters.priceHigh;
-        return price >= filters.priceLow && price <= max;
-      });
-
-      // Date Filter (Day of month match - simple implementation)
-      if (filters.dateFrom) {
-        list = list.filter(e => {
-          if (!e.date) return true;
-          const d = new Date(e.date).getDate();
-          if (filters.dateTo) {
-            return d >= filters.dateFrom! && d <= filters.dateTo!;
-          }
-          return d === filters.dateFrom;
-        });
-      }
-    }
-
-    return list.map(e => {
-      let distanceKm = undefined;
+    })
+    .map(e => {
       const lat = Number(e.location?.lat);
       const lng = Number(e.location?.lng);
-      if (userCoords && isFinite(lat) && isFinite(lng)) {
-        distanceKm = getDistance(userCoords.lat, userCoords.lng, lat, lng);
-      }
+      const distanceKm = userCoords && isFinite(lat) && isFinite(lng)
+        ? getDistance(userCoords.lat, userCoords.lng, lat, lng) : undefined;
       return { ...e, distanceKm };
-    });
-  }, [events, search, catFilter, filters, userCoords, userId]);
+    }), [events, userCoords, userId]);
 
-  // ✅ Infinite scroll: auto-load more when user is within 300px of bottom
-  const handleScroll = useCallback((e: any) => {
-    const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
-    const distanceFromBottom = contentSize.height - contentOffset.y - layoutMeasurement.height;
-    if (distanceFromBottom < 300 && !isLoadingMore.current) {
-      setDisplayCount(prev => {
-        if (prev >= (filtered?.length ?? 0)) return prev; // already showing all
-        isLoadingMore.current = true;
-        setTimeout(() => { isLoadingMore.current = false; }, 500); // cooldown
-        return prev + LOAD_MORE_SIZE;
-      });
-    }
-  }, [filtered]);
+  const matchesCat = useCallback((e: TripEvent, key: string) => {
+    if (key === "All") return true;
+    if (key === "Free") return e.kind !== "paid";
+    if (key === "Paid") return e.kind === "paid";
+    if (key === "Recurring") return isRecurringEv(e);
+    const words = CATS.find(c => c.key === key)?.words;
+    return !!words && words.test(`${e.title} ${(e.tags || []).join(" ")}`);
+  }, []);
 
-  const heroEvents = useMemo(() => {
-    // Show most popular events in the Hero banner (Country-wise if available)
-    let candidates = filtered;
-    if (userCountry) {
-      const q = userCountry.toLowerCase();
-      const inCountry = filtered.filter(e => {
-        const cName = (e.location?.countryName || "").toLowerCase();
-        const cCode = (e.location?.countryCode || "").toLowerCase();
-        return cName.includes(q) || q.includes(cName) || cCode === q;
-      });
-      if (inCountry.length > 0) {
-        candidates = inCountry;
-      }
+  // Only offer categories that have at least one event.
+  const cats = useMemo(() => CATS.filter(c => c.key === "All" || live.some(e => matchesCat(e, c.key))), [live, matchesCat]);
+
+  // Category + search, before the filter sheet is applied.
+  const searched = useMemo(() => {
+    let list = live.filter(e => matchesCat(e, cat));
+
+    const q = search.toLowerCase().trim();
+    if (q) {
+      list = list.filter(e => [
+        e.title, e.description, e.creatorName, e.kind,
+        e.location?.city, e.location?.address, e.location?.formattedAddress,
+        e.location?.admin1, e.location?.countryName, e.location?.countryCode,
+      ].some(v => (v ?? "").toLowerCase().includes(q)));
     }
 
-    const sorted = [...candidates].sort((a, b) => {
-      const aAtt = (a as any).attendance || (a as any).attendees?.length || 0;
-      const bAtt = (b as any).attendance || (b as any).attendees?.length || 0;
-      return bAtt - aAtt;
-    });
-    return sorted.slice(0, 15);
-  }, [filtered, userCountry]);
+    return list;
+  }, [live, cat, search, matchesCat]);
 
-  const nearbyEvents = useMemo(() => {
-    if (!city || city === "Nearby") return filtered.slice(0, 8);
-    const q = city.toLowerCase();
-    const m = filtered.filter(e => {
-      const c = (e.location?.city || e.location?.address || e.location?.formattedAddress || "").toLowerCase();
-      return c.includes(q) || q.includes(c);
-    });
-    return m.length > 0 ? m : filtered.slice(0, 8);
-  }, [filtered, city]);
+  const filtered = useMemo(() => {
+    const list = filters ? searched.filter(e => matchesFilters(e, filters)) : searched;
+    const by: Record<Sort, (a: TripEvent, b: TripEvent) => number> = {
+      soon: (a, b) => startOf(a) - startOf(b),
+      near: (a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity),
+      popular: (a, b) => goingOf(b) - goingOf(a),
+    };
+    return [...list].sort(by[sort]);
+  }, [searched, filters, sort]);
 
-  const recurringEvents = useMemo(() => {
-    return filtered.filter(e => e.isRecurring === true || String(e.isRecurring) === "true" || e.kind === "recurring");
-  }, [filtered]);
+  useEffect(() => { setLimit(PAGE); }, [search, cat, filters, sort]);
 
+  const browsing = !search.trim() && cat === "All" && !filters;
 
+  const nearby = useMemo(() => [...live]
+    .filter(e => e.distanceKm === undefined || e.distanceKm <= 50)
+    .sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity))
+    .slice(0, 10), [live]);
+  // Most joined events, preferring ones close to the user.
+  const featured = useMemo(() => {
+    const close = live.filter(e => e.distanceKm !== undefined && e.distanceKm <= 50);
+    return [...(close.length >= 5 ? close : live)].sort((a, b) => goingOf(b) - goingOf(a)).slice(0, 5);
+  }, [live]);
+  const thisWeek = useMemo(() => {
+    const now = Date.now();
+    return live.filter(e => startOf(e) >= now && startOf(e) <= now + 7 * 864e5)
+      .sort((a, b) => startOf(a) - startOf(b)).slice(0, 10);
+  }, [live]);
+  const recurring = useMemo(() => live.filter(isRecurringEv).slice(0, 10), [live]);
 
-  const allEvents = useMemo(() => filtered.slice(0, displayCount), [filtered, displayCount]);
-  const hasMore = filtered.length > displayCount;
   const TOP = Math.max(insets.top, Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) : 0) + 8;
+  const reset = () => { setSearch(""); setCat("All"); setFilters(null); };
 
   const openSheet = (ev: TripEvent) => {
     router.push({
@@ -422,371 +373,214 @@ export default function TripScreen() {
     });
   };
 
-  return (
-    <Animated.View style={[S.screen, { opacity: fade }]}>
-      <View style={StyleSheet.absoluteFill}>
-        <LinearGradient colors={["#E0E7FF", "#FCE7F3", "#EDE9FE"]} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: gradAnim }]}>
-          <LinearGradient colors={["#EDE9FE", "#FFE4E6", "#DBEAFE"]} style={StyleSheet.absoluteFill} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} />
-        </Animated.View>
+  const seeNearest = () => {
+    setSort("near");
+    if (filtered.length) listRef.current?.scrollToIndex({ index: 0, viewOffset: 110 });
+  };
+
+  const listHeader = (
+    <View>
+      {browsing && featured.length > 0 && (
+        <View style={{ marginTop: 18 }}>
+          <FlatList
+            horizontal
+            data={featured}
+            keyExtractor={(e) => e._id}
+            renderItem={({ item }) => <FeaturedCard ev={item} onPress={() => openSheet(item)} />}
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={CARD_W + 12}
+            decelerationRate="fast"
+            contentContainerStyle={{ paddingHorizontal: PAD, gap: 12 }}
+            onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (CARD_W + 12)))}
+          />
+          <View style={S.dots}>
+            {featured.map((e, i) => <View key={e._id} style={[S.dot, i === page && S.dotOn]} />)}
+          </View>
+        </View>
+      )}
+
+      {browsing && (
+        <>
+          <Rail title="Near you" sub={city === "Nearby" ? "Closest events" : `Around ${city}`} data={nearby} onOpen={openSheet} onSeeAll={seeNearest} />
+          <Rail title="This week" sub="Happening in the next 7 days" data={thisWeek} onOpen={openSheet} />
+          <Rail title="Recurring" sub="Join any week" data={recurring} onOpen={openSheet} />
+        </>
+      )}
+
+      <View style={[S.sectionHead, { marginTop: 26 }]}>
+        <View style={{ flex: 1 }}>
+          <Text style={S.sectionTitle}>{browsing ? "All events" : "Results"}</Text>
+          <Text style={S.sectionSub}>{filtered.length} event{filtered.length === 1 ? "" : "s"}</Text>
+        </View>
+        {!browsing && (
+          <TouchableOpacity onPress={reset} hitSlop={12}><Text style={S.seeAll}>Clear</Text></TouchableOpacity>
+        )}
       </View>
+      <View style={S.sortRow}>
+        {SORTS.map(o => (
+          <TouchableOpacity key={o.key} style={[S.sortChip, sort === o.key && S.sortChipOn]} onPress={() => setSort(o.key)}>
+            <Text style={[S.sortTxt, sort === o.key && { color: C.accent }]}>{o.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+
+  return (
+    <View style={S.screen}>
+      <LinearGradient colors={[palette.violet100, palette.white, palette.white]} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
 
-      {/* HEADER */}
       <View style={[S.header, { paddingTop: TOP }]}>
-        <View style={S.headerRow}>
-          <View>
-            <Text style={[S.headerTitle, { color: C.ink }]}>Explore</Text>
+        <View style={{ flex: 1 }}>
+          <View style={S.locRow}>
+            <Ionicons name="location" size={13} color={C.accent} />
+            <Text style={S.locTxt}>{city === "Nearby" ? "Near you" : city}</Text>
           </View>
-          <TouchableOpacity style={S.filterBtn} onPress={() => setShowFilters(true)}>
-            <Ionicons name="options-outline" size={20} color={C.accent} />
-          </TouchableOpacity>
+          <Text style={S.headerTitle}>Explore</Text>
         </View>
       </View>
 
-      {/* SEARCH */}
       <View style={S.searchRow}>
         <View style={S.searchShell}>
-          <Ionicons name="search-outline" size={17} color={C.hint} />
+          <Ionicons name="search-outline" size={18} color={C.hint} />
           <TextInput
-            value={search} onChangeText={t => { setSearch(t); setDisplayCount(50); }}
-            placeholder="Search events, cities, countries..."
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search events, places, hosts"
             placeholderTextColor={C.hint}
             style={S.searchInput}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch("")}>
-              <Ionicons name="close-circle" size={17} color={C.hint} />
+            <TouchableOpacity onPress={() => setSearch("")} hitSlop={12} accessibilityLabel="Clear search">
+              <Ionicons name="close-circle" size={18} color={C.hint} />
             </TouchableOpacity>
           )}
         </View>
+        <TouchableOpacity style={[S.filterBtn, !!filters && { backgroundColor: C.accent }]} onPress={() => setShowFilters(true)} accessibilityLabel="Filters">
+          <Ionicons name="options-outline" size={20} color={filters ? C.white : C.accent} />
+          {!!filters && <View style={S.filterCount}><Text style={S.filterCountTxt}>{countActive(filters)}</Text></View>}
+        </TouchableOpacity>
+      </View>
+
+      <View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.catScroll}>
+          {cats.map(c => {
+            const active = cat === c.key;
+            return (
+              <TouchableOpacity key={c.key} style={[S.catItem, active && S.catItemActive]} onPress={() => setCat(c.key)}>
+                <Ionicons name={c.icon as any} size={15} color={active ? C.white : C.accent} />
+                <Text style={[S.catLabel, active && { color: C.white }]}>{c.key}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       </View>
 
       <FilterSheet
         visible={showFilters}
         onClose={() => setShowFilters(false)}
-        initialFilters={filters || {}}
-        onApply={(data) => {
-          setFilters(data);
-          setDisplayCount(20);
-        }}
+        initialFilters={filters}
+        countFor={(draft) => searched.filter(e => matchesFilters(e, draft)).length}
+        onApply={setFilters}
       />
 
-      <ScrollView
-        ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} />}
-        contentContainerStyle={{ paddingBottom: 110 }}
-        onScroll={handleScroll}
-        scrollEventThrottle={200}
-      >
-        {/* BROWSE BY CATEGORY */}
-        <View style={[S.section, { marginTop: 10, marginBottom: 20 }]}>
-          <View style={S.sectionHead}>
-            <Text style={[S.sectionTitle, { color: C.ink }]}>Browse by Category</Text>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.catScroll}>
-            {CATS.map(cat => {
-              const active = catFilter === cat.key;
-              return (
-                <TouchableOpacity
-                  key={cat.key}
-                  style={[S.catItem, active && S.catItemActive]}
-                  onPress={() => { setCatFilter(cat.key); setDisplayCount(50); }}
-                  activeOpacity={0.78}
-                >
-                  <Ionicons name={cat.icon as any} size={16} color={active ? "#fff" : C.ink2} />
-                  <Text style={[S.catLabel, { color: active ? "#fff" : C.ink2, fontWeight: active ? "800" : "600" }]}>{cat.label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+      {loading && !refreshing && live.length === 0 ? (
+        <View style={S.center}>
+          <ActivityIndicator size="large" color={C.accent} />
+          <Text style={S.sectionSub}>Finding events…</Text>
         </View>
-
-        {loading && !refreshing && filtered.length === 0 ? (
-          <View style={S.center}>
-            <ActivityIndicator size="large" color={C.accent} />
-            <Text style={S.loadingTxt}>Finding events…</Text>
-          </View>
-        ) : filtered.length === 0 ? (
-          <View style={S.center}>
-            <View style={S.emptyIconBox}>
-              <Ionicons name="search-outline" size={50} color={C.muted} />
-            </View>
-            <Text style={S.emptyTitle}>
-              {search
-                ? `No results for "${search}"`
-                : catFilter !== "All"
-                  ? `No ${catFilter} events found`
-                  : "No events found"}
-            </Text>
-            <Text style={S.emptySub}>Try adjusting your filters or search terms to find what you're looking for.</Text>
-
-            {(search.length > 0 || catFilter !== "All" || filters) && (
-              <TouchableOpacity
-                onPress={() => { setSearch(""); setCatFilter("All"); setFilters(null); }}
-                style={S.clearBtn}
-              >
-                <Text style={S.clearBtnTxt}>Clear All Filters</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        ) : (
-          <>
-            {/* HERO CAROUSEL */}
-            {heroEvents.length > 0 && (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: PAD, gap: 16 }}
-                style={{ marginBottom: 32 }}
-              >
-                {heroEvents.map(ev => (
-                  <HeroCard key={ev._id} ev={ev} onPress={() => openSheet(ev)} />
-                ))}
-              </ScrollView>
-            )}
-
-
-
-            {/* UPCOMING NEAR YOU */}
-            <View style={S.section}>
-              <View style={S.sectionHead}>
-                <View>
-                  <Text style={[S.sectionTitle, { color: C.ink }]}>Upcoming Near You</Text>
-                  <Text style={[S.sectionSub, { color: C.muted }]}>Events in {city}</Text>
-                </View>
-                <TouchableOpacity><Text style={S.seeAll}>See all</Text></TouchableOpacity>
-              </View>
-              {nearbyEvents.length > 0 && (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.hList}>
-                  {nearbyEvents.map(ev => (
-                    <SmallCard key={ev._id} ev={ev} width={SW * 0.52} onPress={() => openSheet(ev)} />
-                  ))}
-                </ScrollView>
+      ) : (
+        <FlatList
+          ref={listRef}
+          data={filtered.slice(0, limit)}
+          keyExtractor={(e) => e._id}
+          renderItem={({ item }) => <RowCard ev={item} onPress={() => openSheet(item)} />}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={
+            <View style={S.center}>
+              <Ionicons name="search-outline" size={44} color={C.hint} />
+              <Text style={S.sectionTitle}>No events found</Text>
+              <Text style={S.sectionSub}>Try another search or filter.</Text>
+              {!browsing && (
+                <TouchableOpacity onPress={reset} style={S.clearBtn}><Text style={S.clearTxt}>Clear filters</Text></TouchableOpacity>
               )}
             </View>
-
-
-            {/* RECURRING EVENTS */}
-            {recurringEvents.length > 0 && (
-              <View style={S.section}>
-                <View style={S.sectionHead}>
-                  <View>
-                    <Text style={[S.sectionTitle, { color: C.ink }]}>Recurring Events</Text>
-                    <Text style={[S.sectionSub, { color: C.muted }]}>Activities that happen regularly</Text>
-                  </View>
-                </View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={S.hList}>
-                  {recurringEvents.map(ev => (
-                    <SmallCard key={ev._id} ev={ev} width={SW * 0.52} onPress={() => openSheet(ev)} />
-                  ))}
-                </ScrollView>
-              </View>
-            )}
-
-
-            {/* ALL EVENTS */}
-            <View style={S.section}>
-              <View style={S.sectionHead}>
-                <View>
-                  <Text style={[S.sectionTitle, { color: C.ink }]}>All Events</Text>
-                  <Text style={[S.sectionSub, { color: C.muted }]}>{filtered.length} events available</Text>
-                </View>
-              </View>
-              <View style={S.allGrid}>
-                {allEvents.map(ev => (
-                  <SmallCard key={ev._id} ev={ev} width={(SW - PAD * 2 - 12) / 2} onPress={() => openSheet(ev)} />
-                ))}
-              </View>
-              {hasMore && (
-                <View style={S.loadMoreIndicator}>
-                  <ActivityIndicator size="small" color={C.accent} />
-                  <Text style={S.loadMoreTxt}>{filtered.length - displayCount} more events</Text>
-                </View>
-              )}
-              {!hasMore && allEvents.length > 0 && (
-                <View style={S.allDoneRow}>
-                  <Text style={S.allDoneTxt}>✓ All {filtered.length} events loaded</Text>
-                </View>
-              )}
-            </View>
-          </>
-        )}
-      </ScrollView>
-    </Animated.View>
+          }
+          ListFooterComponent={filtered.length > limit ? <ActivityIndicator color={C.accent} style={{ marginVertical: 16 }} /> : null}
+          onEndReached={() => setLimit(n => (n < filtered.length ? n + PAGE : n))}
+          onEndReachedThreshold={0.4}
+          onScrollToIndexFailed={({ averageItemLength, index }) =>
+            listRef.current?.scrollToOffset({ offset: averageItemLength * index })}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} />}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: 110 }}
+        />
+      )}
+    </View>
   );
 }
 
+const shadow = { shadowColor: palette.black, shadowOpacity: 0.06, shadowRadius: 10, elevation: 2 };
+
 const S = StyleSheet.create({
-  screen: { flex: 1 },
-
-  header: { paddingHorizontal: PAD, paddingBottom: 10 },
-  headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
-  headerTitle: { fontSize: 30, fontWeight: "900", color: C.ink, letterSpacing: -0.5 },
-  headerLocRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
-  locBadge: { flexDirection: "row", alignItems: "center", gap: 4 },
-  headerLoc: { fontSize: 13, color: C.accent, fontWeight: "700" },
-  radiusBadge: { backgroundColor: "#E0E7FF", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1, borderColor: "#C7D2FE" },
-  radiusBadgeText: { fontSize: 10, fontWeight: "800", color: C.accent },
-  filterBtn: {
-    width: 44, height: 44, borderRadius: 14,
-    backgroundColor: C.white, borderWidth: 1, borderColor: C.border,
-    alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 8, elevation: 3,
-  },
-
-  searchRow: { paddingHorizontal: PAD, marginBottom: 20, marginTop: 8 },
+  screen: { flex: 1, backgroundColor: palette.white },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: PAD },
+  locRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  locTxt: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.accent },
+  headerTitle: { fontSize: 30, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.5 },
+  searchRow: { flexDirection: "row", gap: 10, paddingHorizontal: PAD, marginTop: 10 },
   searchShell: {
-    flexDirection: "row", alignItems: "center", gap: 10,
-    backgroundColor: C.white, borderRadius: 16,
-    paddingHorizontal: 15, height: 50,
-    borderWidth: 1, borderColor: C.border,
-    shadowColor: "#000", shadowOpacity: 0.04, shadowRadius: 8, elevation: 2,
+    flex: 1, flexDirection: "row", alignItems: "center", gap: 10, height: 50, paddingHorizontal: 14,
+    borderRadius: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, ...shadow,
   },
-  searchInput: { flex: 1, fontSize: 14, fontWeight: "600", color: C.ink },
+  searchInput: { flex: 1, padding: 0, fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink },
+  filterBtn: { width: 50, height: 50, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: C.white, borderWidth: 1, borderColor: C.border, ...shadow },
+  filterCount: { position: "absolute", top: -5, right: -5, minWidth: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: palette.green700 },
+  filterCountTxt: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: palette.white },
+  catScroll: { paddingHorizontal: PAD, gap: 8, paddingVertical: 12 },
+  catItem: { flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.white, borderWidth: 1, borderColor: C.border },
+  catItemActive: { backgroundColor: C.accent, borderColor: C.accent },
+  catLabel: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.ink2 },
 
-  // Hero
-  heroCard: {
-    width: SW - PAD * 2,
-    height: 380,
-    backgroundColor: C.white, borderRadius: 32,
-    overflow: "hidden",
-    shadowColor: "#000", shadowOpacity: 0.1, shadowRadius: 16, elevation: 4,
-    borderWidth: 1, borderColor: C.border,
-  },
-  heroImg: {
-    flex: 1,
-    alignItems: "center", justifyContent: "center", overflow: "hidden",
-  },
-  heroBadge: {
-    position: "absolute", top: 16, right: 16,
-    backgroundColor: "rgba(0,0,0,0.5)", borderRadius: 12,
-    paddingHorizontal: 12, paddingVertical: 6,
-    zIndex: 10,
-  },
-  heroBadgeTxt: { color: "#fff", fontSize: 11, fontWeight: "800" },
-  heroGlass: {
-    position: "absolute", bottom: 20, left: 20, right: 20,
-    padding: 20, borderRadius: 24, overflow: "hidden",
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
-  },
-  heroTitle: { fontSize: 18, fontWeight: "900", color: "#fff", marginBottom: 12, letterSpacing: -0.3 },
-  heroMetaRow: { flexDirection: "row", alignItems: "center", marginBottom: 16 },
-  heroMetaItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-  heroMetaText: { fontSize: 12, color: "#fff", fontWeight: "600", opacity: 0.9 },
-  heroJoinBtn: {
-    backgroundColor: "#6366F1", borderRadius: 14,
-    paddingVertical: 14, alignItems: "center", justifyContent: "center",
-    shadowColor: "#6366F1", shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
-  },
-  heroJoinText: { color: "#fff", fontSize: 14, fontWeight: "800" },
+  featured: { width: CARD_W, height: 260, borderRadius: 26, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: palette.violet200 },
+  featuredPrice: { position: "absolute", top: 14, right: 14, height: 32, paddingHorizontal: 14, borderRadius: 999, justifyContent: "center", backgroundColor: C.accent },
+  featuredPriceTxt: { fontSize: 13, fontFamily: "Outfit_800ExtraBold", color: C.white },
+  featuredBody: { position: "absolute", left: 16, right: 16, bottom: 16 },
+  featuredTitle: { fontSize: 22, lineHeight: 27, fontFamily: "Outfit_800ExtraBold", color: C.white },
+  featuredMeta: { marginTop: 4, fontSize: 13, fontFamily: "Outfit_600SemiBold", color: palette.slate200 },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 10 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: palette.violet200 },
+  dotOn: { width: 18, backgroundColor: C.accent },
 
-  // Section
-  section: { marginBottom: 28 },
-  sectionHead: {
-    flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between",
-    paddingHorizontal: PAD, marginBottom: 14,
-  },
-  sectionTitle: { fontSize: 20, fontWeight: "900", color: C.ink, letterSpacing: -0.3 },
-  sectionSub: { fontSize: 12, color: C.muted, fontWeight: "600", marginTop: 3 },
-  seeAll: { fontSize: 13, color: C.accent, fontWeight: "700" },
+  dateBadge: { position: "absolute", top: 10, left: 10, minWidth: 44, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, alignItems: "center", backgroundColor: C.white },
+  dateDay: { fontSize: 17, lineHeight: 20, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  dateMonth: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: C.accent },
+  faces: { flexDirection: "row", alignItems: "center" },
+  face: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: C.white, backgroundColor: palette.violet100 },
+  goingText: { marginLeft: 6, fontSize: 12, fontFamily: "Outfit_700Bold", color: C.muted },
 
-  // Category
-  catScroll: { paddingHorizontal: PAD, gap: 10 },
-  catItem: {
-    flexDirection: "row", alignItems: "center", gap: 6,
-    paddingHorizontal: 18, paddingVertical: 12,
-    borderRadius: 99,
-    backgroundColor: "rgba(255,255,255,0.6)",
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.9)"
-  },
-  catItemActive: {
-    backgroundColor: C.ink,
-  },
-  catLabel: { fontSize: 13, textAlign: "center", letterSpacing: 0.2 },
+  sectionHead: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: PAD, marginBottom: 12 },
+  sectionTitle: { fontSize: 20, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.3 },
+  sectionSub: { marginTop: 2, fontSize: 12, fontFamily: "Outfit_600SemiBold", color: C.muted },
+  seeAll: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.accent },
+  tile: { width: SW * 0.56, borderRadius: 20, overflow: "hidden", backgroundColor: C.white, borderWidth: 1, borderColor: C.border },
+  tileImg: { height: 126, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: palette.violet100 },
+  cardTitle: { fontSize: 15, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  cardMeta: { marginTop: 3, fontSize: 12, fontFamily: "Outfit_500Medium", color: C.muted },
+  cardPrice: { marginTop: 6, fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.accent },
 
-  // Horizontal list
-  hList: { paddingHorizontal: PAD, gap: 12 },
+  sortRow: { flexDirection: "row", gap: 8, paddingHorizontal: PAD, marginBottom: 6 },
+  sortChip: { height: 34, paddingHorizontal: 14, borderRadius: 999, justifyContent: "center", backgroundColor: palette.slate100 },
+  sortChipOn: { backgroundColor: palette.violet100 },
+  sortTxt: { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.ink2 },
+  rowCard: { flexDirection: "row", gap: 12, marginHorizontal: PAD, marginTop: 10, padding: 10, borderRadius: 20, backgroundColor: C.white, borderWidth: 1, borderColor: C.border },
+  rowImg: { width: 96, minHeight: 108, borderRadius: 14, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: palette.violet100 },
+  rowDate: { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.accent, marginBottom: 2 },
+  rowFooter: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: "auto" },
 
-  // Small card
-  smallCard: {
-    backgroundColor: C.white, borderRadius: 18,
-    overflow: "hidden", borderWidth: 1, borderColor: C.border,
-    shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 10, elevation: 2,
-  },
-  smallImg: { width: "100%", height: 120, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  smallBadge: {
-    position: "absolute", bottom: 8, left: 8,
-    backgroundColor: "rgba(108,99,255,0.9)", borderRadius: 8,
-    paddingHorizontal: 8, paddingVertical: 4,
-  },
-  smallBadgeTxt: { color: "#fff", fontSize: 11, fontWeight: "800" },
-  smallBody: { padding: 10 },
-  smallTitle: { fontSize: 13, fontWeight: "800", color: C.ink, marginBottom: 4, letterSpacing: -0.2 },
-  smallRow: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 3 },
-  smallLoc: { fontSize: 11, color: C.accent, fontWeight: "600" },
-  smallTime: { fontSize: 11, color: C.muted, fontWeight: "600" },
-
-  // All Events grid
-  allGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingHorizontal: PAD },
-
-  // Pagination
-  pageRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: 24, gap: 16 },
-  pageBtn: {
-    width: 46, height: 46, borderRadius: 23,
-    backgroundColor: C.accent, alignItems: "center", justifyContent: "center",
-    shadowColor: C.accent, shadowOpacity: 0.3, shadowRadius: 8, elevation: 3,
-  },
-  pageBtnOff: { backgroundColor: "#F0F0F0", shadowOpacity: 0, elevation: 0 },
-  pageLabel: {
-    backgroundColor: C.white, paddingHorizontal: 16, paddingVertical: 8,
-    borderRadius: 12, borderWidth: 1, borderColor: C.border,
-  },
-  pageLabelTxt: { fontSize: 14, fontWeight: "800", color: C.ink },
-
-  // States
-  center: { flex: 1, alignItems: "center", justifyContent: "center", marginTop: 80, paddingHorizontal: PAD },
-  loadingTxt: { color: C.muted, fontWeight: "700", marginTop: 14, fontSize: 15 },
-  emptyIconBox: { width: 100, height: 100, borderRadius: 50, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginBottom: 20, borderWidth: 1, borderColor: C.border },
-  emptyTitle: { fontSize: 18, color: C.ink, fontWeight: "900", textAlign: "center", marginBottom: 8 },
-  emptySub: { fontSize: 14, color: C.muted, fontWeight: "600", textAlign: "center", marginBottom: 24, lineHeight: 20 },
-  emptyBox: {
-    marginHorizontal: PAD, height: 110, borderRadius: 20,
-    backgroundColor: C.white, borderWidth: 1, borderColor: C.border,
-    alignItems: "center", justifyContent: "center", gap: 8,
-  },
-  emptyBoxTxt: { color: C.muted, fontWeight: "700", fontSize: 14 },
-  clearBtn: { backgroundColor: C.accent, paddingHorizontal: 25, paddingVertical: 14, borderRadius: 16, shadowColor: C.accent, shadowOpacity: 0.3, shadowRadius: 10, elevation: 5 },
-  clearBtnTxt: { color: "#fff", fontWeight: "800", fontSize: 15 },
-  loadMoreIndicator: {
-    marginHorizontal: PAD, marginTop: 16, marginBottom: 24,
-    paddingVertical: 14, alignItems: "center", justifyContent: "center", gap: 8,
-  },
-  loadMoreTxt: { fontSize: 13, fontWeight: "600", color: C.muted },
-  allDoneRow: {
-    marginHorizontal: PAD, marginTop: 16, marginBottom: 24,
-    paddingVertical: 14, alignItems: "center", justifyContent: "center",
-  },
-  allDoneTxt: { fontSize: 13, fontWeight: "700", color: C.muted },
-
-  // New Services Grid Styles
-  hGridScroll: { paddingHorizontal: PAD, gap: 16 },
-  vCol: { gap: 12 },
-  compactServiceCard: {
-    flexDirection: "row",
-    width: SW * 0.75,
-    backgroundColor: C.white,
-    borderRadius: 16,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: C.border,
-    alignItems: "center",
-    gap: 12
-  },
-  compactServiceImg: { width: 60, height: 60, borderRadius: 12 },
-  compactServiceBody: { flex: 1 },
-  compactServiceTitle: { fontSize: 14, fontWeight: "800", color: C.ink, marginBottom: 4 },
-  compactServiceMeta: { flexDirection: "row", alignItems: "center", gap: 4 },
-  compactServiceMetaTxt: { fontSize: 11, color: C.muted, fontWeight: "600" },
+  center: { alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: PAD, paddingTop: 60 },
+  clearBtn: { marginTop: 8, height: 46, paddingHorizontal: 24, borderRadius: 14, justifyContent: "center", backgroundColor: C.accent },
+  clearTxt: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.white },
 });

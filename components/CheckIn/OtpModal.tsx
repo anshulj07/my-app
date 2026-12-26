@@ -1,3 +1,4 @@
+import { palette } from "../../constants/theme";
 import React from "react";
 import {
   Modal,
@@ -33,7 +34,7 @@ export default function OtpModal({ visible, onClose, otp, eventTitle, checkedIn 
               <Ionicons 
                 name={checkedIn ? "checkmark-circle" : "shield-checkmark"} 
                 size={24} 
-                color={checkedIn ? "#4ADE80" : "#0A84FF"} 
+                color={checkedIn ? palette.green700 : palette.violet600} 
               />
             </View>
             <View style={{ flex: 1 }}>
@@ -96,7 +97,7 @@ export default function OtpModal({ visible, onClose, otp, eventTitle, checkedIn 
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(2,6,23,0.85)",
+    backgroundColor: "rgba(11,17,32,0.85)",
     alignItems: "center",
     justifyContent: "center",
     padding: 20,
@@ -104,12 +105,12 @@ const styles = StyleSheet.create({
   card: {
     width: "100%",
     maxWidth: 380,
-    backgroundColor: "#0F172A",
+    backgroundColor: palette.slate900,
     borderRadius: 32,
     padding: 24,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.5,
     shadowRadius: 30,
     shadowOffset: { width: 0, height: 20 },
@@ -124,18 +125,18 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 16,
-    backgroundColor: "rgba(10,132,255,0.1)",
+    backgroundColor: "rgba(124,58,237,0.1)",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(10,132,255,0.2)",
+    borderColor: "rgba(124,58,237,0.2)",
   },
   iconWrapSuccess: {
-    backgroundColor: "rgba(74,222,128,0.1)",
-    borderColor: "rgba(74,222,128,0.2)",
+    backgroundColor: "rgba(21,128,61,0.1)",
+    borderColor: "rgba(21,128,61,0.2)",
   },
-  headerTitle: { color: "#FFF", fontSize: 18, fontWeight: "900" },
-  headerSub: { color: "rgba(255,255,255,0.5)", fontSize: 13, fontWeight: "600", marginTop: 2 },
+  headerTitle: { color: palette.white, fontSize: 18, fontFamily: "Outfit_800ExtraBold" },
+  headerSub: { color: "rgba(255,255,255,0.5)", fontSize: 13, fontFamily: "Outfit_600SemiBold", marginTop: 2 },
   closeCircle: {
     width: 32,
     height: 32,
@@ -181,34 +182,34 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.02)",
   },
   digitText: {
-    color: "#FFF",
+    color: palette.white,
     fontSize: 32,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
   successState: {
     alignItems: "center",
     paddingHorizontal: 20,
   },
   successBadge: {
-    backgroundColor: "rgba(74,222,128,0.12)",
+    backgroundColor: "rgba(21,128,61,0.12)",
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 12,
     marginBottom: 10,
   },
   successText: {
-    color: "#4ADE80",
+    color: palette.green700,
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
   },
   successSub: {
     color: "rgba(255,255,255,0.5)",
     fontSize: 13,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
     textAlign: "center",
   },
   emptyState: { alignItems: "center", gap: 12, paddingVertical: 10 },
-  emptyText: { color: "rgba(255,255,255,0.35)", fontSize: 13, fontWeight: "600", textAlign: "center" },
+  emptyText: { color: "rgba(255,255,255,0.35)", fontSize: 13, fontFamily: "Outfit_600SemiBold", textAlign: "center" },
   infoBox: {
     flexDirection: "row",
     gap: 10,
@@ -221,19 +222,19 @@ const styles = StyleSheet.create({
     flex: 1,
     color: "rgba(255,255,255,0.45)",
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
     lineHeight: 18,
   },
   doneBtn: {
     height: 56,
     borderRadius: 18,
-    backgroundColor: "#0A84FF",
+    backgroundColor: palette.violet600,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#0A84FF",
+    shadowColor: palette.violet600,
     shadowOpacity: 0.3,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
   },
-  doneBtnText: { color: "#FFF", fontWeight: "900", fontSize: 16 },
+  doneBtnText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
 });

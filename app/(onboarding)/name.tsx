@@ -1,4 +1,5 @@
 // app/(onboarding)/name.tsx
+import { palette } from "../../constants/theme";
 import React, { useMemo, useState } from "react";
 import {
   View,
@@ -168,12 +169,12 @@ export default function NameScreen() {
               style={[styles.cta, !canContinue && styles.ctaDisabled]}
             >
               {saving ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={palette.white} />
               ) : (
                 <>
                   <Text style={styles.ctaText}>Continue</Text>
                   <View style={styles.ctaIcon}>
-                    <Ionicons name="arrow-forward" size={18} color="#fff" />
+                    <Ionicons name="arrow-forward" size={18} color={palette.white} />
                   </View>
                 </>
               )}
@@ -195,18 +196,18 @@ export default function NameScreen() {
 }
 
 const COLORS = {
-  bg: "#0B0B12",
+  bg: palette.slate950,
   card: "rgba(255,255,255,0.10)",
   border: "rgba(255,255,255,0.12)",
   borderSoft: "rgba(255,255,255,0.08)",
-  ink: "#FFFFFF",
+  ink: palette.white,
   inkSoft: "rgba(255,255,255,0.82)",
   muted: "rgba(255,255,255,0.62)",
   placeholder: "rgba(255,255,255,0.42)",
-  primary: "#FF4D6D",
-  primary2: "#FF8A00",
-  success: "#22C55E",
-  danger: "#FB7185",
+  primary: palette.violet600,
+  primary2: palette.amber500,
+  success: palette.green700,
+  danger: palette.violet600,
 };
 
 const styles = StyleSheet.create({
@@ -238,9 +239,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: "rgba(255,77,109,0.14)",
+    backgroundColor: "rgba(124,58,237,0.14)",
     borderWidth: 1,
-    borderColor: "rgba(255,77,109,0.25)",
+    borderColor: "rgba(124,58,237,0.25)",
   },
   pillDot: {
     width: 7,
@@ -252,7 +253,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
   },
-  pillText: { color: COLORS.ink, fontWeight: "900", fontSize: 12, letterSpacing: 0.25 },
+  pillText: { color: COLORS.ink, fontFamily: "Outfit_800ExtraBold", fontSize: 12, letterSpacing: 0.25 },
 
   spark: {
     width: 40,
@@ -265,8 +266,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 
-  h1: { color: COLORS.ink, fontSize: 34, fontWeight: "900", letterSpacing: -1.1, lineHeight: 40 },
-  h2: { color: COLORS.muted, fontSize: 14, fontWeight: "700", lineHeight: 20 },
+  h1: { color: COLORS.ink, fontSize: 34, fontFamily: "Outfit_800ExtraBold", letterSpacing: -1.1, lineHeight: 40 },
+  h2: { color: COLORS.muted, fontSize: 14, fontFamily: "Outfit_700Bold", lineHeight: 20 },
 
   // CARD
   card: {
@@ -275,7 +276,7 @@ const styles = StyleSheet.create({
     padding: 18,
     borderWidth: 1,
     borderColor: COLORS.border,
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.35,
     shadowRadius: 26,
     shadowOffset: { width: 0, height: 16 },
@@ -283,8 +284,8 @@ const styles = StyleSheet.create({
   },
 
   field: { marginTop: 12 },
-  label: { color: COLORS.inkSoft, fontWeight: "900", fontSize: 12, marginBottom: 8 },
-  optional: { color: COLORS.muted, fontWeight: "800" },
+  label: { color: COLORS.inkSoft, fontFamily: "Outfit_800ExtraBold", fontSize: 12, marginBottom: 8 },
+  optional: { color: COLORS.muted, fontFamily: "Outfit_800ExtraBold" },
 
   inputWrap: {
     height: 56,
@@ -296,8 +297,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderSoft,
   },
   focused: {
-    borderColor: "rgba(255,77,109,0.35)",
-    backgroundColor: "rgba(255,77,109,0.08)",
+    borderColor: "rgba(124,58,237,0.35)",
+    backgroundColor: "rgba(124,58,237,0.08)",
   },
 
   leftIcon: { width: 46, height: 56, alignItems: "center", justifyContent: "center", opacity: 0.95 },
@@ -306,7 +307,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: COLORS.ink,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     fontSize: 15,
     paddingVertical: 0,
     paddingRight: 8,
@@ -321,19 +322,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
     alignItems: "center",
-    backgroundColor: "rgba(251,113,133,0.10)",
+    backgroundColor: "rgba(124,58,237,0.10)",
     borderWidth: 1,
-    borderColor: "rgba(251,113,133,0.24)",
+    borderColor: "rgba(124,58,237,0.24)",
   },
   alertIcon: {
     width: 36,
     height: 36,
     borderRadius: 14,
-    backgroundColor: "rgba(251,113,133,0.14)",
+    backgroundColor: "rgba(124,58,237,0.14)",
     alignItems: "center",
     justifyContent: "center",
   },
-  alertText: { color: "#FFE4EA", fontWeight: "900", flex: 1, lineHeight: 18 },
+  alertText: { color: palette.violet100, fontFamily: "Outfit_800ExtraBold", flex: 1, lineHeight: 18 },
 
   // CTA
   cta: {
@@ -354,7 +355,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.16)",
   },
   ctaDisabled: { opacity: 0.5 },
-  ctaText: { color: "#fff", fontWeight: "900", fontSize: 16, letterSpacing: 0.3 },
+  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16, letterSpacing: 0.3 },
   ctaIcon: {
     width: 36,
     height: 36,
@@ -369,7 +370,7 @@ const styles = StyleSheet.create({
   footer: {
     color: "rgba(255,255,255,0.55)",
     textAlign: "center",
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     fontSize: 12,
     paddingHorizontal: 10,
     marginTop: 2,

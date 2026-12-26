@@ -1,4 +1,5 @@
 // app/(onboarding)/dateOfBirth.tsx — Step 2 of 6
+import { palette } from "../../constants/theme";
 import React, { useMemo, useState } from "react";
 import {
   View,
@@ -85,7 +86,7 @@ export default function DateOfBirthScreen() {
         <Image source={heroImage} style={{ width, height: HEADER_FULL }} resizeMode="cover" />
         <View style={[styles.headerInner, { paddingTop: insets.top + 12 }]}>
           <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-            <Ionicons name="chevron-back" size={20} color="#fff" />
+            <Ionicons name="chevron-back" size={20} color={palette.white} />
           </TouchableOpacity>
         </View>
       </View>
@@ -109,7 +110,7 @@ export default function DateOfBirthScreen() {
         >
           <View style={styles.dateCardLeft}>
             <View style={styles.dateIconBox}>
-              <Ionicons name="calendar-outline" size={20} color="#6B46C1" />
+              <Ionicons name="calendar-outline" size={20} color={palette.violet600} />
             </View>
             <View>
               <Text style={styles.dateCardLabel}>Date of Birth</Text>
@@ -118,9 +119,9 @@ export default function DateOfBirthScreen() {
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <View style={[styles.ageBadge, under18 && styles.ageBadgeWarn]}>
-              <Text style={[styles.ageBadgeText, under18 && { color: "#EF4444" }]}>{age} yrs</Text>
+              <Text style={[styles.ageBadgeText, under18 && { color: palette.red600 }]}>{age} yrs</Text>
             </View>
-            <Ionicons name={showPicker ? "chevron-up" : "chevron-down"} size={16} color="#aaa" />
+            <Ionicons name={showPicker ? "chevron-up" : "chevron-down"} size={16} color={palette.slate400} />
           </View>
         </TouchableOpacity>
 
@@ -132,7 +133,7 @@ export default function DateOfBirthScreen() {
               display={Platform.OS === "ios" ? "spinner" : "default"}
               onChange={onChangeDate}
               maximumDate={new Date()}
-              textColor="#111"
+              textColor={palette.slate950}
               style={styles.picker}
             />
             {Platform.OS === "ios" && (
@@ -145,7 +146,7 @@ export default function DateOfBirthScreen() {
 
         {under18 && (
           <View style={styles.warnBox}>
-            <Ionicons name="information-circle-outline" size={16} color="#EF4444" />
+            <Ionicons name="information-circle-outline" size={16} color={palette.red600} />
             <Text style={styles.warnText}>You must be at least 18 years old to continue.</Text>
           </View>
         )}
@@ -161,7 +162,7 @@ export default function DateOfBirthScreen() {
           style={[styles.cta, !canContinue && styles.ctaDisabled]}
         >
           {saving
-            ? <ActivityIndicator color="#fff" />
+            ? <ActivityIndicator color={palette.white} />
             : <Text style={styles.ctaText}>Continue</Text>
           }
         </TouchableOpacity>
@@ -175,7 +176,7 @@ export default function DateOfBirthScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#3D2875" },
+  safe: { flex: 1, backgroundColor: palette.violet900 },
 
   header: {
     overflow: "hidden",
@@ -199,7 +200,7 @@ const styles = StyleSheet.create({
 
   content: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     marginTop: -20,
@@ -211,21 +212,21 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#6B46C1",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 26,
-    fontWeight: "800",
-    color: "#111",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: "#666",
+    color: palette.slate600,
     lineHeight: 21,
     marginBottom: 24,
   },
@@ -234,10 +235,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#FAFAFA",
+    backgroundColor: palette.slate50,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: "#E5E0F5",
+    borderColor: palette.violet100,
     padding: 16,
   },
   dateCardOpen: {
@@ -254,40 +255,40 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: "#EDE8F8",
+    backgroundColor: palette.violet100,
     alignItems: "center",
     justifyContent: "center",
   },
   dateCardLabel: {
     fontSize: 11,
-    color: "#999",
-    fontWeight: "600",
+    color: palette.slate400,
+    fontFamily: "Outfit_600SemiBold",
     marginBottom: 2,
   },
   dateCardValue: {
     fontSize: 17,
-    fontWeight: "800",
-    color: "#111",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.slate950,
     letterSpacing: -0.3,
   },
   ageBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
-    backgroundColor: "#EDE8F8",
+    backgroundColor: palette.violet100,
   },
-  ageBadgeWarn: { backgroundColor: "#FEE2E2" },
+  ageBadgeWarn: { backgroundColor: palette.red100 },
   ageBadgeText: {
     fontSize: 12,
-    fontWeight: "700",
-    color: "#6B46C1",
+    fontFamily: "Outfit_700Bold",
+    color: palette.violet600,
   },
 
   pickerWrap: {
-    backgroundColor: "#FAFAFA",
+    backgroundColor: palette.slate50,
     borderWidth: 1.5,
     borderTopWidth: 0,
-    borderColor: "#E5E0F5",
+    borderColor: palette.violet100,
     borderBottomLeftRadius: 14,
     borderBottomRightRadius: 14,
     overflow: "hidden",
@@ -299,44 +300,44 @@ const styles = StyleSheet.create({
     marginTop: 4,
     height: 42,
     borderRadius: 12,
-    backgroundColor: "#5B3FA0",
+    backgroundColor: palette.violet700,
     alignItems: "center",
     justifyContent: "center",
   },
-  doneBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+  doneBtnText: { color: palette.white, fontFamily: "Outfit_700Bold", fontSize: 15 },
 
   warnBox: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "#FEF2F2",
+    backgroundColor: palette.red50,
     borderRadius: 12,
     padding: 12,
     marginTop: 14,
     borderWidth: 1,
-    borderColor: "#FCA5A5",
+    borderColor: palette.red400,
   },
-  warnText: { fontSize: 13, color: "#EF4444", flex: 1, lineHeight: 18 },
+  warnText: { fontSize: 13, color: palette.red600, flex: 1, lineHeight: 18 },
 
-  errText: { color: "#EF4444", fontSize: 13, marginTop: 12 },
+  errText: { color: palette.red600, fontSize: 13, marginTop: 12 },
 
   footer: {
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     paddingHorizontal: 24,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F0EDF8",
+    borderTopColor: palette.violet100,
   },
   cta: {
     height: 54,
     borderRadius: 14,
-    backgroundColor: "#5B3FA0",
+    backgroundColor: palette.violet700,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 10,
   },
-  ctaDisabled: { backgroundColor: "#C5B8E8" },
-  ctaText: { color: "#fff", fontWeight: "800", fontSize: 16 },
+  ctaDisabled: { backgroundColor: palette.violet300 },
+  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
   skipBtn: { alignItems: "center", paddingVertical: 6 },
-  skipText: { color: "#999", fontSize: 14, fontWeight: "600" },
+  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Outfit_600SemiBold" },
 });

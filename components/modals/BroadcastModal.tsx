@@ -1,23 +1,21 @@
+import { palette } from "../../constants/theme";
 import React, { useState } from "react";
 import {
-  View, Text, TextInput, TouchableOpacity, ActivityIndicator,
-  Modal, StyleSheet, KeyboardAvoidingView, Platform, Dimensions, Alert
+  View, Text, TextInput, Pressable, ScrollView,
+  Modal, StyleSheet, KeyboardAvoidingView, Platform, Alert
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { apiFetch } from "../../lib/apiFetch";
 import Constants from "expo-constants";
+import { Button } from "../profile/SettingsUI";
 
-const { width: SW } = Dimensions.get("window");
-
-const C = {
-  bg:      "#F8FAFC",
-  white:   "#FFFFFF",
-  ink:     "#0F172A",
-  muted:   "#64748B",
-  accent:  "#6366F1",
-  border:  "#E2E8F0",
-  red:     "#EF4444",
-};
+const MAX = 500;
+const TEMPLATES = [
+  { label: "Reminder", text: "Reminder: our event is coming up. See you there!" },
+  { label: "Meeting point", text: "Meeting point: please meet me at the main entrance." },
+  { label: "Time change", text: "Heads up: the start time has changed. New time: " },
+  { label: "Thank you", text: "Thank you for joining! It was great to have you." },
+];
 
 interface BroadcastModalProps {
   visible: boolean;
@@ -25,9 +23,11 @@ interface BroadcastModalProps {
   eventId: string;
   hostClerkUserId: string;
   onSuccess?: () => void;
+  /** number of guests, shown on the send button when known */
+  count?: number;
 }
 
-export default function BroadcastModal({ visible, onClose, eventId, hostClerkUserId, onSuccess }: BroadcastModalProps) {
+export default function BroadcastModal({ visible, onClose, eventId, hostClerkUserId, onSuccess, count }: BroadcastModalProps) {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -81,51 +81,48 @@ export default function BroadcastModal({ visible, onClose, eventId, hostClerkUse
     }
   };
 
+  const who = count ? `${count} ${count === 1 ? "guest" : "guests"}` : "all guests";
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView 
-        style={S.overlay} 
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <TouchableOpacity style={S.dismissArea} activeOpacity={1} onPress={onClose} />
-        
-        <View style={S.modalContent}>
+    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+      <KeyboardAvoidingView style={S.overlay} behavior="padding">
+        <Pressable style={S.flex} onPress={onClose} accessibilityLabel="Close" />
+
+        <View style={S.sheet}>
+          <View style={S.grabber} />
           <View style={S.header}>
-            <Text style={S.title}>Broadcast Message</Text>
-            <TouchableOpacity onPress={onClose} style={S.closeBtn}>
-              <Ionicons name="close" size={24} color={C.ink} />
-            </TouchableOpacity>
+            <View style={S.icon}>
+              <Ionicons name="megaphone-outline" size={22} color={palette.violet600} />
+            </View>
+            <View style={S.flex}>
+              <Text style={S.title}>Message all</Text>
+              <Text style={S.subtitle}>Goes to each guest as a private chat.</Text>
+            </View>
+            <Pressable onPress={onClose} style={S.close} accessibilityLabel="Close">
+              <Ionicons name="close" size={20} color={palette.slate900} />
+            </Pressable>
           </View>
 
-          <Text style={S.subtitle}>
-            Send a direct message to all attendees of this event.
-          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={S.templates}>
+            {TEMPLATES.map(t => (
+              <Pressable key={t.label} style={S.template} onPress={() => setMessage(t.text)}>
+                <Text style={S.templateText}>{t.label}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
 
           <TextInput
             style={S.input}
-            placeholder="Type your message here..."
-            placeholderTextColor={C.muted}
+            placeholder="Write your message"
+            placeholderTextColor={palette.slate400}
             multiline
-            numberOfLines={5}
+            maxLength={MAX}
             value={message}
             onChangeText={setMessage}
-            autoFocus
           />
+          <Text style={S.counter}>{message.length}/{MAX}</Text>
 
-          <TouchableOpacity 
-            style={[S.sendBtn, (!message.trim() || loading) && { opacity: 0.5 }]} 
-            onPress={handleSend}
-            disabled={!message.trim() || loading}
-          >
-            {loading ? (
-              <ActivityIndicator color={C.white} />
-            ) : (
-              <>
-                <Ionicons name="send" size={18} color={C.white} />
-                <Text style={S.sendBtnText}>Send to All</Text>
-              </>
-            )}
-          </TouchableOpacity>
+          <Button label={`Send to ${who}`} onPress={handleSend} busy={loading} disabled={!message.trim()} />
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -133,64 +130,18 @@ export default function BroadcastModal({ visible, onClose, eventId, hostClerkUse
 }
 
 const S = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "flex-end"
-  },
-  dismissArea: {
-    flex: 1
-  },
-  modalContent: {
-    backgroundColor: C.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 24,
-    paddingBottom: Platform.OS === "ios" ? 40 : 24,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "800",
-    color: C.ink,
-  },
-  closeBtn: {
-    padding: 4,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: C.muted,
-    marginBottom: 20,
-  },
-  input: {
-    backgroundColor: C.bg,
-    borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 16,
-    padding: 16,
-    fontSize: 16,
-    color: C.ink,
-    minHeight: 120,
-    textAlignVertical: "top",
-    marginBottom: 20,
-  },
-  sendBtn: {
-    backgroundColor: C.accent,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 16,
-    borderRadius: 16,
-    gap: 8,
-  },
-  sendBtnText: {
-    color: C.white,
-    fontSize: 16,
-    fontWeight: "700",
-  },
+  flex: { flex: 1 },
+  overlay: { flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "flex-end" },
+  sheet: { backgroundColor: palette.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Platform.OS === "ios" ? 40 : 24 },
+  grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: palette.slate300, alignSelf: "center", marginBottom: 14 },
+  header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 14 },
+  icon: { width: 44, height: 44, borderRadius: 14, backgroundColor: palette.violet50, alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 19, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  subtitle: { fontSize: 13, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  close: { width: 40, height: 40, borderRadius: 20, backgroundColor: palette.slate50, alignItems: "center", justifyContent: "center" },
+  templates: { gap: 8, paddingBottom: 12 },
+  template: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: palette.slate200, justifyContent: "center" },
+  templateText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700 },
+  input: { minHeight: 120, maxHeight: 180, borderRadius: 16, borderWidth: 1.5, borderColor: palette.slate200, backgroundColor: palette.slate50, padding: 14, fontSize: 15, fontFamily: "Outfit_500Medium", color: palette.slate900, textAlignVertical: "top" },
+  counter: { alignSelf: "flex-end", fontSize: 12, fontFamily: "Outfit_500Medium", color: palette.slate500, marginTop: 6, marginBottom: 12 },
 });

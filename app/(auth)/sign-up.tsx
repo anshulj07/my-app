@@ -1,4 +1,5 @@
 // app/(auth)/sign-up.tsx
+import { palette } from "../../constants/theme";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
@@ -142,7 +143,7 @@ export default function SignUpScreen() {
     }
   };
 
-  const strengthColors = ["#ddd", "#FF4D4D", "#FF8C00", "#FFC107", "#22C55E"];
+  const strengthColors = [palette.slate300, palette.red400, palette.amber500, palette.amber500, palette.green700];
   const strengthLabels = ["", "Weak", "Fair", "Good", "Strong"];
 
   return (
@@ -166,7 +167,7 @@ export default function SignUpScreen() {
             }
             hitSlop={10}
           >
-            <Ionicons name="close" size={20} color="#666" />
+            <Ionicons name="close" size={20} color={palette.slate600} />
           </TouchableOpacity>
 
           {pendingVerification ? (
@@ -185,7 +186,7 @@ export default function SignUpScreen() {
                     onChangeText={(t) => setCode(t.replace(/\D/g, "").slice(0, 6))}
                     keyboardType="number-pad"
                     placeholder="123456"
-                    placeholderTextColor="#bbb"
+                    placeholderTextColor={palette.slate400}
                     style={[styles.fieldInput, styles.codeInput]}
                     maxLength={6}
                     returnKeyType="done"
@@ -202,7 +203,7 @@ export default function SignUpScreen() {
                 style={[styles.submitBtn, !canSubmitVerify && { opacity: 0.5 }]}
               >
                 {submitting ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={palette.white} />
                 ) : (
                   <Text style={styles.submitBtnText}>Verify & continue</Text>
                 )}
@@ -221,7 +222,7 @@ export default function SignUpScreen() {
                     value={fullName}
                     onChangeText={setFullName}
                     placeholder="Your full name here"
-                    placeholderTextColor="#bbb"
+                    placeholderTextColor={palette.slate400}
                     style={styles.fieldInput}
                   />
                 </View>
@@ -241,7 +242,7 @@ export default function SignUpScreen() {
                     autoCorrect={false}
                     keyboardType="email-address"
                     placeholder="example@email.com"
-                    placeholderTextColor="#bbb"
+                    placeholderTextColor={palette.slate400}
                     style={styles.fieldInput}
                   />
                 </View>
@@ -254,7 +255,7 @@ export default function SignUpScreen() {
               <View style={styles.fieldGroup}>
                 <View style={styles.labelRow}>
                   <Text style={styles.fieldLabel}>Password</Text>
-                  <Ionicons name="information-circle-outline" size={16} color="#aaa" />
+                  <Ionicons name="information-circle-outline" size={16} color={palette.slate400} />
                 </View>
                 <View style={styles.fieldWrap}>
                   <TextInput
@@ -262,7 +263,7 @@ export default function SignUpScreen() {
                     onChangeText={setPassword}
                     secureTextEntry={!showPw}
                     placeholder=""
-                    placeholderTextColor="#bbb"
+                    placeholderTextColor={palette.slate400}
                     style={[styles.fieldInput, { flex: 1 }]}
                   />
                   <TouchableOpacity
@@ -273,7 +274,7 @@ export default function SignUpScreen() {
                     <Ionicons
                       name={showPw ? "eye-off-outline" : "eye-outline"}
                       size={20}
-                      color="#888"
+                      color={palette.slate500}
                     />
                   </TouchableOpacity>
                 </View>
@@ -287,7 +288,7 @@ export default function SignUpScreen() {
                         styles.strengthBar,
                         {
                           backgroundColor:
-                            pwStrength >= n ? strengthColors[pwStrength] : "#e0e0e0",
+                            pwStrength >= n ? strengthColors[pwStrength] : palette.slate200,
                         },
                       ]}
                     />
@@ -304,12 +305,12 @@ export default function SignUpScreen() {
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>Location</Text>
                 <View style={styles.fieldWrap}>
-                  <Ionicons name="location-outline" size={18} color="#888" style={styles.fieldIcon} />
+                  <Ionicons name="location-outline" size={18} color={palette.slate500} style={styles.fieldIcon} />
                   <TextInput
                     value={location}
                     onChangeText={setLocation}
                     placeholder="Detecting location…"
-                    placeholderTextColor="#bbb"
+                    placeholderTextColor={palette.slate400}
                     style={styles.fieldInput}
                   />
                   <TouchableOpacity
@@ -319,8 +320,8 @@ export default function SignUpScreen() {
                     hitSlop={10}
                   >
                     {locationLoading
-                      ? <ActivityIndicator size="small" color="#7C5CBF" />
-                      : <Ionicons name="navigate-outline" size={18} color="#7C5CBF" />
+                      ? <ActivityIndicator size="small" color={palette.violet600} />
+                      : <Ionicons name="navigate-outline" size={18} color={palette.violet600} />
                     }
                   </TouchableOpacity>
                 </View>
@@ -333,7 +334,7 @@ export default function SignUpScreen() {
               <View style={styles.fieldGroup}>
                 <View style={styles.labelRow}>
                   <Text style={styles.fieldLabel}>Age</Text>
-                  <Ionicons name="information-circle-outline" size={16} color="#aaa" />
+                  <Ionicons name="information-circle-outline" size={16} color={palette.slate400} />
                 </View>
                 <TouchableOpacity
                   style={styles.checkRow}
@@ -341,7 +342,7 @@ export default function SignUpScreen() {
                   activeOpacity={0.8}
                 >
                   <View style={[styles.checkbox, ageChecked && styles.checkboxChecked]}>
-                    {ageChecked && <Ionicons name="checkmark" size={14} color="#fff" />}
+                    {ageChecked && <Ionicons name="checkmark" size={14} color={palette.white} />}
                   </View>
                   <Text style={styles.checkLabel}>I am 18 years of age or older.</Text>
                 </TouchableOpacity>
@@ -355,12 +356,12 @@ export default function SignUpScreen() {
               >
                 <View style={styles.recaptchaLeft}>
                   <View style={[styles.recaptchaCheckbox, recaptchaChecked && styles.recaptchaCheckboxChecked]}>
-                    {recaptchaChecked && <Ionicons name="checkmark" size={16} color="#fff" />}
+                    {recaptchaChecked && <Ionicons name="checkmark" size={16} color={palette.white} />}
                   </View>
                   <Text style={styles.recaptchaText}>I'm not a robot</Text>
                 </View>
                 <View style={styles.recaptchaRight}>
-                  <Ionicons name="sync-outline" size={28} color="#4A90D9" />
+                  <Ionicons name="sync-outline" size={28} color={palette.violet600} />
                   <Text style={styles.recaptchaBrand}>reCAPTCHA</Text>
                 </View>
               </TouchableOpacity>
@@ -373,7 +374,7 @@ export default function SignUpScreen() {
                 style={[styles.submitBtn, !canSubmitSignUp && { opacity: 0.45 }]}
               >
                 {submitting ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={palette.white} />
                 ) : (
                   <Text style={styles.submitBtnText}>Create account</Text>
                 )}
@@ -395,7 +396,7 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#f5f5f5" },
+  safe: { flex: 1, backgroundColor: palette.slate100 },
   page: {
     flexGrow: 1,
     paddingHorizontal: 24,
@@ -407,7 +408,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#e0e0e0",
+    backgroundColor: palette.slate200,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 20,
@@ -415,14 +416,14 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: 26,
-    fontWeight: "800",
-    color: "#111",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.slate950,
     marginBottom: 20,
     letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 14,
-    color: "#555",
+    color: palette.slate600,
     marginBottom: 24,
     lineHeight: 20,
   },
@@ -436,8 +437,8 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontSize: 15,
-    fontWeight: "700",
-    color: "#111",
+    fontFamily: "Outfit_700Bold",
+    color: palette.slate950,
     marginBottom: 8,
   },
   fieldWrap: {
@@ -446,15 +447,15 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: 28,
     borderWidth: 1,
-    borderColor: "#ddd",
-    backgroundColor: "#fff",
+    borderColor: palette.slate300,
+    backgroundColor: palette.white,
     paddingHorizontal: 18,
   },
   fieldIcon: { marginRight: 8 },
   locationRefreshBtn: { paddingLeft: 8, paddingRight: 4 },
   fieldInput: {
     flex: 1,
-    color: "#111",
+    color: palette.slate950,
     fontSize: 15,
     paddingVertical: 14,
   },
@@ -462,7 +463,7 @@ const styles = StyleSheet.create({
   helperText: {
     marginTop: 6,
     fontSize: 12,
-    color: "#888",
+    color: palette.slate500,
     lineHeight: 16,
     paddingHorizontal: 4,
   },
@@ -481,7 +482,7 @@ const styles = StyleSheet.create({
   },
   strengthLabel: {
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     width: 44,
   },
 
@@ -497,16 +498,16 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 4,
     borderWidth: 1.5,
-    borderColor: "#ccc",
-    backgroundColor: "#fff",
+    borderColor: palette.slate300,
+    backgroundColor: palette.white,
     alignItems: "center",
     justifyContent: "center",
   },
   checkboxChecked: {
-    backgroundColor: "#2D1F4B",
-    borderColor: "#2D1F4B",
+    backgroundColor: palette.violet900,
+    borderColor: palette.violet900,
   },
-  checkLabel: { fontSize: 14, color: "#333", flex: 1, lineHeight: 20 },
+  checkLabel: { fontSize: 14, color: palette.slate800, flex: 1, lineHeight: 20 },
 
   // reCAPTCHA
   recaptchaBox: {
@@ -514,9 +515,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
-    borderColor: "#ddd",
+    borderColor: palette.slate300,
     borderRadius: 6,
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     padding: 16,
     marginBottom: 20,
   },
@@ -525,33 +526,33 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderWidth: 1.5,
-    borderColor: "#ccc",
+    borderColor: palette.slate300,
     borderRadius: 3,
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     alignItems: "center",
     justifyContent: "center",
   },
   recaptchaCheckboxChecked: {
-    backgroundColor: "#4A90D9",
-    borderColor: "#4A90D9",
+    backgroundColor: palette.violet600,
+    borderColor: palette.violet600,
   },
-  recaptchaText: { fontSize: 14, color: "#333", fontWeight: "500" },
+  recaptchaText: { fontSize: 14, color: palette.slate800, fontFamily: "Outfit_500Medium" },
   recaptchaRight: { alignItems: "center", gap: 2 },
-  recaptchaBrand: { fontSize: 9, color: "#888", fontWeight: "600", letterSpacing: 0.3 },
+  recaptchaBrand: { fontSize: 9, color: palette.slate500, fontFamily: "Outfit_600SemiBold", letterSpacing: 0.3 },
 
   // Error
-  errText: { color: "#e53935", fontSize: 13, marginBottom: 14, marginLeft: 4 },
+  errText: { color: palette.red600, fontSize: 13, marginBottom: 14, marginLeft: 4 },
 
   // Submit
   submitBtn: {
     height: 52,
     borderRadius: 28,
-    backgroundColor: "#2D1F4B",
+    backgroundColor: palette.violet900,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
   },
-  submitBtnText: { color: "#fff", fontWeight: "700", fontSize: 16 },
+  submitBtnText: { color: palette.white, fontFamily: "Outfit_700Bold", fontSize: 16 },
 
   // Code input
   codeInput: { letterSpacing: 10, textAlign: "center" },
@@ -559,7 +560,7 @@ const styles = StyleSheet.create({
   // Log in link
   logInLink: { alignItems: "center", paddingVertical: 6 },
   logInLinkText: {
-    color: "#555",
+    color: palette.slate600,
     fontSize: 14,
     textDecorationLine: "underline",
   },

@@ -1,4 +1,5 @@
 // components/AddEventModal/CropModal.tsx
+import { palette } from "../../constants/theme";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Modal, View, Text, StyleSheet, Pressable, ActivityIndicator,
@@ -188,7 +189,7 @@ export function CropModal({ visible, uri, imgW, imgH, onConfirm, onCancel }: Pro
         {/* Header */}
         <View style={css.header}>
           <Pressable style={css.headerBtn} onPress={onCancel} hitSlop={12}>
-            <Ionicons name="close" size={20} color="#fff" />
+            <Ionicons name="close" size={20} color={palette.white} />
           </Pressable>
           <Text style={css.headerTitle}>Adjust Photo</Text>
           <View style={{ width: 44 }} />
@@ -256,14 +257,14 @@ export function CropModal({ visible, uri, imgW, imgH, onConfirm, onCancel }: Pro
         {/* Zoom controls */}
         <View style={css.zoomRow}>
           <Pressable style={css.zoomBtn} onPress={() => adjustZoom("out")} hitSlop={10}>
-            <Ionicons name="remove" size={26} color="#fff" />
+            <Ionicons name="remove" size={26} color={palette.white} />
           </Pressable>
           <View style={css.zoomPill}>
             <Ionicons name="search-outline" size={13} color="rgba(255,255,255,0.45)" />
             <Text style={css.zoomLabel}>Zoom</Text>
           </View>
           <Pressable style={css.zoomBtn} onPress={() => adjustZoom("in")} hitSlop={10}>
-            <Ionicons name="add" size={26} color="#fff" />
+            <Ionicons name="add" size={26} color={palette.white} />
           </Pressable>
         </View>
 
@@ -274,10 +275,10 @@ export function CropModal({ visible, uri, imgW, imgH, onConfirm, onCancel }: Pro
           disabled={processing}
         >
           {processing
-            ? <ActivityIndicator color="#fff" size="small" />
+            ? <ActivityIndicator color={palette.white} size="small" />
             : (
               <>
-                <Ionicons name="checkmark-circle" size={20} color="#fff" />
+                <Ionicons name="checkmark-circle" size={20} color={palette.white} />
                 <Text style={css.confirmTxt}>Crop &amp; Use Photo</Text>
               </>
             )
@@ -296,7 +297,7 @@ export function CropModal({ visible, uri, imgW, imgH, onConfirm, onCancel }: Pro
 const css = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#0C0C0E",
+    backgroundColor: palette.slate950,
     alignItems: "center",
     justifyContent: "center",
     paddingBottom: 40,
@@ -318,18 +319,18 @@ const css = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   headerTitle: {
-    fontSize: 17, fontWeight: "800", color: "#fff", letterSpacing: -0.3,
+    fontSize: 17, fontFamily: "Outfit_800ExtraBold", color: palette.white, letterSpacing: -0.3,
   },
 
   hint: {
     fontSize: 12, color: "rgba(255,255,255,0.38)",
-    fontWeight: "600", letterSpacing: 0.2, marginBottom: 18,
+    fontFamily: "Outfit_600SemiBold", letterSpacing: 0.2, marginBottom: 18,
   },
 
   frame: {
     borderRadius: 4,
     overflow: "hidden",
-    backgroundColor: "#111",
+    backgroundColor: palette.slate950,
   },
   gestureArea: {
     position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
@@ -339,7 +340,7 @@ const css = StyleSheet.create({
   corner: {
     position: "absolute",
     width: 22, height: 22,
-    borderColor: "#fff", borderWidth: 2.5,
+    borderColor: palette.white, borderWidth: 2.5,
   },
   tl: { top: 0,    left: 0,   borderRightWidth: 0,  borderBottomWidth: 0, borderTopLeftRadius:     3 },
   tr: { top: 0,    right: 0,  borderLeftWidth: 0,   borderBottomWidth: 0, borderTopRightRadius:    3 },
@@ -370,28 +371,28 @@ const css = StyleSheet.create({
     minWidth: 100, justifyContent: "center",
   },
   zoomLabel: {
-    fontSize: 13, fontWeight: "700",
+    fontSize: 13, fontFamily: "Outfit_700Bold",
     color: "rgba(255,255,255,0.45)", letterSpacing: 0.4,
   },
 
   // Confirm
   confirmBtn: {
     flexDirection: "row", alignItems: "center", gap: 10,
-    backgroundColor: "#6366F1",
+    backgroundColor: palette.violet600,
     paddingHorizontal: 36, paddingVertical: 16,
     borderRadius: 999, marginTop: 28,
-    shadowColor: "#6366F1",
+    shadowColor: palette.violet600,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.45, shadowRadius: 20,
     elevation: 10,
   },
   confirmTxt: {
-    fontSize: 16, fontWeight: "800", color: "#fff",
+    fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: palette.white,
   },
 
   cancelLink: { marginTop: 16, padding: 8 },
   cancelLinkTxt: {
-    fontSize: 14, fontWeight: "600",
+    fontSize: 14, fontFamily: "Outfit_600SemiBold",
     color: "rgba(255,255,255,0.32)",
   },
 });

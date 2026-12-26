@@ -1,6 +1,7 @@
 // components/Payment/PaymentSuccessModal.tsx
 // Payment success ke baad dikhta hai — OTP bhi show karta hai
 
+import { palette } from "../../constants/theme";
 import React, { useEffect, useRef } from "react";
 import {
   Modal,
@@ -76,7 +77,7 @@ export default function PaymentSuccessModal({
           {/* Success Icon */}
           <View style={styles.iconWrap}>
             <View style={styles.iconRing}>
-              <Ionicons name="checkmark" size={36} color="#4ADE80" />
+              <Ionicons name="checkmark" size={36} color={palette.green700} />
             </View>
           </View>
 
@@ -89,7 +90,7 @@ export default function PaymentSuccessModal({
           {/* Amount */}
           <View style={styles.amountRow}>
             <View style={styles.amountPill}>
-              <Ionicons name="wallet" size={14} color="#4ADE80" />
+              <Ionicons name="wallet" size={14} color={palette.green700} />
               <Text style={styles.amountText}>₹{amountRupees} paid</Text>
             </View>
           </View>
@@ -98,7 +99,7 @@ export default function PaymentSuccessModal({
           {checkInOtp ? (
             <View style={styles.otpSection}>
               <View style={styles.otpHeader}>
-                <Ionicons name="shield-checkmark" size={16} color="#0A84FF" />
+                <Ionicons name="shield-checkmark" size={16} color={palette.violet600} />
                 <Text style={styles.otpHeaderText}>Your Check-in OTP</Text>
               </View>
               <View style={styles.otpDigits}>
@@ -114,7 +115,7 @@ export default function PaymentSuccessModal({
             </View>
           ) : (
             <View style={styles.pendingBadge}>
-              <Ionicons name="time-outline" size={14} color="#F59E0B" />
+              <Ionicons name="time-outline" size={14} color={palette.amber500} />
               <Text style={styles.pendingText}>
                 OTP will be generated after host confirmation
               </Text>
@@ -145,7 +146,7 @@ export default function PaymentSuccessModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(2,6,23,0.88)",
+    backgroundColor: "rgba(11,17,32,0.88)",
     alignItems: "center",
     justifyContent: "center",
     padding: 20,
@@ -154,13 +155,13 @@ const styles = StyleSheet.create({
   card: {
     width: "100%",
     maxWidth: 380,
-    backgroundColor: "#0F172A",
+    backgroundColor: palette.slate900,
     borderRadius: 32,
     padding: 28,
     alignItems: "center",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.5,
     shadowRadius: 30,
     shadowOffset: { width: 0, height: 20 },
@@ -173,24 +174,24 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: "rgba(74,222,128,0.10)",
+    backgroundColor: "rgba(21,128,61,0.10)",
     borderWidth: 2,
-    borderColor: "rgba(74,222,128,0.25)",
+    borderColor: "rgba(21,128,61,0.25)",
     alignItems: "center",
     justifyContent: "center",
   },
 
   title: {
-    color: "#fff",
+    color: palette.white,
     fontSize: 22,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     textAlign: "center",
     marginBottom: 6,
   },
   subtitle: {
     color: "rgba(255,255,255,0.55)",
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     textAlign: "center",
     marginBottom: 16,
   },
@@ -202,26 +203,26 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "rgba(74,222,128,0.10)",
+    backgroundColor: "rgba(21,128,61,0.10)",
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "rgba(74,222,128,0.20)",
+    borderColor: "rgba(21,128,61,0.20)",
   },
   amountText: {
-    color: "#4ADE80",
+    color: palette.green700,
     fontSize: 15,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
 
   otpSection: {
     width: "100%",
-    backgroundColor: "rgba(10,132,255,0.06)",
+    backgroundColor: "rgba(124,58,237,0.06)",
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: "rgba(10,132,255,0.15)",
+    borderColor: "rgba(124,58,237,0.15)",
     alignItems: "center",
     marginBottom: 16,
   },
@@ -232,9 +233,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   otpHeaderText: {
-    color: "#0A84FF",
+    color: palette.violet600,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
   otpDigits: {
     flexDirection: "row",
@@ -252,14 +253,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   digitText: {
-    color: "#fff",
+    color: palette.white,
     fontSize: 28,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
   otpHint: {
     color: "rgba(255,255,255,0.40)",
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     textAlign: "center",
     lineHeight: 16,
   },
@@ -279,14 +280,14 @@ const styles = StyleSheet.create({
   pendingText: {
     color: "rgba(245,158,11,0.85)",
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     flex: 1,
   },
 
   paymentId: {
     color: "rgba(255,255,255,0.20)",
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     marginBottom: 20,
     letterSpacing: 0.5,
   },
@@ -295,17 +296,17 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 54,
     borderRadius: 18,
-    backgroundColor: "#0A84FF",
+    backgroundColor: palette.violet600,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#0A84FF",
+    shadowColor: palette.violet600,
     shadowOpacity: 0.3,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
   },
   doneBtnText: {
-    color: "#fff",
+    color: palette.white,
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
 });

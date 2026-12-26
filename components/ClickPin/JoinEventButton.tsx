@@ -1,10 +1,12 @@
 // components/ClickPin/JoinEventButton.tsx
 // ✅ Updated: New booking UI — Spots selector → Payment → Confirmation
 
+import { palette } from "../../constants/theme";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert, Pressable, StyleSheet, Text, View, ActivityIndicator,
-  Modal, TextInput, ScrollView, Keyboard, Image, TouchableOpacity,
+  Modal, TextInput, ScrollView, Keyboard, TouchableOpacity,
+  KeyboardAvoidingView, type TextInputProps,
 } from "react-native";
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import { useRouter } from "expo-router";
@@ -21,21 +23,21 @@ import PaymentFailureModal from "../Payment/PaymentFailureModal";
 
 /* ─── tokens ─── */
 const C = {
-  bg:          "#FFFFFF",
-  surface:     "#F9FAFB",
-  border:      "#F3F4F6",
-  ink:         "#111827",
-  ink2:        "#374151",
-  muted:       "#6B7280",
-  hint:        "#9CA3AF",
-  purple:      "#6366F1", 
-  purpleSoft:  "rgba(99,102,241,0.08)",
-  purpleBorder: "rgba(99,102,241,0.15)",
-  purpleDark:  "#4F46E5",
-  green:       "#10B981",
-  amber:       "#F59E0B",
+  bg:          palette.white,
+  surface:     palette.slate50,
+  border:      palette.slate100,
+  ink:         palette.slate900,
+  ink2:        palette.slate700,
+  muted:       palette.slate500,
+  hint:        palette.slate400,
+  purple:      palette.violet600, 
+  purpleSoft:  "rgba(124,58,237,0.08)",
+  purpleBorder: "rgba(124,58,237,0.15)",
+  purpleDark:  palette.violet600,
+  green:       palette.green700,
+  amber:       palette.amber500,
   amberSoft:   "rgba(245,158,11,0.10)",
-  red:         "#EF4444",
+  red:         palette.red600,
   font:        "Outfit_500Medium",
   fontBold:    "Outfit_700Bold",
   fontExtraBold: "Outfit_800ExtraBold",
@@ -163,6 +165,16 @@ export default function JoinEventButton({
   // Totals
   const subtotal   = pricePerSpot * (kind === "service" ? duration : spots);
   const totalPaise = (subtotal + platformFeeFixed) * 100;
+
+  const quantity = kind === "service" ? duration : spots;
+  const [nameError, setNameError] = useState(false);
+  const whenText = (() => {
+    const day = selectedDate || startDate;
+    const d = day ? new Date(day) : null;
+    if (!d || Number.isNaN(d.getTime())) return "";
+    const text = d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    return selectedSlot ? `${text} · ${selectedSlot}` : text;
+  })();
 
   // Helpers
   const t12 = (t24: string) => {
@@ -527,7 +539,7 @@ export default function JoinEventButton({
           ]}
         >
           {loading
-            ? <ActivityIndicator color="#fff" />
+            ? <ActivityIndicator color={palette.white} />
             : <>
                 <Ionicons
                   name={
@@ -536,7 +548,7 @@ export default function JoinEventButton({
                     isPaid         ? "card-outline" :
                     "people-outline"
                   }
-                  size={18} color="#fff"
+                  size={18} color={palette.white}
                 />
                 <Text style={B.ctaText}>{buttonLabel}</Text>
               </>
@@ -553,7 +565,7 @@ export default function JoinEventButton({
           activeOpacity={0.7}
         >
           {loading ? (
-            <ActivityIndicator color="#EF4444" size="small" />
+            <ActivityIndicator color={palette.red600} size="small" />
           ) : (
             <Text style={B.cancelCtaText}>
               {pendingRequest ? "Cancel My Join Request" : "Leave this Event"}
@@ -566,481 +578,262 @@ export default function JoinEventButton({
           BOOKING MODAL
       ═══════════════════════════════════ */}
       <Modal
-        visible={showModal} transparent animationType="slide"
+        visible={showModal} transparent animationType="slide" statusBarTranslucent
         onRequestClose={() => setShowModal(false)}
       >
-        <View style={M.backdrop}>
+        <KeyboardAvoidingView style={M.backdrop} behavior="padding">
           <View style={M.sheet}>
 
             {/* ── Header ── */}
+            <View style={M.grabber} />
             <View style={M.header}>
-              <Pressable hitSlop={12} onPress={() => {
-                if (screen === "payment") { setScreen("booking"); }
-                else if (screen === "booking" && isRecurring) { setScreen("calendar"); }
-                else { setShowModal(false); }
-              }} style={M.headerBack}>
-                <Ionicons name="chevron-back" size={18} color={C.ink} />
-              </Pressable>
+              {screen === "payment" || (screen === "booking" && isRecurring) ? (
+                <Pressable hitSlop={8} style={M.headerBtn} accessibilityLabel="Back"
+                  onPress={() => setScreen(screen === "payment" ? "booking" : "calendar")}>
+                  <Ionicons name="arrow-back" size={20} color={C.ink} />
+                </Pressable>
+              ) : <View style={M.headerSpacer} />}
               <Text style={M.headerTitle}>
-                {screen === "calendar"  ? "Select Date" :
-                 screen === "booking"   ? "Book Event" :
-                 screen === "payment"   ? "Payment" :
-                 "Booking Confirmed"}
+                {screen === "calendar" ? "Choose a date" :
+                 screen === "booking" ? (joinPolicy === "approval" && !isPaid ? "Request to join" : "Book your spot") :
+                 screen === "payment" ? "Review & pay" : "You're in"}
               </Text>
-              <Pressable hitSlop={12} onPress={() => setShowModal(false)} style={M.headerClose}>
-                <Ionicons name="close" size={18} color={C.muted} />
+              <Pressable hitSlop={8} onPress={() => setShowModal(false)} style={M.headerBtn} accessibilityLabel="Close">
+                <Ionicons name="close" size={20} color={C.ink} />
               </Pressable>
             </View>
 
+            {isPaid && screen !== "calendar" && (
+              <View style={M.steps}>
+                {["Details", "Payment", "Ticket"].map((label, i) => {
+                  const done = i <= (screen === "booking" ? 0 : screen === "payment" ? 1 : 2);
+                  return (
+                    <View key={label} style={{ flex: 1 }}>
+                      <View style={[M.stepBar, done && { backgroundColor: C.purple }]} />
+                      <Text style={[M.stepText, done && { color: C.purple }]}>{label}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+
             {/* ═══ SCREEN: CALENDAR (Recurring Activities) ═══ */}
             {screen === "calendar" && isRecurring && (
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={M.body}
-              >
-                <View style={M.section}>
-                  <Text style={M.sectionTitle}>Pick an upcoming date</Text>
-                  <Text style={[M.confirmSub, { marginBottom: 16, textAlign: "left" }]}>
-                    This activity occurs on specific days.
-                    {Number(bookingWindowDays) > 0 && (
-                      <Text style={{ color: C.red, fontWeight: "700" }}>
-                        {"\n"}You can book up to {Number(bookingWindowDays) === 1 ? "1 day" : `${bookingWindowDays} days`} in advance.
-                      </Text>
-                    )}
+              <>
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={M.body}>
+                  <Text style={M.hint}>
+                    This activity runs on specific days.
+                    {Number(bookingWindowDays) > 0 && ` You can book up to ${bookingWindowDays} day${Number(bookingWindowDays) === 1 ? "" : "s"} ahead.`}
                   </Text>
-                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+                  <View style={M.dateGrid}>
                     {availableDates.map(dateStr => {
                       const d = new Date(dateStr);
-                      const dayOfWeek = d.getDay();
-                      
-                      // Check if this day of week is allowed by the recurring schedule
-                      const isAllowedDay = !recurringSchedule || recurringSchedule.length === 0 || recurringSchedule.some(s => s.day === dayOfWeek);
-                      
-                      // Check booking advance window
+                      // Allowed by the recurring schedule and inside the advance booking window
+                      const isAllowedDay = !recurringSchedule || recurringSchedule.length === 0 || recurringSchedule.some(s => s.day === d.getDay());
                       const today = new Date();
-                      today.setHours(0,0,0,0);
-                      const daysDiff = Math.round((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                      const isWithinWindow = Number(bookingWindowDays) > 0
-                        ? daysDiff <= Number(bookingWindowDays) 
-                        : true;
-
-                      const isValid = isAllowedDay && isWithinWindow;
+                      today.setHours(0, 0, 0, 0);
+                      const daysDiff = Math.round((d.getTime() - today.getTime()) / 86400000);
+                      const isWithinWindow = Number(bookingWindowDays) > 0 ? daysDiff <= Number(bookingWindowDays) : true;
                       const active = selectedDate === dateStr;
-
-                      if (!isValid && !active) return null; // Or render grayed out
-
-                      return (
-                        <TouchableOpacity
-                          key={dateStr}
-                          style={[M.dateBtn, active && M.dateBtnActive, !isValid && { opacity: 0.3 }]}
-                          disabled={!isValid}
-                          onPress={() => {
-                            if (isValid) {
-                              setSelectedDate(dateStr);
-                            }
-                          }}
-                        >
-                          <Text style={[M.dateDay, active && M.dateTextActive]}>{d.toLocaleDateString('en-US', { weekday: 'short' })}</Text>
-                          <Text style={[M.dateNum, active && M.dateTextActive]}>{d.getDate()}</Text>
-                        </TouchableOpacity>
-                      );
+                      if (!(isAllowedDay && isWithinWindow) && !active) return null;
+                      return <DateTile key={dateStr} date={d} active={active} onPress={() => setSelectedDate(dateStr)} />;
                     })}
                   </View>
-                </View>
-                <View style={{ marginTop: 24 }}>
-                  <TouchableOpacity 
-                    style={[M.submitBtn, !selectedDate && { opacity: 0.5 }]} 
-                    disabled={!selectedDate}
-                    onPress={() => setScreen("booking")}
-                  >
-                    <Text style={M.submitBtnText}>Continue to Booking</Text>
-                    <Ionicons name="arrow-forward" size={16} color="#fff" />
+                </ScrollView>
+                <View style={M.footer}>
+                  <TouchableOpacity style={[M.cta, !selectedDate && M.ctaOff]} disabled={!selectedDate} onPress={() => setScreen("booking")}>
+                    <Text style={M.ctaText}>Continue</Text>
+                    <Ionicons name="arrow-forward" size={18} color={palette.white} />
                   </TouchableOpacity>
                 </View>
-              </ScrollView>
+              </>
             )}
 
             {/* ═══ SCREEN: BOOKING ═══ */}
             {screen === "booking" && (
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={M.body}
-              >
-                {/* ── SERVICE DATE & SLOT SELECTION ── */}
-                {kind === "service" && (
-                  <View style={M.section}>
-                    <Text style={M.sectionTitle}>Select Date</Text>
-                    <ScrollView 
-                      horizontal 
-                      showsHorizontalScrollIndicator={false} 
-                      contentContainerStyle={M.dateList}
-                    >
-                      {availableDates.map(dateStr => {
-                        const d = new Date(dateStr);
-                        const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
-                        const dayNum  = d.getDate();
-                        const active  = selectedDate === dateStr;
-                        return (
-                          <TouchableOpacity 
-                            key={dateStr}
-                            style={[M.dateBtn, active && M.dateBtnActive]}
-                            onPress={() => {
-                              setSelectedDate(dateStr);
-                              setSelectedSlot(null); // Reset slot on date change
-                            }}
-                          >
-                            <Text style={[M.dateDay, active && M.dateTextActive]}>{dayName}</Text>
-                            <Text style={[M.dateNum, active && M.dateTextActive]}>{dayNum}</Text>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </ScrollView>
+              <>
+                <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={M.body}>
+                  <EventSummary title={eventTitle} when={whenText} where={eventLocation} />
 
-                    <Text style={[M.sectionTitle, { marginTop: 20 }]}>Select Start Time</Text>
-                    <View style={M.slotsGrid}>
-                      {(() => {
-                        // For now we just generate some sample hours. 
-                        // In a real app we'd use the host's actual schedule.
-                        const slots = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
-                        return slots.map(s => {
+                  {kind === "service" && (
+                    <>
+                      <Text style={M.sectionTitle}>Date</Text>
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                        {availableDates.map(dateStr => (
+                          <DateTile key={dateStr} date={new Date(dateStr)} active={selectedDate === dateStr}
+                            onPress={() => { setSelectedDate(dateStr); setSelectedSlot(null); }} />
+                        ))}
+                      </ScrollView>
+
+                      <Text style={M.sectionTitle}>Start time</Text>
+                      <View style={M.dateGrid}>
+                        {SERVICE_SLOTS.map(s => {
                           const [sh, sm] = s.split(":").map(Number);
-                          const slotStart = sh + (sm / 60);
-                          // The selected duration for THIS booking might overlap with others
-                          // But we just want to know if THIS starting slot falls inside any booked time
-                          // OR if the duration we want to book overlaps with them.
-                          // Simplest is to disable if the slot start time is within a booked slot.
+                          const slotStart = sh + sm / 60;
+                          // Disabled when the start time falls inside an existing booking
                           const isBooked = bookedSlots.some(b => {
                             const [bh, bm] = (b.startTime || "00:00").split(":").map(Number);
-                            const bStart = bh + (bm / 60);
-                            const bDur = b.duration || 1;
-                            const bEnd = bStart + bDur;
-                            return slotStart >= bStart && slotStart < bEnd;
+                            const bStart = bh + bm / 60;
+                            return slotStart >= bStart && slotStart < bStart + (b.duration || 1);
                           });
                           const active = selectedSlot === s;
                           return (
-                            <TouchableOpacity
-                              key={s}
-                              disabled={isBooked}
-                              onPress={() => setSelectedSlot(s)}
-                              style={[M.slotBtn, active && M.slotBtnActive, isBooked && M.slotBtnBooked]}
-                            >
-                              <Text style={[M.slotBtnTxt, active && M.slotBtnTxtActive, isBooked && M.slotBtnTxtBooked]}>
-                                {isBooked ? "Booked" : t12(s)}
-                              </Text>
+                            <TouchableOpacity key={s} disabled={isBooked} onPress={() => setSelectedSlot(s)}
+                              style={[M.slot, active && M.selected, isBooked && { opacity: 0.4 }]}>
+                              <Text style={[M.slotText, active && { color: palette.white }]}>{isBooked ? "Booked" : t12(s)}</Text>
                             </TouchableOpacity>
                           );
-                        });
-                      })()}
-                    </View>
-                  </View>
-                )}
-
-                {/* Spots / Duration selector */}
-                {isPaid && (
-                  <View style={M.section}>
-                    <Text style={M.sectionTitle}>Number of spots</Text>
-                    <View style={M.spotCard}>
-                      <View style={M.spotRow}>
-                        <View style={{ flex: 1 }}>
-                          <Text style={M.spotLabel}>{kind === "service" ? "Duration" : "Spot"}</Text>
-                          <Text style={M.spotPrice}>₹{pricePerSpot.toFixed(0)}{kind === "service" ? "/hr" : ""}</Text>
-                        </View>
-                        <View style={M.spotCounter}>
-                          <TouchableOpacity
-                            onPress={() => {
-                              if (kind === "service") setDuration(d => Math.max(1, d - 1));
-                              else setSpots(s => Math.max(1, s - 1));
-                            }}
-                            style={[M.counterBtn, (kind === "service" ? duration : spots) <= 1 && { opacity: 0.35 }]}
-                            disabled={(kind === "service" ? duration : spots) <= 1}
-                          >
-                            <Ionicons name="remove" size={16} color={C.ink} />
-                          </TouchableOpacity>
-                          <Text style={M.counterVal}>{kind === "service" ? duration : spots}</Text>
-                          <TouchableOpacity
-                            onPress={() => {
-                              if (kind === "service") setDuration(d => d + 1);
-                              else setSpots(s => s + 1);
-                            }}
-                            style={M.counterBtn}
-                          >
-                            <Ionicons name="add" size={16} color={C.ink} />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-
-                      <View style={M.divider} />
-
-                      <View style={M.summaryRow}>
-                        <Text style={M.summaryLabel}>
-                          {kind === "service" ? `${duration} x Hour` : `${spots} x Spot`}
-                        </Text>
-                        <Text style={M.summaryVal}>₹{subtotal.toFixed(0)}</Text>
-                      </View>
-                      <View style={M.summaryRow}>
-                        <Text style={M.summaryLabel}>Platform Fee</Text>
-                        <Text style={M.summaryVal}>₹{platformFeeFixed}</Text>
-                      </View>
-
-                      <View style={M.divider} />
-
-                      <View style={M.summaryRow}>
-                        <Text style={[M.summaryLabel, { color: C.ink, fontFamily: C.fontBold }]}>Total</Text>
-                        <Text style={[M.summaryVal, { color: C.purple, fontFamily: C.fontBlack, fontSize: 16 }]}>
-                          ₹{(subtotal + platformFeeFixed).toFixed(0)}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                )}
-
-                {/* Free event order summary */}
-                {!isPaid && (
-                  <View style={M.section}>
-                    <View style={M.freeCard}>
-                      <View style={M.freeRow}>
-                        <Text style={M.freeLabel}>{eventTitle}</Text>
-                        <Text style={[M.freeVal, { color: C.purple }]}>Free</Text>
-                      </View>
-                      <View style={M.divider} />
-                      <View style={M.freeRow}>
-                        <Text style={M.freeLabel}>Platform Fee</Text>
-                        <Text style={M.freeVal}>₹{platformFeeFixed}</Text>
-                      </View>
-                      <View style={M.divider} />
-                      <View style={M.freeRow}>
-                        <Text style={[M.freeLabel, { fontWeight: "800", color: C.ink }]}>Total</Text>
-                        <View style={M.totalFreeChip}>
-                          <Text style={M.totalFreeChipText}>$0 • Free</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-                )}
-
-                {/* Cancellation policy */}
-                <View style={M.section}>
-                  <View style={M.policyCard}>
-                    <Text style={M.policyTitle}>Cancellation Policy</Text>
-                    <Text style={M.policyText}>
-                      Free Cancellation upto 24 hours before the event. No refund after that.
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Name field */}
-                <View style={M.section}>
-                  <Text style={M.fieldLabel}>Your Name *</Text>
-                  <TextInput
-                    style={M.input}
-                    value={name} onChangeText={setName}
-                    placeholder="Full name"
-                    placeholderTextColor={C.hint}
-                    autoCapitalize="words"
-                  />
-                  {!!user?.primaryEmailAddress?.emailAddress && (
-                    <>
-                      <Text style={[M.fieldLabel, { marginTop: 12 }]}>Email</Text>
-                      <View style={[M.input, { justifyContent: "center" }]}>
-                        <Text style={{ color: C.muted, fontSize: 14 }}>
-                          {user.primaryEmailAddress.emailAddress}
-                        </Text>
+                        })}
                       </View>
                     </>
                   )}
-                  <Text style={[M.fieldLabel, { marginTop: 12 }]}>Phone (optional)</Text>
-                  <TextInput
-                    style={M.input}
-                    value={phone} onChangeText={setPhone}
-                    placeholder="+91 98765 43210"
-                    placeholderTextColor={C.hint}
-                    keyboardType="phone-pad"
-                  />
-                  <Text style={[M.fieldLabel, { marginTop: 12 }]}>Message to host (optional)</Text>
-                  <TextInput
-                    style={[M.input, { height: 72, textAlignVertical: "top", paddingTop: 12 }]}
-                    value={message} onChangeText={setMessage}
-                    placeholder="Anything the host should know?"
-                    placeholderTextColor={C.hint}
-                    multiline maxLength={300}
-                  />
-                </View>
 
-                <View style={{ height: 16 }} />
+                  {isPaid && (
+                    <>
+                      <Text style={M.sectionTitle}>{kind === "service" ? "Duration" : "Tickets"}</Text>
+                      <View style={M.card}>
+                        <View style={M.row}>
+                          <View style={{ flex: 1 }}>
+                            <Text style={M.strong}>{kind === "service" ? "Hours" : "General entry"}</Text>
+                            <Text style={M.sub}>₹{pricePerSpot.toFixed(0)} {kind === "service" ? "per hour" : "per person"}</Text>
+                          </View>
+                          <TouchableOpacity
+                            style={[M.counterBtn, quantity <= 1 && { opacity: 0.35 }]} disabled={quantity <= 1}
+                            onPress={() => kind === "service" ? setDuration(d => Math.max(1, d - 1)) : setSpots(s => Math.max(1, s - 1))}
+                            accessibilityLabel="Decrease"
+                          >
+                            <Ionicons name="remove" size={20} color={C.purple} />
+                          </TouchableOpacity>
+                          <Text style={M.counterValue}>{quantity}</Text>
+                          <TouchableOpacity
+                            style={M.counterBtn} accessibilityLabel="Increase"
+                            onPress={() => kind === "service" ? setDuration(d => d + 1) : setSpots(s => s + 1)}
+                          >
+                            <Ionicons name="add" size={20} color={C.purple} />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </>
+                  )}
 
-                {/* Confirm button */}
-                <View style={M.footer}>
+                  <Text style={M.sectionTitle}>Your details</Text>
+                  <Field icon="person-outline" label="Full name" value={name} onChangeText={setName}
+                    autoCapitalize="words" error={nameError && !name.trim() ? "Enter your name to continue" : undefined} />
+                  {!!user?.primaryEmailAddress?.emailAddress && (
+                    <Field icon="mail-outline" label="Email" value={user.primaryEmailAddress.emailAddress} editable={false} />
+                  )}
+                  <Field icon="call-outline" label="Phone (optional)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+                  <Field icon="chatbubble-ellipses-outline" label="Message to host (optional)" value={message}
+                    onChangeText={setMessage} multiline maxLength={300} />
+
+                  {isPaid && <PriceSummary quantity={quantity} unit={kind === "service" ? "Hour" : "Ticket"} subtotal={subtotal} fee={platformFeeFixed} />}
+
+                  <View style={M.policy}>
+                    <Ionicons name="shield-checkmark-outline" size={20} color={C.purple} />
+                    <Text style={[M.sub, { flex: 1, marginTop: 0 }]}>
+                      Free cancellation up to 24 hours before the event. No refund after that.
+                    </Text>
+                  </View>
+                </ScrollView>
+
+                <View style={[M.footer, M.footerRow]}>
+                  <View>
+                    <Text style={M.sub}>Total</Text>
+                    <Text style={M.total}>{isPaid ? `₹${(subtotal + platformFeeFixed).toFixed(0)}` : "Free"}</Text>
+                  </View>
                   <TouchableOpacity
-                    onPress={handleConfirmBooking}
+                    style={[M.cta, { flex: 1 }, (loading || (kind === "service" && !selectedSlot)) && M.ctaOff]}
                     disabled={loading || (kind === "service" && !selectedSlot)}
-                    style={[M.confirmBtn, (loading || (kind === "service" && !selectedSlot)) && { opacity: 0.6 }]}
-                    activeOpacity={0.88}
+                    onPress={() => { if (!name.trim()) { setNameError(true); return; } handleConfirmBooking(); }}
                   >
-                    {loading
-                      ? <ActivityIndicator color="#fff" />
-                      : <>
-                          <Text style={M.confirmBtnText}>
-                            {kind === "service" ? `Pay ₹${(subtotal + platformFeeFixed).toFixed(0)} & Book` : "Confirm Booking"}
-                          </Text>
-                          <Ionicons name="arrow-forward" size={18} color="#fff" />
-                        </>
-                    }
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setShowModal(false)} style={M.cancelBtn}>
-                    <Text style={M.cancelBtnText}>Cancel</Text>
+                    {loading ? <ActivityIndicator color={palette.white} /> : (
+                      <>
+                        <Text style={M.ctaText}>
+                          {isPaid ? "Continue" : joinPolicy === "approval" ? "Send request" : "Confirm booking"}
+                        </Text>
+                        <Ionicons name="arrow-forward" size={18} color={palette.white} />
+                      </>
+                    )}
                   </TouchableOpacity>
                 </View>
-
-              </ScrollView>
+              </>
             )}
 
             {/* ═══ SCREEN: PAYMENT ═══ */}
             {screen === "payment" && (
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={M.body}
-              >
-
-                {/* Order summary */}
-                <View style={M.section}>
-                  <Text style={M.sectionTitle}>Order Summary</Text>
-                  <View style={M.spotCard}>
-                    <View style={M.summaryRow}>
-                      <Text style={M.summaryLabel}>
-                        {kind === "service" ? `${duration} x Hour` : `${spots} x Spot`}
-                      </Text>
-                      <Text style={M.summaryVal}>₹{subtotal.toFixed(0)}</Text>
-                    </View>
-                    <View style={M.summaryRow}>
-                      <Text style={M.summaryLabel}>Platform Fee</Text>
-                      <Text style={M.summaryVal}>₹{platformFeeFixed}</Text>
-                    </View>
-                    <View style={M.divider} />
-                    <View style={M.summaryRow}>
-                      <Text style={[M.summaryLabel, { fontFamily: C.fontBold, color: C.ink }]}>Total</Text>
-                      <Text style={[M.summaryVal, { color: C.purple, fontFamily: C.fontBlack, fontSize: 16 }]}>
-                        ₹{(subtotal + platformFeeFixed).toFixed(0)}
-                      </Text>
-                    </View>
+              <>
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={M.body}>
+                  <EventSummary title={eventTitle} when={whenText} where={eventLocation} />
+                  <Text style={M.sectionTitle}>Booked by</Text>
+                  <View style={M.card}>
+                    <Text style={M.strong}>{name}</Text>
+                    <Text style={M.sub}>{[user?.primaryEmailAddress?.emailAddress, phone.trim()].filter(Boolean).join(" · ")}</Text>
                   </View>
-                </View>
-
-                {/* Razorpay info banner */}
-                <View style={M.section}>
-                  <View style={M.rzpBanner}>
-                    <Ionicons name="shield-checkmark" size={20} color="#0A84FF" />
-                    <View style={{ flex: 1 }}>
-                      <Text style={M.rzpBannerTitle}>Powered by Razorpay</Text>
-                      <Text style={M.rzpBannerSub}>
-                        Pay securely via Card, UPI, Netbanking or Wallet — choose inside the payment screen
-                      </Text>
-                    </View>
+                  <PriceSummary quantity={quantity} unit={kind === "service" ? "Hour" : "Ticket"} subtotal={subtotal} fee={platformFeeFixed} />
+                  <View style={M.policy}>
+                    <Ionicons name="lock-closed-outline" size={20} color={C.purple} />
+                    <Text style={[M.sub, { flex: 1, marginTop: 0 }]}>
+                      Secure payment by Razorpay. Choose UPI, card, netbanking or wallet on the next screen.
+                    </Text>
                   </View>
-                </View>
-
-                <View style={{ height: 16 }} />
-
-                {/* Pay button */}
+                </ScrollView>
                 <View style={M.footer}>
-                  <TouchableOpacity
-                    onPress={handlePay}
-                    disabled={loading}
-                    style={[M.confirmBtn, loading && { opacity: 0.6 }]}
-                    activeOpacity={0.88}
-                  >
-                    {loading
-                      ? <ActivityIndicator color="#fff" />
-                      : <>
-                          <Ionicons name="lock-closed" size={16} color="#fff" />
-                          <Text style={M.confirmBtnText}>Pay ₹{(subtotal + platformFeeFixed).toFixed(0)} →</Text>
-                        </>
-                    }
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setScreen("booking")} style={M.cancelBtn}>
-                    <Text style={M.cancelBtnText}>Back</Text>
+                  <TouchableOpacity style={[M.cta, loading && M.ctaOff]} disabled={loading} onPress={handlePay}>
+                    {loading ? <ActivityIndicator color={palette.white} /> : (
+                      <>
+                        <Ionicons name="lock-closed" size={16} color={palette.white} />
+                        <Text style={M.ctaText}>Pay ₹{(subtotal + platformFeeFixed).toFixed(0)}</Text>
+                      </>
+                    )}
                   </TouchableOpacity>
                 </View>
-
-              </ScrollView>
+              </>
             )}
-
 
             {/* ═══ SCREEN: CONFIRMED ═══ */}
             {screen === "confirmed" && (
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={[M.body, { alignItems: "center" }]}
-              >
-                {/* Big checkmark */}
-                <View style={M.confirmCircle}>
-                  <Ionicons name="checkmark" size={52} color={C.purple} />
-                </View>
-                <Text style={M.confirmTitle}>Booking Confirmed!</Text>
-                <Text style={M.confirmSub}>Your booking is confirmed! You can view your tickets in My Bookings.</Text>
-
-                {/* Ticket card */}
-                <View style={M.ticketCard}>
-                  <View style={M.ticketHeader}>
-                    <View style={M.ticketDot} />
-                    <Text style={M.ticketStatus}>● Confirmed</Text>
+              <>
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={M.body}>
+                  <View style={M.successCircle}>
+                    <Ionicons name="checkmark" size={40} color={palette.white} />
                   </View>
-                  <Text style={M.ticketEventName}>{eventTitle}</Text>
+                  <Text style={M.successTitle}>Booking confirmed</Text>
+                  <Text style={M.successSub}>Your ticket is saved in My Bookings.</Text>
 
-                  <View style={M.ticketDashedLine} />
-
-                  <View style={M.ticketGrid}>
-                    <View style={M.ticketCell}>
-                      <Text style={M.ticketCellLabel}>Attendee</Text>
-                      <Text style={M.ticketCellVal}>{name || "You"}</Text>
-                    </View>
-                    <View style={M.ticketCell}>
-                      <Text style={M.ticketCellLabel}>{kind === "service" ? "Duration" : "Tickets"}</Text>
-                      <Text style={M.ticketCellVal}>
-                        {kind === "service" ? `${duration} Hours` : `${spots} x General`}
-                      </Text>
-                    </View>
-                    <View style={M.ticketCell}>
-                      <Text style={M.ticketCellLabel}>Location</Text>
-                      <Text style={M.ticketCellVal} numberOfLines={1}>
-                        {eventLocation || "-"}
-                      </Text>
-                    </View>
-                    <View style={M.ticketCell}>
-                      <Text style={M.ticketCellLabel}>Amount</Text>
-                      <Text style={[M.ticketCellVal, { color: C.purple }]}>
-                        {isPaid ? `₹${(subtotal + platformFeeFixed).toFixed(0)}` : "Free"}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Barcode area */}
-                  <View style={M.barcodeWrap}>
-                    <View style={M.barcodeMock}>
-                      {Array.from({ length: 24 }).map((_, i) => (
-                        <View key={i} style={[M.barcodeBar, { width: [1,2,1,3,1,2,1,1,3,2,1,2,1,1,2,3,1,2,1,1,2,1,3,2][i] * 2, opacity: 0.8 }]} />
+                  <View style={M.ticket}>
+                    <Text style={M.ticketName}>{eventTitle}</Text>
+                    {!!whenText && <Text style={M.sub}>{whenText}</Text>}
+                    <View style={M.ticketLine} />
+                    <View style={M.ticketGrid}>
+                      {[
+                        ["Attendee", name || "You"],
+                        [kind === "service" ? "Duration" : "Tickets", kind === "service" ? `${duration} hours` : `${spots} × General`],
+                        ["Venue", eventLocation || "-"],
+                        ["Paid", isPaid ? `₹${(subtotal + platformFeeFixed).toFixed(0)}` : "Free"],
+                      ].map(([label, value]) => (
+                        <View key={label} style={{ width: "47%" }}>
+                          <Text style={M.ticketLabel}>{label}</Text>
+                          <Text style={M.strong} numberOfLines={2}>{value}</Text>
+                        </View>
                       ))}
                     </View>
-                    <Text style={[M.otpHint, { marginTop: 12, fontWeight: "600" }]}>
-                      Ticket saved to My Bookings
-                    </Text>
+                    <View style={M.ticketLine} />
+                    <Text style={M.ticketLabel}>Check-in OTP</Text>
+                    {showOtp && confirmOtp
+                      ? <Text style={M.otp}>{confirmOtp}</Text>
+                      : <Text style={M.sub}>Unlocks 60 minutes before the event starts</Text>}
                   </View>
-                </View>
-
-                {/* Buttons */}
-                <View style={{ width: "100%", marginTop: 8 }}>
-                  <TouchableOpacity style={M.confirmBtn} activeOpacity={0.88} onPress={() => setShowModal(false)}>
-                    <Text style={M.confirmBtnText}>Done</Text>
+                </ScrollView>
+                <View style={M.footer}>
+                  <TouchableOpacity style={M.cta} onPress={() => setShowModal(false)}>
+                    <Text style={M.ctaText}>Done</Text>
                   </TouchableOpacity>
                 </View>
-
-                <View style={{ height: 32 }} />
-              </ScrollView>
+              </>
             )}
 
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* ── Razorpay (actual payment processor) ── */}
@@ -1096,233 +889,148 @@ const B = StyleSheet.create({
     shadowColor: C.purple, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3, shadowRadius: 10, elevation: 6,
   },
-  ctaJoined:   { backgroundColor: "rgba(99,102,241,0.7)" },
+  ctaJoined:   { backgroundColor: "rgba(124,58,237,0.7)" },
   ctaPending:  { backgroundColor: C.amber },
   ctaDisabled: { opacity: 0.50 },
   ctaPressed:  { transform: [{ scale: 0.98 }], opacity: 0.94 },
-  ctaText:     { color: "#fff", fontFamily: C.fontBold, fontSize: 15 },
+  ctaText:     { color: palette.white, fontFamily: C.fontBold, fontSize: 15 },
   cancelCta: {
     marginTop: 12,
     height: 48, borderRadius: 14,
-    borderWidth: 1.5, borderColor: "rgba(239, 68, 68, 0.3)",
-    backgroundColor: "rgba(239, 68, 68, 0.05)",
+    borderWidth: 1.5, borderColor: "rgba(220,38,38,0.3)",
+    backgroundColor: "rgba(220,38,38,0.05)",
     alignItems: "center", justifyContent: "center",
   },
-  cancelCtaText: { color: "#EF4444", fontFamily: C.fontBold, fontSize: 14 },
+  cancelCtaText: { color: palette.red600, fontFamily: C.fontBold, fontSize: 14 },
 });
+
+/* ─── booking sheet pieces ─── */
+const SERVICE_SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
+
+function EventSummary({ title, when, where }: { title: string; when: string; where?: string }) {
+  return (
+    <View style={M.summary}>
+      <Text style={M.ticketName} numberOfLines={2}>{title}</Text>
+      {!!when && (
+        <View style={M.metaRow}>
+          <Ionicons name="calendar-outline" size={15} color={C.purple} />
+          <Text style={M.metaText}>{when}</Text>
+        </View>
+      )}
+      {!!where && where !== "-" && (
+        <View style={M.metaRow}>
+          <Ionicons name="location-outline" size={15} color={C.purple} />
+          <Text style={M.metaText} numberOfLines={1}>{where}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function DateTile({ date, active, onPress }: { date: Date; active: boolean; onPress: () => void }) {
+  const light = active && { color: palette.white };
+  return (
+    <TouchableOpacity style={[M.dateTile, active && M.selected]} onPress={onPress}>
+      <Text style={[M.dateSmall, light]}>{date.toLocaleDateString("en-US", { weekday: "short" })}</Text>
+      <Text style={[M.dateBig, light]}>{date.getDate()}</Text>
+      <Text style={[M.dateSmall, light]}>{date.toLocaleDateString("en-US", { month: "short" })}</Text>
+    </TouchableOpacity>
+  );
+}
+
+function Field({ icon, label, error, multiline, editable = true, ...input }: {
+  icon: keyof typeof Ionicons.glyphMap; label: string; error?: string;
+} & TextInputProps) {
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <Text style={M.fieldLabel}>{label}</Text>
+      <View style={[M.field, multiline && M.fieldTall, !editable && { backgroundColor: C.surface }, !!error && { borderColor: C.red }]}>
+        <Ionicons name={icon} size={18} color={C.muted} />
+        <TextInput {...input} multiline={multiline} editable={editable}
+          style={[M.fieldInput, multiline && { textAlignVertical: "top" }, !editable && { color: C.muted }]} />
+        {!editable && <Ionicons name="lock-closed" size={14} color={C.hint} />}
+      </View>
+      {!!error && <Text style={M.error}>{error}</Text>}
+    </View>
+  );
+}
+
+function PriceSummary({ quantity, unit, subtotal, fee }: { quantity: number; unit: string; subtotal: number; fee: number }) {
+  return (
+    <>
+      <Text style={M.sectionTitle}>Price details</Text>
+      <View style={M.card}>
+        <View style={M.priceRow}>
+          <Text style={M.priceLabel}>{quantity} × {unit}</Text>
+          <Text style={M.priceValue}>₹{subtotal.toFixed(0)}</Text>
+        </View>
+        <View style={M.priceRow}>
+          <Text style={M.priceLabel}>Platform fee</Text>
+          <Text style={M.priceValue}>₹{fee}</Text>
+        </View>
+        <View style={M.ticketLine} />
+        <View style={M.priceRow}>
+          <Text style={M.strong}>Total</Text>
+          <Text style={[M.strong, { color: C.purple, fontSize: 18 }]}>₹{(subtotal + fee).toFixed(0)}</Text>
+        </View>
+      </View>
+    </>
+  );
+}
 
 // Modal
 const M = StyleSheet.create({
-  backdrop: {
-    flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end",
-  },
-  sheet: {
-    backgroundColor: C.bg,
-    borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    maxHeight: "94%",
-    overflow: "hidden",
-  },
-
-  header: {
-    flexDirection: "row", alignItems: "center",
-    paddingHorizontal: 16, paddingTop: 16, paddingBottom: 14,
-    borderBottomWidth: 1, borderBottomColor: C.border,
-  },
-  headerBack: {
-    width: 30, height: 30, borderRadius: 15,
-    backgroundColor: C.surface, alignItems: "center", justifyContent: "center",
-  },
-  headerTitle: {
-    flex: 1, textAlign: "center",
-    fontSize: 16, fontFamily: C.fontBold, color: C.ink,
-  },
-  headerClose: {
-    width: 32, height: 32, borderRadius: 16,
-    backgroundColor: C.surface, alignItems: "center", justifyContent: "center",
-  },
-
-  body:         { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 20 },
-  section:      { marginBottom: 16 },
-  sectionTitle: { fontSize: 11, fontFamily: C.fontBold, color: C.muted, marginBottom: 12, textTransform: "uppercase", letterSpacing: 0.8 },
-
-  /* Spot card */
-  spotCard: {
-    backgroundColor: C.surface, borderRadius: 18,
-    borderWidth: 1, borderColor: C.border, padding: 18,
-  },
-  spotRow:   { flexDirection: "row", alignItems: "center", marginBottom: 12 },
-  spotLabel: { fontSize: 14, fontFamily: C.fontBold, color: C.ink },
-  spotPrice: { fontSize: 12, fontFamily: C.font, color: C.muted, marginTop: 2 },
-  spotCounter: { flexDirection: "row", alignItems: "center", gap: 14 },
-  counterBtn: {
-    width: 32, height: 32, borderRadius: 10,
-    backgroundColor: C.bg, borderWidth: 1, borderColor: C.border,
-    alignItems: "center", justifyContent: "center",
-  },
-  counterVal: { fontSize: 16, fontFamily: C.fontBold, color: C.ink, minWidth: 24, textAlign: "center" },
-  divider:    { height: 1, backgroundColor: C.border, marginVertical: 10 },
-  summaryRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
-  summaryLabel: { fontSize: 13, color: C.muted, fontWeight: "500" },
-  summaryVal:   { fontSize: 13, color: C.ink2, fontWeight: "700" },
-
-  /* Free card */
-  freeCard: {
-    backgroundColor: C.surface, borderRadius: 14,
-    borderWidth: 1, borderColor: C.border, padding: 16,
-  },
-  freeRow:   { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
-  freeLabel: { fontSize: 13, color: C.muted, fontWeight: "500" },
-  freeVal:   { fontSize: 13, fontFamily: C.fontBold, color: C.ink2 },
-  totalFreeChip: {
-    backgroundColor: C.purpleSoft, borderWidth: 1,
-    borderColor: C.purpleBorder, paddingHorizontal: 12,
-    paddingVertical: 5, borderRadius: 20,
-  },
-  totalFreeChipText: { fontSize: 12, fontFamily: C.fontBold, color: C.purple },
-
-  /* Policy */
-  policyCard: {
-    backgroundColor: C.surface, borderRadius: 12,
-    borderWidth: 1, borderColor: C.border, padding: 14,
-  },
-  policyTitle: { fontSize: 13, fontWeight: "700", color: C.ink2, marginBottom: 4 },
-  policyText:  { fontSize: 12, color: C.muted, lineHeight: 18 },
-
-  /* Fields */
-  fieldLabel: { fontSize: 11, fontFamily: C.fontBold, color: C.muted, marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.6 },
-  input: {
-    backgroundColor: C.surface, borderWidth: 1, borderColor: C.border,
-    borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14,
-    color: C.ink, fontSize: 14, fontFamily: C.fontBold,
-  },
-
-  /* Payment method */
-  payMethodCard: {
-    backgroundColor: C.surface, borderRadius: 14,
-    borderWidth: 1, borderColor: C.border, overflow: "hidden",
-  },
-  payMethodRow: {
-    flexDirection: "row", alignItems: "center", gap: 12,
-    paddingVertical: 14, paddingHorizontal: 14,
-    borderBottomWidth: 1, borderBottomColor: C.border,
-  },
-  payMethodRowActive: { backgroundColor: "rgba(29,185,84,0.05)" },
-  payMethodIcon: {
-    width: 38, height: 38, borderRadius: 10,
-    backgroundColor: C.bg, borderWidth: 1, borderColor: C.border,
-    alignItems: "center", justifyContent: "center",
-  },
-  payMethodLabel: { flex: 1, fontSize: 14, fontWeight: "600", color: C.muted },
-  radioOuter: {
-    width: 20, height: 20, borderRadius: 10, borderWidth: 2,
-    borderColor: C.hint, alignItems: "center", justifyContent: "center",
-  },
-  radioOuterActive: { borderColor: C.green, backgroundColor: C.green },
-  radioDot:         { width: 7, height: 7, borderRadius: 3.5, backgroundColor: "#fff" },
-
-  /* Footer buttons */
-  footer:     { gap: 12, marginTop: 10 },
-  confirmBtn: {
-    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10,
-    height: 56, borderRadius: 18, backgroundColor: C.purple,
-    shadowColor: C.purple, shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3, shadowRadius: 10, elevation: 6,
-  },
-  confirmBtnText: { fontSize: 16, fontFamily: C.fontExtraBold, color: "#fff" },
-  cancelBtn:      { height: 48, alignItems: "center", justifyContent: "center" },
-  cancelBtnText:  { fontSize: 14, fontFamily: C.fontBold, color: C.muted },
-
-  /* Razorpay banner */
-  rzpBanner: {
-    flexDirection: "row", alignItems: "flex-start", gap: 12,
-    backgroundColor: "rgba(10,132,255,0.07)",
-    borderWidth: 1, borderColor: "rgba(10,132,255,0.18)",
-    borderRadius: 14, padding: 14,
-  },
-  rzpBannerTitle: { fontSize: 13, fontWeight: "800", color: "#0A84FF", marginBottom: 3 },
-  rzpBannerSub:   { fontSize: 12, color: C.muted, fontWeight: "500", lineHeight: 17 },
-
-  /* Confirmed screen */
-  confirmCircle: {
-    width: 90, height: 90, borderRadius: 45,
-    borderWidth: 4, borderColor: C.purple,
-    alignItems: "center", justifyContent: "center",
-    marginTop: 20, marginBottom: 20,
-  },
-  confirmTitle: { fontSize: 24, fontFamily: C.fontBlack, color: C.ink, marginBottom: 8 },
-  confirmSub:   { fontSize: 13, color: C.muted, textAlign: "center", marginBottom: 30, fontFamily: C.font, lineHeight: 20 },
-
-  /* Ticket */
-  ticketCard: {
-    width: "100%", backgroundColor: C.bg,
-    borderRadius: 18, borderWidth: 1, borderColor: C.border,
-    padding: 18, marginBottom: 16,
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06, shadowRadius: 8, elevation: 2,
-  },
-  ticketHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
-  ticketDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.purple },
-  ticketStatus: { fontSize: 12, fontFamily: C.fontBold, color: C.purple },
-  ticketEventName: { fontSize: 20, fontFamily: C.fontBlack, color: C.ink, marginBottom: 4 },
-  ticketDashedLine: {
-    height: 1, borderWidth: 1, borderColor: C.border,
-    borderStyle: "dashed", marginVertical: 14,
-  },
-  ticketGrid: {
-    flexDirection: "row", flexWrap: "wrap", gap: 14, marginBottom: 16,
-  },
-  ticketCell:      { width: "45%" },
-  ticketCellLabel: { fontSize: 10, color: C.hint, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 3 },
-  ticketCellVal:   { fontSize: 13, fontWeight: "700", color: C.ink2 },
-
-  /* Barcode */
-  barcodeWrap: { alignItems: "center", paddingTop: 8 },
-  barcodeMock: { flexDirection: "row", gap: 2, height: 48, alignItems: "center" },
-  barcodeBar:  { height: "100%", backgroundColor: C.ink2, borderRadius: 1 },
-  otpBox:      { alignItems: "center", gap: 6, paddingVertical: 12 },
-  otpLabel:    { fontSize: 11, fontFamily: C.fontBold, color: C.muted, textTransform: "uppercase", letterSpacing: 0.8 },
-  otpCode:     { fontSize: 36, fontFamily: C.fontBlack, color: C.purple, letterSpacing: 10 },
-  otpHint:     { fontSize: 11, color: C.muted, textAlign: "center", fontFamily: C.font },
-
-  // Slots
-  slotsGrid: {
-    flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8,
-  },
-  slotBtn: {
-    paddingHorizontal: 12, paddingVertical: 12,
-    borderRadius: 14, backgroundColor: C.surface,
-    borderWidth: 1, borderColor: C.border,
-    minWidth: "22%", alignItems: "center",
-  },
-  slotBtnActive: {
-    backgroundColor: C.purple, borderColor: C.purple,
-    shadowColor: C.purple, shadowOpacity: 0.2, shadowRadius: 8, elevation: 4,
-  },
-  slotBtnBooked: {
-    backgroundColor: "#F1F5F9", opacity: 0.5,
-  },
-  slotBtnTxt: { fontSize: 13, fontFamily: C.fontBold, color: C.ink2 },
-  slotBtnTxtActive: { color: "#fff" },
-  slotBtnTxtBooked: { color: C.hint, fontSize: 11, fontFamily: C.font },
-
-  // Date selection styles
-  dateList: { gap: 10, paddingVertical: 4 },
-  dateBtn: {
-    width: 58, height: 68, borderRadius: 16,
-    backgroundColor: C.surface, borderWidth: 1, borderColor: C.border,
-    alignItems: "center", justifyContent: "center", gap: 4,
-  },
-  dateBtnActive: {
-    backgroundColor: C.green, borderColor: C.green,
-    shadowColor: C.green, shadowOpacity: 0.2, shadowRadius: 8, elevation: 4,
-  },
-  dateDay: { fontSize: 11, fontWeight: "600", color: C.muted, textTransform: "uppercase" },
-  dateNum: { fontSize: 18, fontWeight: "800", color: C.ink },
-  dateTextActive: { color: "#fff" },
-  submitBtn: {
-    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
-    height: 54, borderRadius: 16, backgroundColor: C.purple,
-    shadowColor: C.purple, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
-  },
-  submitBtnText: { color: "#fff", fontSize: 16, fontFamily: C.fontExtraBold },
+  backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "flex-end" },
+  sheet: { maxHeight: "92%", backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden" },
+  grabber: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, marginTop: 10, backgroundColor: palette.slate300 },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 },
+  headerBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: palette.slate100 },
+  headerSpacer: { width: 40 },
+  headerTitle: { flex: 1, textAlign: "center", fontSize: 18, fontFamily: C.fontExtraBold, color: C.ink },
+  steps: { flexDirection: "row", gap: 6, paddingHorizontal: 20, paddingBottom: 6 },
+  stepBar: { height: 4, borderRadius: 2, backgroundColor: palette.slate200 },
+  stepText: { marginTop: 4, fontSize: 11, fontFamily: C.fontBold, color: C.hint },
+  body: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20 },
+  summary: { padding: 16, borderRadius: 20, backgroundColor: palette.violet50 },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
+  metaText: { flex: 1, fontSize: 13, fontFamily: C.font, color: C.ink2 },
+  sectionTitle: { marginTop: 20, marginBottom: 10, fontSize: 16, fontFamily: C.fontExtraBold, color: C.ink },
+  card: { padding: 16, borderRadius: 18, borderWidth: 1, borderColor: palette.slate200 },
+  row: { flexDirection: "row", alignItems: "center" },
+  strong: { fontSize: 15, fontFamily: C.fontExtraBold, color: C.ink },
+  sub: { marginTop: 2, fontSize: 13, lineHeight: 19, fontFamily: C.font, color: C.muted },
+  hint: { marginBottom: 14, fontSize: 14, lineHeight: 20, fontFamily: C.font, color: C.muted },
+  counterBtn: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet50 },
+  counterValue: { minWidth: 40, textAlign: "center", fontSize: 18, fontFamily: C.fontExtraBold, color: C.ink },
+  fieldLabel: { marginBottom: 6, fontSize: 13, fontFamily: C.fontBold, color: C.ink2 },
+  field: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1.5, borderColor: palette.slate200 },
+  fieldTall: { alignItems: "flex-start", minHeight: 92, paddingTop: 14 },
+  fieldInput: { flex: 1, padding: 0, fontSize: 15, fontFamily: C.font, color: C.ink },
+  error: { marginTop: 4, fontSize: 12, fontFamily: C.fontBold, color: C.red },
+  priceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
+  priceLabel: { fontSize: 14, fontFamily: C.font, color: C.muted },
+  priceValue: { fontSize: 14, fontFamily: C.fontBold, color: C.ink2 },
+  policy: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16, padding: 14, borderRadius: 16, backgroundColor: palette.slate50 },
+  footer: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, borderTopWidth: 1, borderTopColor: palette.slate100, backgroundColor: C.bg },
+  footerRow: { flexDirection: "row", alignItems: "center", gap: 16 },
+  total: { fontSize: 22, fontFamily: C.fontExtraBold, color: C.ink },
+  cta: { flexDirection: "row", gap: 8, height: 54, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: C.purple },
+  ctaOff: { opacity: 0.5 },
+  ctaText: { fontSize: 16, fontFamily: C.fontExtraBold, color: palette.white },
+  dateGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  dateTile: { width: 64, paddingVertical: 10, borderRadius: 16, alignItems: "center", borderWidth: 1.5, borderColor: palette.slate200 },
+  dateSmall: { fontSize: 11, fontFamily: C.fontBold, color: C.muted },
+  dateBig: { fontSize: 20, fontFamily: C.fontExtraBold, color: C.ink },
+  selected: { backgroundColor: C.purple, borderColor: C.purple },
+  slot: { minWidth: "22%", paddingVertical: 12, paddingHorizontal: 10, borderRadius: 14, alignItems: "center", borderWidth: 1.5, borderColor: palette.slate200 },
+  slotText: { fontSize: 13, fontFamily: C.fontBold, color: C.ink2 },
+  successCircle: { alignSelf: "center", width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", marginTop: 8, backgroundColor: C.green },
+  successTitle: { marginTop: 14, textAlign: "center", fontSize: 24, fontFamily: C.fontExtraBold, color: C.ink },
+  successSub: { marginTop: 4, marginBottom: 18, textAlign: "center", fontSize: 13, fontFamily: C.font, color: C.muted },
+  ticket: { padding: 18, borderRadius: 22, borderWidth: 1.5, borderColor: palette.violet200 },
+  ticketName: { fontSize: 18, fontFamily: C.fontExtraBold, color: C.ink },
+  ticketLine: { marginVertical: 14, borderTopWidth: 1, borderStyle: "dashed", borderColor: palette.slate300 },
+  ticketGrid: { flexDirection: "row", flexWrap: "wrap", gap: 14 },
+  ticketLabel: { marginBottom: 3, fontSize: 11, fontFamily: C.fontBold, color: C.hint, textTransform: "uppercase" },
+  otp: { fontSize: 34, fontFamily: C.fontExtraBold, letterSpacing: 8, color: C.purple },
 });

@@ -359,272 +359,83 @@
 //   hint:{fontSize:12,fontWeight:"500",color:C.muted,marginTop:2},
 //   footer:{textAlign:"center",color:C.hint,fontSize:12,fontWeight:"600",marginTop:10},
 // });
+
 import React, { useEffect, useState } from "react";
-import { 
-    View, Text, StyleSheet, TouchableOpacity, Switch, 
-    ScrollView, SafeAreaView, Platform, Alert, ActivityIndicator, 
-    Dimensions 
-} from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Switch, Alert, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
-import Constants from "expo-constants";
 import { useAuth } from "@clerk/clerk-expo";
 import { apiFetch } from "../../../lib/apiFetch";
-import * as Haptics from "expo-haptics";
-
-const { width: W } = Dimensions.get("window");
-
-const COLORS = {
-    purple: "#6366F1",
-    purpleBg: "#EEF2FF",
-    bg: "#F9FAFB",
-    card: "#FFFFFF",
-    text: "#111827",
-    muted: "#6B7280",
-    lightMuted: "#9CA3AF",
-    border: "#F3F4F6",
-    danger: "#EF4444",
-    dangerBg: "#FEF2F2",
-    font: "Outfit_500Medium",
-    fontBold: "Outfit_700Bold",
-    fontExtraBold: "Outfit_800ExtraBold",
-};
+import { palette } from "../../../constants/theme";
+import { Screen, Group, Row, Loading, useApi } from "../../../components/profile/SettingsUI";
 
 export default function AccountSettings() {
-    const router = useRouter();
-    const { userId, signOut } = useAuth();
-    
-    const API_BASE = (Constants.expoConfig?.extra as any)?.apiBaseUrl as string | undefined;
-    const EVENT_API_KEY = (Constants.expoConfig?.extra as any)?.eventApiKey as string | undefined;
-    
-    const [privateProfile, setPrivateProfile] = useState(false);
-    const [savingPrivacy, setSavingPrivacy] = useState(false);
-    const [deleting, setDeleting] = useState(false);
-    const [loading, setLoading] = useState(true);
+  const router = useRouter();
+  const { userId, signOut } = useAuth();
+  const { base, headers } = useApi();
+  const [privateProfile, setPrivateProfile] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-    const headers = { 
-        "Content-Type": "application/json", 
-        ...(EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : {}) 
-    };
+  useEffect(() => {
+    if (!base || !userId) { setLoading(false); return; }
+    (async () => {
+      try {
+        const res = await apiFetch(`${base}/api/profile?clerkUserId=${encodeURIComponent(userId)}`, { headers });
+        const json = await res.json();
+        setPrivateProfile(!!(json?.profile || json?.data || json)?.isPrivate);
+      } catch {}
+      setLoading(false);
+    })();
+  }, [base, userId]);
 
-    useEffect(() => {
-        if (!API_BASE || !userId) { setLoading(false); return; }
-        (async () => {
-            try {
-                const res = await apiFetch(`${API_BASE}/api/profile?clerkUserId=${encodeURIComponent(userId)}`, { 
-                    headers: EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : undefined 
-                });
-                const json = await res.json().catch(() => ({}));
-                const src = json?.profile || json?.data || json;
-                setPrivateProfile(!!src?.isPrivate);
-            } catch {}
-            setLoading(false);
-        })();
-    }, [API_BASE, userId]);
+  const togglePrivate = async (value: boolean) => {
+    setPrivateProfile(value);
+    if (!base || !userId) return;
+    try {
+      const res = await apiFetch(`${base}/api/profile`, { method: "PATCH", headers, body: JSON.stringify({ clerkUserId: userId, isPrivate: value }) });
+      if (!res.ok) throw new Error();
+    } catch {
+      setPrivateProfile(!value);
+      Alert.alert("Couldn't update", "Please try again.");
+    }
+  };
 
-    const togglePrivate = async (val: boolean) => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        setPrivateProfile(val);
-        if (!API_BASE || !userId) return;
-        setSavingPrivacy(true);
-        try {
-            await apiFetch(`${API_BASE}/api/profile`, { 
-                method: "PATCH", 
-                headers, 
-                body: JSON.stringify({ clerkUserId: userId, isPrivate: val }) 
-            });
-        } catch {
-            setPrivateProfile(!val);
-        } finally {
-            setSavingPrivacy(false);
-        }
-    };
+  const deleteAccount = async () => {
+    if (!base || !userId) return;
+    setDeleting(true);
+    try {
+      const res = await apiFetch(`${base}/api/users/delete-account`, { method: "DELETE", headers, body: JSON.stringify({ clerkUserId: userId }) });
+      if (!res.ok) throw new Error();
+      await signOut();
+      router.replace("/(auth)/sign-in");
+    } catch {
+      Alert.alert("Account not deleted", "Something went wrong. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
-    const handleDelete = () => {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        Alert.alert(
-            "Delete Account", 
-            "This will permanently delete all your data. This action cannot be undone.", 
-            [
-                { text: "Cancel", style: "cancel" },
-                { 
-                    text: "Delete Forever", 
-                    style: "destructive", 
-                    onPress: async () => {
-                        if (!API_BASE || !userId) { await signOut(); return; }
-                        setDeleting(true);
-                        try {
-                            await apiFetch(`${API_BASE}/api/users/delete-account`, { 
-                                method: "DELETE", 
-                                headers, 
-                                body: JSON.stringify({ clerkUserId: userId }) 
-                            });
-                        } catch {}
-                        finally {
-                            setDeleting(false);
-                            await signOut();
-                            router.replace("/sign-in" as any);
-                        }
-                    }
-                },
-            ]
-        );
-    };
+  const confirmDelete = () => {
+    Alert.alert("Delete account", "This will permanently delete your account and all your data. This cannot be undone.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete forever", style: "destructive", onPress: deleteAccount },
+    ]);
+  };
 
-    const NavItem = ({ icon, label, hint, onPress, showChevron, last, color = COLORS.purple }: any) => (
-        <TouchableOpacity 
-            style={[S.row, last && { borderBottomWidth: 0 }]} 
-            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onPress?.(); }} 
-            activeOpacity={0.7}
-        >
-            <View style={[S.iconBox, { backgroundColor: color + "10" }]}>
-                <Ionicons name={icon} size={20} color={color} />
-            </View>
-            <View style={S.rowBody}>
-                <Text style={S.label}>{label}</Text>
-                {!!hint && <Text style={S.hint}>{hint}</Text>}
-            </View>
-            {showChevron && <Ionicons name="chevron-forward" size={18} color={COLORS.lightMuted} />}
-        </TouchableOpacity>
-    );
-
-    return (
-        <SafeAreaView style={S.safe}>
-            <View style={S.headerRow}>
-                <TouchableOpacity onPress={() => router.back()} style={S.backBtn}>
-                    <Ionicons name="arrow-back" size={22} color={COLORS.purple} />
-                </TouchableOpacity>
-                <Text style={S.headerTitle}>Account Settings</Text>
-                <View style={{ width: 42 }} />
-            </View>
-
-            <ScrollView 
-                style={S.container} 
-                contentContainerStyle={S.content} 
-                showsVerticalScrollIndicator={false}
-            >
-                <View style={S.intro}>
-                    <Text style={S.introH}>Manage Account</Text>
-                    <Text style={S.introS}>Update your security preferences and account privacy settings.</Text>
-                </View>
-
-                {loading ? (
-                    <View style={S.center}><ActivityIndicator color={COLORS.purple} size="large" /></View>
-                ) : (
-                    <>
-                        <View style={S.section}>
-                            <Text style={S.sectionTitle}>Security & Access</Text>
-                            <View style={S.card}>
-                                <NavItem 
-                                    icon="key-outline" label="Change Password" 
-                                    onPress={() => router.push("/profile/settings/ChangePassword")} 
-                                    showChevron 
-                                />
-                                <NavItem 
-                                    icon="shield-checkmark-outline" label="Two-Factor Auth" 
-                                    hint="Managed Securely" onPress={() => {}} 
-                                    showChevron last 
-                                />
-                            </View>
-                        </View>
-
-                        <View style={S.section}>
-                            <Text style={S.sectionTitle}>Privacy & Visibility</Text>
-                            <View style={S.card}>
-                                <View style={S.row}>
-                                    <View style={[S.iconBox, { backgroundColor: COLORS.purple + "10" }]}>
-                                        <Ionicons name="eye-off-outline" size={20} color={COLORS.purple} />
-                                    </View>
-                                    <View style={S.rowBody}>
-                                        <Text style={S.label}>Private Profile</Text>
-                                        <Text style={S.hint}>Only connections can see your full profile</Text>
-                                    </View>
-                                    {savingPrivacy ? (
-                                        <ActivityIndicator color={COLORS.purple} />
-                                    ) : (
-                                        <Switch 
-                                            value={privateProfile} 
-                                            onValueChange={togglePrivate}
-                                            trackColor={{ false: COLORS.border, true: COLORS.purple }}
-                                            thumbColor="#fff"
-                                            ios_backgroundColor={COLORS.border}
-                                        />
-                                    )}
-                                </View>
-                                <NavItem 
-                                    icon="document-text-outline" label="Data Usage & Privacy" 
-                                    onPress={() => {}} 
-                                    showChevron last 
-                                />
-                            </View>
-                        </View>
-
-                        <View style={S.section}>
-                            <Text style={[S.sectionTitle, { color: COLORS.danger }]}>Danger Zone</Text>
-                            <View style={[S.card, { borderColor: COLORS.danger + "30" }]}>
-                                <TouchableOpacity 
-                                    style={[S.row, { borderBottomWidth: 0 }]} 
-                                    onPress={handleDelete} 
-                                    disabled={deleting}
-                                    activeOpacity={0.7}
-                                >
-                                    <View style={[S.iconBox, { backgroundColor: COLORS.danger + "10" }]}>
-                                        {deleting ? (
-                                            <ActivityIndicator color={COLORS.danger} size="small" />
-                                        ) : (
-                                            <Ionicons name="trash-outline" size={20} color={COLORS.danger} />
-                                        )}
-                                    </View>
-                                    <Text style={[S.label, { color: COLORS.danger }]}>
-                                        {deleting ? "Deleting account..." : "Delete Account"}
-                                    </Text>
-                                </TouchableOpacity>
-                            </View>
-                        </View>
-                    </>
-                )}
-
-                <Text style={S.footer}>Version 1.0.8 • Made with ❤️</Text>
-            </ScrollView>
-        </SafeAreaView>
-    );
+  return (
+    <Screen title="Privacy and account">
+      {loading ? <Loading /> : (
+        <>
+          <Group title="Privacy">
+            <Row icon="eye-off-outline" label="Private profile" hint="Only connections can see your full profile" last
+              right={<Switch value={privateProfile} onValueChange={togglePrivate} trackColor={{ false: palette.slate200, true: palette.violet300 }} thumbColor={privateProfile ? palette.violet600 : palette.white} />} />
+          </Group>
+          <Group title="Danger zone">
+            <Row icon="trash-outline" label={deleting ? "Deleting account…" : "Delete account"} hint="Removes your account and data for good" danger last
+              onPress={deleting ? undefined : confirmDelete} right={deleting ? <ActivityIndicator color={palette.red600} /> : undefined} />
+          </Group>
+        </>
+      )}
+    </Screen>
+  );
 }
-
-const S = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: COLORS.bg },
-    container: { flex: 1 },
-    headerRow: {
-        flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-        paddingHorizontal: 20, paddingTop: Platform.OS === "ios" ? 10 : 20, paddingBottom: 10,
-    },
-    backBtn: {
-        width: 42, height: 42, borderRadius: 14,
-        alignItems: "center", justifyContent: "center",
-        backgroundColor: "#fff", borderWidth: 1, borderColor: COLORS.border,
-    },
-    headerTitle: { fontSize: 18, fontFamily: COLORS.fontExtraBold, color: COLORS.purple },
-    content: { padding: 20, paddingBottom: 60 },
-    intro: { marginBottom: 24, paddingLeft: 2 },
-    introH: { fontSize: 32, fontFamily: COLORS.fontExtraBold, color: COLORS.text, letterSpacing: -0.5 },
-    introS: { fontSize: 14, fontFamily: COLORS.font, color: COLORS.muted, marginTop: 4, lineHeight: 20 },
-    section: { marginBottom: 24 },
-    sectionTitle: { 
-        fontSize: 12, fontFamily: COLORS.fontExtraBold, color: COLORS.muted, 
-        textTransform: "uppercase", letterSpacing: 1, marginBottom: 12, marginLeft: 4 
-    },
-    card: {
-        backgroundColor: COLORS.card, borderRadius: 24, overflow: "hidden",
-        borderWidth: 1, borderColor: COLORS.border,
-        shadowColor: "#000", shadowOpacity: 0.03, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
-    },
-    row: {
-        flexDirection: "row", alignItems: "center",
-        padding: 16, borderBottomWidth: 1, borderBottomColor: COLORS.border,
-    },
-    iconBox: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center", marginRight: 16 },
-    rowBody: { flex: 1 },
-    label: { fontSize: 16, fontFamily: COLORS.fontBold, color: COLORS.text },
-    hint: { fontSize: 12, fontFamily: COLORS.font, color: COLORS.muted, marginTop: 2 },
-    footer: { textAlign: "center", color: COLORS.lightMuted, fontSize: 12, fontFamily: COLORS.fontBold, marginTop: 20 },
-    center: { paddingVertical: 60, alignItems: "center" },
-});

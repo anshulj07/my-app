@@ -529,6 +529,7 @@
 //   saveTxt:{color:"#fff",fontSize:15,fontWeight:"900"},
 //   errBox:{marginBottom:12,padding:12,borderRadius:12,backgroundColor:"#FEF2F2",borderWidth:1,borderColor:"#FECACA"},
 //   errTxt:{color:"#991B1B",fontWeight:"700"},
+import { palette } from "../../../constants/theme";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { 
     View, Text, StyleSheet, TouchableOpacity, ScrollView, 
@@ -542,14 +543,14 @@ import { apiFetch } from "../../../lib/apiFetch";
 import * as Haptics from "expo-haptics";
 
 const COLORS = {
-    purple: "#6366F1",
-    purpleBg: "#EEF2FF",
-    bg: "#F9FAFB",
-    card: "#FFFFFF",
-    text: "#111827",
-    muted: "#6B7280",
-    lightMuted: "#9CA3AF",
-    border: "#F3F4F6",
+    purple: palette.violet600,
+    purpleBg: palette.violet50,
+    bg: palette.slate50,
+    card: palette.white,
+    text: palette.slate900,
+    muted: palette.slate500,
+    lightMuted: palette.slate400,
+    border: palette.slate100,
     font: "Outfit_500Medium",
     fontBold: "Outfit_700Bold",
     fontExtraBold: "Outfit_800ExtraBold",
@@ -618,8 +619,8 @@ export default function Preferences() {
                             onPress={() => navigateTo("/profile/settings/Languages")}
                             activeOpacity={0.7}
                         >
-                            <View style={[S.iconBox, { backgroundColor: "#FDF2F8" }]}>
-                                <Ionicons name="language-outline" size={24} color="#DB2777" />
+                            <View style={[S.iconBox, { backgroundColor: palette.violet50 }]}>
+                                <Ionicons name="language-outline" size={24} color={palette.violet600} />
                             </View>
                             <View style={S.cardInfo}>
                                 <Text style={S.cardLabel}>Languages</Text>
@@ -633,8 +634,8 @@ export default function Preferences() {
                             onPress={() => navigateTo("/profile/settings/Interests")}
                             activeOpacity={0.7}
                         >
-                            <View style={[S.iconBox, { backgroundColor: "#F0F9FF" }]}>
-                                <Ionicons name="heart-outline" size={24} color="#0284C7" />
+                            <View style={[S.iconBox, { backgroundColor: palette.slate100 }]}>
+                                <Ionicons name="heart-outline" size={24} color={palette.violet700} />
                             </View>
                             <View style={S.cardInfo}>
                                 <Text style={S.cardLabel}>Interests</Text>
@@ -663,7 +664,7 @@ const S = StyleSheet.create({
     safe: { flex: 1, backgroundColor: COLORS.bg },
     header: {
         flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-        paddingHorizontal: 16, height: 60, backgroundColor: "#fff",
+        paddingHorizontal: 16, height: 60, backgroundColor: palette.white,
         borderBottomWidth: 1, borderBottomColor: COLORS.border,
     },
     headerBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
@@ -674,10 +675,10 @@ const S = StyleSheet.create({
     introS: { fontSize: 15, fontFamily: COLORS.font, color: COLORS.muted, lineHeight: 22 },
     menu: { gap: 16 },
     card: {
-        backgroundColor: "#fff", borderRadius: 24, padding: 20,
+        backgroundColor: palette.white, borderRadius: 24, padding: 20,
         flexDirection: "row", alignItems: "center", gap: 16,
         borderWidth: 1, borderColor: COLORS.border,
-        shadowColor: "#000", shadowOpacity: 0.03, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
+        shadowColor: palette.black, shadowOpacity: 0.03, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
     },
     iconBox: { width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center" },
     cardInfo: { flex: 1 },

@@ -1,22 +1,23 @@
+import { palette } from "../../constants/theme";
 import { StyleSheet, Dimensions, Platform } from "react-native";
 
 const { height: H, width: W } = Dimensions.get("window");
 
 export const C = {
-  bg: "#FFFFFF",
-  purple: "#7C4DFF",
-  purpleBg: "#F0EEFF",
-  purpleSoft: "rgba(124,77,255,0.08)",
-  border: "#F0F0F0",
-  text: "#1A1A1A",
-  muted: "#757575",
-  ink2: "#2C2C2C",
-  white: "#FFFFFF",
+  bg: palette.white,
+  purple: palette.violet600,
+  purpleBg: palette.violet50,
+  purpleSoft: "rgba(124,58,237,0.08)",
+  border: palette.slate200,
+  text: palette.slate900,
+  muted: palette.slate500,
+  ink2: palette.slate800,
+  white: palette.white,
   overlay: "rgba(0,0,0,0.65)",
-  greyLight: "#F5F5F5",
-  success: "#4CAF50",
-  amber: "#FFB300",
-  error: "#F44336",
+  greyLight: palette.slate100,
+  success: palette.green700,
+  amber: palette.amber500,
+  error: palette.red600,
 };
 
 export const styles = StyleSheet.create({
@@ -54,12 +55,12 @@ export const styles = StyleSheet.create({
   },
   backText: {
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     color: C.text,
   },
   stepIndicator: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
     color: C.muted,
   },
   closeBtn: {
@@ -82,7 +83,7 @@ export const styles = StyleSheet.create({
     height: "100%",
   },
   photoPlaceholder: {
-    backgroundColor: "#F9F9F9",
+    backgroundColor: palette.slate50,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -105,7 +106,7 @@ export const styles = StyleSheet.create({
   verifiedText: {
     color: C.white,
     fontSize: 11,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     letterSpacing: 0.5,
   },
   mainContent: {
@@ -113,7 +114,7 @@ export const styles = StyleSheet.create({
   },
   profileName: {
     fontSize: 28,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
     letterSpacing: -0.5,
   },
@@ -126,7 +127,7 @@ export const styles = StyleSheet.create({
   locationText: {
     fontSize: 15,
     color: C.muted,
-    fontWeight: "500",
+    fontFamily: "Outfit_500Medium",
   },
   
   // Trust Signals
@@ -134,7 +135,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F8F8FC",
+    backgroundColor: palette.slate50,
     padding: 16,
     borderRadius: 20,
     marginTop: 24,
@@ -145,19 +146,19 @@ export const styles = StyleSheet.create({
   },
   trustVal: {
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
   },
   trustLabel: {
     fontSize: 12,
     color: C.muted,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
     marginTop: 2,
   },
   trustSep: {
     width: 1,
     height: 30,
-    backgroundColor: "#DDD",
+    backgroundColor: palette.slate300,
   },
 
   divider: {
@@ -168,7 +169,7 @@ export const styles = StyleSheet.create({
 
   headline: {
     fontSize: 22,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
     lineHeight: 30,
     fontStyle: "italic",
@@ -188,12 +189,12 @@ export const styles = StyleSheet.create({
   tagText: {
     color: C.purple,
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
 
   sectionTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
     marginBottom: 12,
   },
@@ -201,12 +202,12 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     color: C.ink2,
     lineHeight: 22,
-    fontWeight: "400",
+    fontFamily: "Outfit_400Regular",
   },
   readMore: {
     color: C.purple,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     marginTop: 8,
   },
 
@@ -222,7 +223,7 @@ export const styles = StyleSheet.create({
   },
   dayNameLabel: {
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     color: C.muted,
   },
 
@@ -236,10 +237,10 @@ export const styles = StyleSheet.create({
   viewAll: {
     color: C.purple,
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
   reviewCard: {
-    backgroundColor: "#F9F9F9",
+    backgroundColor: palette.slate50,
     padding: 16,
     borderRadius: 20,
     marginBottom: 12,
@@ -252,7 +253,7 @@ export const styles = StyleSheet.create({
   },
   reviewName: {
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     color: C.text,
   },
   reviewStars: {
@@ -279,7 +280,7 @@ export const styles = StyleSheet.create({
   reportText: {
     fontSize: 14,
     color: C.muted,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
 
   // Footer
@@ -302,13 +303,13 @@ export const styles = StyleSheet.create({
   },
   footerPrice: {
     fontSize: 22,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
   },
   footerPriceSub: {
     fontSize: 12,
     color: C.muted,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
   bookBtn: {
     backgroundColor: C.purple,
@@ -323,7 +324,7 @@ export const styles = StyleSheet.create({
   bookBtnText: {
     color: C.white,
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
 
   // Common Step Styles
@@ -333,7 +334,7 @@ export const styles = StyleSheet.create({
   },
   stepTitle: {
     fontSize: 24,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
     marginBottom: 4,
     letterSpacing: -0.5,
@@ -342,12 +343,12 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     color: C.muted,
     marginBottom: 24,
-    fontWeight: "500",
+    fontFamily: "Outfit_500Medium",
   },
 
   // Calendar
   calendarContainer: {
-    backgroundColor: "#F9F9F9",
+    backgroundColor: palette.slate50,
     padding: 20,
     borderRadius: 24,
     borderWidth: 1,
@@ -361,7 +362,7 @@ export const styles = StyleSheet.create({
   },
   monthTitle: {
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
   },
   weekDaysRow: {
@@ -373,7 +374,7 @@ export const styles = StyleSheet.create({
     width: 40,
     textAlign: "center",
     fontSize: 12,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     color: C.muted,
   },
   daysGrid: {
@@ -399,8 +400,8 @@ export const styles = StyleSheet.create({
   },
   dayCellText: {
     fontSize: 15,
-    fontWeight: "700",
-    color: "#DDD",
+    fontFamily: "Outfit_700Bold",
+    color: palette.slate300,
   },
   dayCellTextActive: {
     color: C.text,
@@ -434,7 +435,7 @@ export const styles = StyleSheet.create({
   legendText: {
     fontSize: 12,
     color: C.muted,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
 
   // Time & Duration
@@ -443,7 +444,7 @@ export const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.muted,
     letterSpacing: 1,
     marginBottom: 16,
@@ -467,7 +468,7 @@ export const styles = StyleSheet.create({
   },
   durText: {
     fontSize: 15,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     color: C.text,
   },
   durTextSelected: {
@@ -493,7 +494,7 @@ export const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     color: C.text,
   },
   timeTextSelected: {
@@ -502,14 +503,14 @@ export const styles = StyleSheet.create({
   errorBanner: {
     color: C.error,
     fontSize: 14,
-    fontWeight: "600",
-    backgroundColor: "#FFF5F5",
+    fontFamily: "Outfit_600SemiBold",
+    backgroundColor: palette.red50,
     padding: 12,
     borderRadius: 12,
   },
 
   pricePanel: {
-    backgroundColor: "#F8F8FC",
+    backgroundColor: palette.slate50,
     padding: 20,
     borderRadius: 24,
     borderWidth: 1,
@@ -517,7 +518,7 @@ export const styles = StyleSheet.create({
   },
   priceLabel: {
     fontSize: 14,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
     marginBottom: 12,
   },
@@ -529,29 +530,29 @@ export const styles = StyleSheet.create({
   priceKey: {
     fontSize: 14,
     color: C.muted,
-    fontWeight: "500",
+    fontFamily: "Outfit_500Medium",
   },
   priceVal: {
     fontSize: 14,
     color: C.text,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
   totalRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     borderTopWidth: 1,
-    borderTopColor: "#DDD",
+    borderTopColor: palette.slate300,
     marginTop: 8,
     paddingTop: 12,
   },
   totalKey: {
     fontSize: 16,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
   },
   totalVal: {
     fontSize: 20,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.purple,
   },
 
@@ -562,7 +563,7 @@ export const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: C.border,
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOpacity: 0.05,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -581,13 +582,13 @@ export const styles = StyleSheet.create({
   },
   summaryName: {
     fontSize: 20,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
   },
   summaryLoc: {
     fontSize: 14,
     color: C.muted,
-    fontWeight: "500",
+    fontFamily: "Outfit_500Medium",
     marginTop: 2,
   },
   summaryDetails: {
@@ -601,10 +602,10 @@ export const styles = StyleSheet.create({
   summaryText: {
     fontSize: 15,
     color: C.ink2,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
   contactInput: {
-    backgroundColor: "#F9F9F9",
+    backgroundColor: palette.slate50,
     borderWidth: 1,
     borderColor: C.border,
     borderRadius: 12,
@@ -612,14 +613,14 @@ export const styles = StyleSheet.create({
     height: 50,
     fontSize: 15,
     color: C.text,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
   paymentBox: {
     marginTop: 32,
   },
   payLabel: {
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.muted,
     letterSpacing: 1,
     marginBottom: 12,
@@ -627,7 +628,7 @@ export const styles = StyleSheet.create({
   razorpayCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F9F9F9",
+    backgroundColor: palette.slate50,
     padding: 16,
     borderRadius: 20,
     borderWidth: 1,
@@ -636,7 +637,7 @@ export const styles = StyleSheet.create({
   },
   rzpTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     color: C.text,
   },
   rzpSub: {
@@ -657,7 +658,7 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     color: C.purple,
     lineHeight: 18,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
   },
 
   // Success View
@@ -672,7 +673,7 @@ export const styles = StyleSheet.create({
   },
   successTitle: {
     fontSize: 28,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.text,
     textAlign: "center",
   },
@@ -686,14 +687,14 @@ export const styles = StyleSheet.create({
   },
   nextSteps: {
     alignSelf: "stretch",
-    backgroundColor: "#F8F8FC",
+    backgroundColor: palette.slate50,
     padding: 24,
     borderRadius: 24,
     marginTop: 32,
   },
   nextTitle: {
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     color: C.muted,
     letterSpacing: 1.5,
     marginBottom: 16,
@@ -702,7 +703,7 @@ export const styles = StyleSheet.create({
   nextItem: {
     fontSize: 15,
     color: C.text,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     marginBottom: 12,
   },
   successActions: {
@@ -720,7 +721,7 @@ export const styles = StyleSheet.create({
   primaryActionText: {
     color: C.white,
     fontSize: 17,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
   secondaryAction: {
     height: 60,
@@ -728,12 +729,12 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
-    borderColor: "#DDD",
+    borderColor: palette.slate300,
   },
   secondaryActionText: {
     color: C.text,
     fontSize: 16,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
 
   // Footer Actions
@@ -749,12 +750,12 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
   },
   nextBtnDisabled: {
-    backgroundColor: "#CCC",
+    backgroundColor: palette.slate300,
     shadowOpacity: 0,
   },
   nextActionText: {
     color: C.white,
     fontSize: 18,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
 });

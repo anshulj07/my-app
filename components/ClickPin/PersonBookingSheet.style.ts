@@ -1,8 +1,9 @@
+import { palette } from "../../constants/theme";
 import { Platform, StyleSheet } from "react-native";
 
 export const styles = StyleSheet.create({
   // ── SERVICE REDESIGN STYLES ──
-  serviceScroll: { flex: 1, backgroundColor: "#fff" },
+  serviceScroll: { flex: 1, backgroundColor: palette.white },
 
   serviceBannerWrap: { width: "100%", height: 420, position: "relative" },
   serviceBannerImg: { width: "100%", height: "100%" },
@@ -16,11 +17,11 @@ export const styles = StyleSheet.create({
   },
 
   serviceHeader: { padding: 20, paddingTop: 16 },
-  serviceName: { color: "#0F172A", fontSize: 28, fontWeight: "900" },
+  serviceName: { color: palette.slate900, fontSize: 28, fontFamily: "Outfit_800ExtraBold" },
   serviceLoc: {
-    color: "#64748B",
+    color: palette.slate500,
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: "Outfit_600SemiBold",
     marginTop: 4,
     flexDirection: "row",
     alignItems: "center",
@@ -35,21 +36,21 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: palette.slate50,
     borderWidth: 1,
-    borderColor: "#F1F5F9",
+    borderColor: palette.slate100,
   },
-  trustText: { color: "#475569", fontSize: 13, fontWeight: "800" },
-  verifiedBadge: { backgroundColor: "#ECFDF5", borderColor: "#D1FAE5" },
-  verifiedText: { color: "#059669" },
+  trustText: { color: palette.slate600, fontSize: 13, fontFamily: "Outfit_800ExtraBold" },
+  verifiedBadge: { backgroundColor: palette.green50, borderColor: palette.green200 },
+  verifiedText: { color: palette.green700 },
 
-  sep: { height: 1, backgroundColor: "#F1F5F9", marginHorizontal: 20, marginVertical: 8 },
+  sep: { height: 1, backgroundColor: palette.slate100, marginHorizontal: 20, marginVertical: 8 },
 
   personalitySection: { padding: 20 },
   headline: {
-    color: "#1E293B",
+    color: palette.slate800,
     fontSize: 18,
-    fontWeight: "800",
+    fontFamily: "Outfit_800ExtraBold",
     fontStyle: "italic",
     lineHeight: 26,
   },
@@ -58,21 +59,21 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
-    backgroundColor: "#f5f3ff",
+    backgroundColor: palette.violet50,
     borderWidth: 1,
-    borderColor: "#ddd6fe",
+    borderColor: palette.violet100,
   },
-  premiumTagText: { color: "#7c3aed", fontSize: 13, fontWeight: "800" },
+  premiumTagText: { color: palette.violet600, fontSize: 13, fontFamily: "Outfit_800ExtraBold" },
 
   sectionLabel: {
-    color: "#94A3B8",
+    color: palette.slate400,
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
     letterSpacing: 0.5,
     marginBottom: 12,
     textTransform: "uppercase",
   },
-  aboutText: { color: "#475569", fontSize: 15, lineHeight: 24, fontWeight: "500" },
+  aboutText: { color: palette.slate600, fontSize: 15, lineHeight: 24, fontFamily: "Outfit_500Medium" },
 
   availabilityCard: { padding: 20 },
   dayGrid: { flexDirection: "row", gap: 8, marginTop: 8 },
@@ -82,13 +83,13 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: palette.slate50,
     borderWidth: 1,
-    borderColor: "#F1F5F9",
+    borderColor: palette.slate100,
   },
-  dayPillActive: { backgroundColor: "#F5F3FF", borderColor: "#DDD6FE" },
-  dayLetter: { fontSize: 12, fontWeight: "800", color: "#94A3B8" },
-  dayLetterActive: { color: "#7C3AED" },
+  dayPillActive: { backgroundColor: palette.violet50, borderColor: palette.violet100 },
+  dayLetter: { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: palette.slate400 },
+  dayLetterActive: { color: palette.violet600 },
   dayStatus: { fontSize: 10, marginTop: 2 },
 
   pricingRow: { flexDirection: "row", gap: 12, marginTop: 4 },
@@ -96,13 +97,13 @@ export const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     borderWidth: 1.5,
-    borderColor: "#F1F5F9",
+    borderColor: palette.slate100,
     alignItems: "center",
   },
-  priceValue: { color: "#1E293B", fontSize: 18, fontWeight: "900" },
-  priceLabel: { color: "#64748B", fontSize: 12, fontWeight: "700", marginTop: 4 },
+  priceValue: { color: palette.slate800, fontSize: 18, fontFamily: "Outfit_800ExtraBold" },
+  priceLabel: { color: palette.slate500, fontSize: 12, fontFamily: "Outfit_700Bold", marginTop: 4 },
 
   stickyFooter: {
     position: "absolute",
@@ -111,22 +112,22 @@ export const styles = StyleSheet.create({
     right: 0,
     padding: 20,
     paddingBottom: Platform.OS === "ios" ? 40 : 20,
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: palette.slate100,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    shadowColor: "#000",
+    shadowColor: palette.black,
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 10,
   },
-  footerPrice: { fontSize: 22, fontWeight: "900", color: "#0F172A" },
-  footerPriceSub: { fontSize: 12, fontWeight: "700", color: "#64748B", marginTop: 2 },
+  footerPrice: { fontSize: 22, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  footerPriceSub: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.slate500, marginTop: 2 },
   bookBtn: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: palette.violet600,
     paddingHorizontal: 28,
     paddingVertical: 16,
     borderRadius: 16,
@@ -134,7 +135,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  bookBtnText: { color: "#fff", fontSize: 16, fontWeight: "900" },
+  bookBtnText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_800ExtraBold" },
 
   serviceNav: {
     position: "absolute",
@@ -162,12 +163,12 @@ export const styles = StyleSheet.create({
     right: 0,
     top: Platform.OS === "ios" ? 44 : 0,
     bottom: 0,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: palette.white,
     overflow: "hidden",
   },
 
   empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
-  emptyTitle: { color: "#E2E8F0", fontWeight: "900", fontSize: 16, marginBottom: 12 },
+  emptyTitle: { color: palette.slate200, fontFamily: "Outfit_800ExtraBold", fontSize: 16, marginBottom: 12 },
   closePill: {
     height: 44,
     paddingHorizontal: 18,
@@ -178,7 +179,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(148,163,184,0.14)",
   },
-  closePillText: { color: "rgba(226,232,240,0.9)", fontWeight: "900" },
+  closePillText: { color: "rgba(226,232,240,0.9)", fontFamily: "Outfit_800ExtraBold" },
 
   hero: {
     paddingTop: 14,
@@ -209,8 +210,8 @@ export const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 999,
   },
-  miniBadgeText: { color: "#fff", fontWeight: "900", fontSize: 12 },
-  miniBadgeYou: { backgroundColor: "rgba(236,72,153,0.75)" },
+  miniBadgeText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
+  miniBadgeYou: { backgroundColor: "rgba(124,58,237,0.75)" },
 
   editPill: {
     flexDirection: "row",
@@ -224,11 +225,11 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(148,163,184,0.14)",
   },
   editPillPressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
-  editPillText: { color: "rgba(226,232,240,0.95)", fontWeight: "900", fontSize: 12 },
+  editPillText: { color: "rgba(226,232,240,0.95)", fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
 
-  toneFree: { backgroundColor: "rgba(34,197,94,0.78)" },
-  toneService: { backgroundColor: "rgba(139,92,246,0.78)" },
-  toneActive: { backgroundColor: "rgba(59,130,246,0.78)" },
+  toneFree: { backgroundColor: "rgba(21,128,61,0.78)" },
+  toneService: { backgroundColor: "rgba(124,58,237,0.78)" },
+  toneActive: { backgroundColor: "rgba(124,58,237,0.78)" },
   tonePaused: { backgroundColor: "rgba(245,158,11,0.78)" },
   toneMuted: { backgroundColor: "rgba(148,163,184,0.55)" },
 
@@ -245,8 +246,8 @@ export const styles = StyleSheet.create({
   },
   emoji: { fontSize: 28 },
 
-  heroTitle: { marginTop: 12, color: "#E2E8F0", fontWeight: "950" as any, fontSize: 20, letterSpacing: 0.2 },
-  heroSub: { marginTop: 6, color: "rgba(226,232,240,0.70)", fontWeight: "700", lineHeight: 18 },
+  heroTitle: { marginTop: 12, color: palette.slate200, fontWeight: "950" as any, fontSize: 20, letterSpacing: 0.2 },
+  heroSub: { marginTop: 6, color: "rgba(226,232,240,0.70)", fontFamily: "Outfit_700Bold", lineHeight: 18 },
 
   heroChips: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginTop: 12 },
   bigChip: {
@@ -261,10 +262,10 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(148,163,184,0.12)",
   },
   bigChipAccent: {
-    backgroundColor: "rgba(10,132,255,0.85)",
+    backgroundColor: "rgba(124,58,237,0.85)",
     borderColor: "rgba(255,255,255,0.12)",
   },
-  bigChipText: { color: "rgba(226,232,240,0.92)", fontWeight: "900", fontSize: 13 },
+  bigChipText: { color: "rgba(226,232,240,0.92)", fontFamily: "Outfit_800ExtraBold", fontSize: 13 },
 
   body: { padding: 14 },
 
@@ -291,8 +292,8 @@ export const styles = StyleSheet.create({
   creatorAvatar: { width: "100%", height: "100%" },
   creatorAvatarFallback: { flex: 1, alignItems: "center", justifyContent: "center" },
 
-  creatorRowName: { color: "#E2E8F0", fontWeight: "900", fontSize: 14 },
-  creatorRowAbout: { marginTop: 4, color: "rgba(226,232,240,0.68)", fontWeight: "700", fontSize: 12, lineHeight: 16 },
+  creatorRowName: { color: palette.slate200, fontFamily: "Outfit_800ExtraBold", fontSize: 14 },
+  creatorRowAbout: { marginTop: 4, color: "rgba(226,232,240,0.68)", fontFamily: "Outfit_700Bold", fontSize: 12, lineHeight: 16 },
 
   sectionCard: {
     marginTop: 12,
@@ -303,12 +304,12 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(148,163,184,0.10)",
   },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sectionTitle: { color: "#E2E8F0", fontWeight: "950" as any, fontSize: 13 },
-  sectionHint: { marginTop: 8, color: "rgba(226,232,240,0.64)", fontWeight: "700", fontSize: 12, lineHeight: 16 },
+  sectionTitle: { color: palette.slate200, fontWeight: "950" as any, fontSize: 13 },
+  sectionHint: { marginTop: 8, color: "rgba(226,232,240,0.64)", fontFamily: "Outfit_700Bold", fontSize: 12, lineHeight: 16 },
 
-  linkText: { color: "rgba(10,132,255,0.95)", fontWeight: "900", fontSize: 12 },
+  linkText: { color: "rgba(124,58,237,0.95)", fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
 
-  descText: { marginTop: 10, color: "rgba(226,232,240,0.82)", fontWeight: "700", fontSize: 13, lineHeight: 18 },
+  descText: { marginTop: 10, color: "rgba(226,232,240,0.82)", fontFamily: "Outfit_700Bold", fontSize: 13, lineHeight: 18 },
 
   grid: { marginTop: 12, flexDirection: "row", flexWrap: "wrap", gap: 10 },
   gridCard: {
@@ -319,14 +320,14 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(148,163,184,0.10)",
   },
-  gridLabel: { color: "rgba(226,232,240,0.58)", fontWeight: "900", fontSize: 12 },
-  gridValue: { marginTop: 6, color: "#E2E8F0", fontWeight: "900", fontSize: 13, lineHeight: 18 },
+  gridLabel: { color: "rgba(226,232,240,0.58)", fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
+  gridValue: { marginTop: 6, color: palette.slate200, fontFamily: "Outfit_800ExtraBold", fontSize: 13, lineHeight: 18 },
 
   ctaBar: { position: "absolute", left: 14, right: 14, bottom: 14, gap: 10 },
   cta: {
     height: 56,
     borderRadius: 18,
-    backgroundColor: "rgba(10,132,255,0.92)",
+    backgroundColor: "rgba(124,58,237,0.92)",
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -346,7 +347,7 @@ export const styles = StyleSheet.create({
     top: -160,
     backgroundColor: "rgba(255,255,255,0.18)",
   },
-  ctaText: { color: "#fff", fontWeight: "950" as any, fontSize: 15 },
+  ctaText: { color: palette.white, fontWeight: "950" as any, fontSize: 15 },
 
   ctaGhost: {
     height: 48,
@@ -358,7 +359,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(148,163,184,0.14)",
   },
   ctaGhostPressed: { backgroundColor: "rgba(255,255,255,0.07)" },
-  ctaGhostText: { color: "rgba(226,232,240,0.85)", fontWeight: "900" },
+  ctaGhostText: { color: "rgba(226,232,240,0.85)", fontFamily: "Outfit_800ExtraBold" },
 
   ctaDelete: {
     flexDirection: "row",
@@ -368,7 +369,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "rgba(248,113,113,0.07)",
     borderColor: "rgba(248,113,113,0.25)",
   },
-  ctaDeleteText: { color: "#F87171", fontWeight: "900" as any },
+  ctaDeleteText: { color: palette.red400, fontWeight: "900" as any },
   
   // Capacity Dashboard Styles
   capacityCard: {
@@ -394,25 +395,25 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
-    backgroundColor: "rgba(34,197,94,0.12)",
+    backgroundColor: "rgba(21,128,61,0.12)",
   },
   capacityStatusText: {
-    color: "#22C55E",
+    color: palette.green700,
     fontSize: 10,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
   capacityStatusFull: {
     backgroundColor: "rgba(248,113,113,0.12)",
   },
   capacityStatusFullText: {
-    color: "#F87171",
+    color: palette.red400,
   },
   // ✅ Approval required badge styles
   capacityStatusApproval: {
     backgroundColor: "rgba(245,158,11,0.12)",
   },
   capacityStatusApprovalText: {
-    color: "#F59E0B",
+    color: palette.amber500,
   },
   progressBarContainer: {
     height: 8,
@@ -423,7 +424,7 @@ export const styles = StyleSheet.create({
   },
   progressBar: {
     height: "100%",
-    backgroundColor: "#0A84FF",
+    backgroundColor: palette.violet600,
     borderRadius: 4,
   },
   capacityInfo: {
@@ -432,14 +433,14 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   capacityJoinedText: {
-    color: "#E2E8F0",
+    color: palette.slate200,
     fontSize: 12,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
   capacityRemainingText: {
     color: "rgba(226,232,240,0.5)",
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
   },
   
   // Pending Approval Banner
@@ -463,14 +464,14 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   pendingBannerTitle: {
-    color: "#F59E0B",
+    color: palette.amber500,
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Outfit_800ExtraBold",
   },
   pendingBannerSub: {
     color: "rgba(245,158,11,0.7)",
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: "Outfit_700Bold",
     marginTop: 2,
   },
 
@@ -480,12 +481,12 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
-    backgroundColor: "#F1F5F9",
+    backgroundColor: palette.slate100,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: palette.slate200,
   },
-  tagText: { fontSize: 12, fontWeight: "700", color: "#64748B" },
+  tagText: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.slate500 },
   daysRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
   dayCol: { alignItems: "center", gap: 4 },
-  dayNameLabel: { fontSize: 11, fontWeight: "800" },
+  dayNameLabel: { fontSize: 11, fontFamily: "Outfit_800ExtraBold" },
 });

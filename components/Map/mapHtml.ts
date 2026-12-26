@@ -1,5 +1,8 @@
 
 // components/Map/mapHtml.ts
+// Google 2D map for normal use; a MapLibre globe takes over when fully zoomed out.
+import { WORLD_GEOJSON, WORLD_LABELS } from "./worldGeo";
+
 export function buildMapHtml(args: {
   googleKey: string;
   eventsJson: string;
@@ -23,7 +26,7 @@ export function buildMapHtml(args: {
     #live-pins-container { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:2; }
     .live-ring {
       position: absolute;
-      border: 3px solid #ef4444;
+      border: 3px solid #DC2626;
       border-radius: 50%;
       pointer-events: none;
       animation: pulse-ring 1.5s infinite ease-out;
@@ -36,7 +39,7 @@ export function buildMapHtml(args: {
     /* ══ BOTTOM SHEET ══ */
     #stack-popup{
       position:absolute;bottom:0;left:0;right:0;
-      background:#fff;
+      background:#FFFFFF;
       border-radius:24px 24px 0 0;
       box-shadow:0 -2px 40px rgba(0,0,0,0.18),0 -1px 0 rgba(0,0,0,0.06);
       z-index:10000;
@@ -48,25 +51,25 @@ export function buildMapHtml(args: {
     #stack-popup.open{transform:translateY(0);}
     #stack-handle{width:40px;height:4px;border-radius:2px;background:rgba(0,0,0,0.12);margin:12px auto 0;flex-shrink:0;}
     #stack-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 8px;flex-shrink:0;}
-    #stack-label{font-size:11px;font-weight:700;letter-spacing:0.6px;color:#94a3b8;text-transform:uppercase;font-family:-apple-system,system-ui,sans-serif;}
-    #stack-count-pill{font-size:12px;font-weight:700;background:rgba(79,70,229,0.1);color:#4f46e5;border-radius:20px;padding:3px 10px;font-family:-apple-system,system-ui,sans-serif;}
-    #stack-close{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,0.07);border:none;outline:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#64748b;font-size:14px;font-weight:600;flex-shrink:0;}
+    #stack-label{font-size:11px;font-weight:700;letter-spacing:0.6px;color:#94A3B8;text-transform:uppercase;font-family:-apple-system,system-ui,sans-serif;}
+    #stack-count-pill{font-size:12px;font-weight:700;background:rgba(124,58,237,0.1);color:#7C3AED;border-radius:20px;padding:3px 10px;font-family:-apple-system,system-ui,sans-serif;}
+    #stack-close{width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,0.07);border:none;outline:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#64748B;font-size:14px;font-weight:600;flex-shrink:0;}
     #stack-list{overflow-y:auto;flex:1;padding:4px 14px 20px;-webkit-overflow-scrolling:touch;}
     .si{display:flex;align-items:center;gap:14px;padding:11px 10px;border-radius:16px;cursor:pointer;touch-action:manipulation;transition:background 0.14s ease;position:relative;}
     .si:active{background:rgba(0,0,0,0.05);}
     .si+.si::before{content:"";position:absolute;top:0;left:68px;right:10px;height:1px;background:rgba(0,0,0,0.06);}
     .si-icon{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;background:rgba(0,0,0,0.04);}
-    .si-icon.free{background:rgba(22,163,74,0.10);}.si-icon.paid{background:rgba(234,88,12,0.10);}.si-icon.service{background:rgba(124,58,237,0.10);}.si-icon.recurring{background:rgba(20,184,166,0.10);}.si-icon.mine{background:rgba(99,102,241,0.12);}
+    .si-icon.free{background:rgba(21,128,61,0.10);}.si-icon.paid{background:rgba(220,38,38,0.10);}.si-icon.service{background:rgba(124,58,237,0.10);}.si-icon.recurring{background:rgba(21,128,61,0.10);}.si-icon.mine{background:rgba(124,58,237,0.12);}
     .si-body{flex:1;min-width:0;}
-    .si-title{font-size:15px;font-weight:600;color:#0f172a;font-family:-apple-system,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.2px;}
-    .si-sub{font-size:12px;color:#94a3b8;margin-top:2px;font-family:-apple-system,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .si-title{font-size:15px;font-weight:600;color:#0F172A;font-family:-apple-system,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.2px;}
+    .si-sub{font-size:12px;color:#94A3B8;margin-top:2px;font-family:-apple-system,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .si-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;flex-shrink:0;letter-spacing:0.1px;font-family:-apple-system,system-ui,sans-serif;}
-    .si-pill.free{background:rgba(22,163,74,0.12);color:#16a34a;}.si-pill.paid{background:rgba(234,88,12,0.12);color:#ea580c;}.si-pill.service{background:rgba(124,58,237,0.12);color:#7c3aed;}.si-pill.recurring{background:rgba(20,184,166,0.12);color:#14b8a6;}.si-pill.mine{background:rgba(99,102,241,0.12);color:#4f46e5;}
-    .si-arrow{color:#cbd5e1;font-size:16px;flex-shrink:0;margin-left:2px;}
+    .si-pill.free{background:rgba(21,128,61,0.12);color:#15803D;}.si-pill.paid{background:rgba(220,38,38,0.12);color:#DC2626;}.si-pill.service{background:rgba(124,58,237,0.12);color:#7C3AED;}.si-pill.recurring{background:rgba(21,128,61,0.12);color:#15803D;}.si-pill.mine{background:rgba(124,58,237,0.12);color:#7C3AED;}
+    .si-arrow{color:#CBD5E1;font-size:16px;flex-shrink:0;margin-left:2px;}
     /* toast */
     #toast{
       position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
-      background:rgba(15,23,42,0.84);color:#f1f5f9;
+      background:rgba(15,23,42,0.84);color:#F1F5F9;
       border-radius:20px;padding:7px 18px;
       font:12px/1.5 -apple-system,system-ui,sans-serif;
       white-space:nowrap;z-index:9998;pointer-events:none;
@@ -74,10 +77,16 @@ export function buildMapHtml(args: {
       opacity:0;transition:opacity 0.25s ease;letter-spacing:0.1px;
     }
     #toast.show{opacity:1;}
+    #globe{position:absolute;top:0;left:0;width:100%;height:100%;z-index:500;background:#0B1120;opacity:0;visibility:hidden;transition:opacity 0.35s ease,visibility 0.35s;}
+    #globe.open{opacity:1;visibility:visible;}
+    .gpin{width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid #7C3AED;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 2px 10px rgba(0,0,0,0.3);}
+    .gcluster{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#A78BFA,#7C3AED);border:3px solid rgba(255,255,255,0.95);box-shadow:0 0 0 9px rgba(124,58,237,0.18),0 4px 14px rgba(124,58,237,0.4);display:flex;align-items:center;justify-content:center;color:#fff;font:bold 15px -apple-system,system-ui,sans-serif;}
+    .glabel{color:#475569;font:600 11px -apple-system,system-ui,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none;}
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <div id="globe"></div>
   <canvas id="pin-canvas"></canvas>
   <div id="live-pins-container"></div>
   <div id="stack-popup">
@@ -156,12 +165,12 @@ export function buildMapHtml(args: {
 
     function pinColor(ev){
       var k=ev.kind||'';
-      if(ev.isRecurring)       return '#14b8a6';
-      if(k.indexOf('free')>=0) return '#22c55e';
-      if(k.indexOf('paid')>=0) return '#f59e0b';
-      if(k==='service')        return '#8b5cf6';
-      if(isOwn(ev)) return '#4f46e5';
-      return '#6c63ff';
+      if(ev.isRecurring)       return '#15803D';
+      if(k.indexOf('free')>=0) return '#15803D';
+      if(k.indexOf('paid')>=0) return '#F59E0B';
+      if(k==='service')        return '#7C3AED';
+      if(isOwn(ev)) return '#7C3AED';
+      return '#7C3AED';
     }
 
     function kindLabel(ev){
@@ -181,6 +190,123 @@ export function buildMapHtml(args: {
       if(k.indexOf('paid')>=0) return 'paid';
       if(k==='service')        return 'service';
       return '';
+    }
+
+    // Tapping a single pin opens the drawer without moving the map.
+    function focusPin(ev){
+      selectedId=ev._id||null;
+      scheduleLayout();
+      post('pinClick',{event:ev});
+    }
+
+    // ── Globe (loaded only the first time it is needed) ──
+    // Only a real two-finger pinch may open the globe, never the app's own zoom changes.
+    var lastPinch=0;
+    ['touchstart','touchmove','touchend'].forEach(function(type){
+      document.addEventListener(type,function(e){if(e.touches.length>=2)lastPinch=Date.now();},{capture:true,passive:true});
+    });
+    var globe=null, globeOpen=false, globeLoading=false, globeMarkers=[], globeWaiting=[];
+    function loadGlobeLib(done){
+      if(window.maplibregl){done();return;}
+      globeWaiting.push(done);
+      if(globeLoading)return;
+      globeLoading=true;
+      var css=document.createElement('link');css.rel='stylesheet';
+      css.href='https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css';
+      var js=document.createElement('script');js.src='https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js';
+      js.onload=function(){globeLoading=false;globeWaiting.splice(0).forEach(function(f){f();});};
+      js.onerror=function(){globeLoading=false;globeWaiting=[];post('log',{msg:'Globe failed to load'});};
+      document.head.appendChild(css);document.head.appendChild(js);
+    }
+    var WORLD=` + WORLD_GEOJSON + `;
+    var LABELS=` + WORLD_LABELS + `;
+
+    // Built once, hidden, soon after the map is ready so it appears instantly.
+    function buildGlobe(center){
+      if(globe)return;
+      globe=new maplibregl.Map({container:'globe',center:center,zoom:1.7,minZoom:1.5,maxZoom:5,
+        style:{version:8,projection:{type:'globe'},
+          sources:{world:{type:'geojson',data:WORLD}},
+          layers:[
+            {id:'sea',type:'background',paint:{'background-color':'#AADAFF'}},
+            {id:'land',type:'fill',source:'world',paint:{'fill-color':'#E9F3E3'}},
+            {id:'borders',type:'line',source:'world',paint:{'line-color':'#8FA3BA','line-width':0.8}}
+          ]},
+        dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:0,
+        pixelRatio:Math.min(window.devicePixelRatio||1,1.5),attributionControl:false});
+      // Zoom around the screen centre so the view doesn't slide away towards the fingers.
+      globe.touchZoomRotate.enable({around:'center'});
+      globe.touchZoomRotate.disableRotation();
+      for(var i=0;i<LABELS.length;i++){
+        var el=document.createElement('div');el.className='glabel';el.textContent=LABELS[i][0];
+        new maplibregl.Marker({element:el,opacityWhenCovered:'0'}).setLngLat([LABELS[i][1],LABELS[i][2]]).addTo(globe);
+      }
+      globe.on('moveend',drawGlobePins);
+      globe.on('zoomend',function(){if(globeOpen&&globe.getZoom()>=3)closeGlobe();});
+    }
+
+    // Same idea as the 2D map: nearby events merge into one bubble with a count.
+    function drawGlobePins(){
+      globeMarkers.forEach(function(m){m.remove();});
+      globeMarkers=[];
+      var groups=[];
+      DATA.forEach(function(ev){
+        var lat=Number(ev.lat),lng=Number(ev.lng);
+        if(!isFinite(lat)||!isFinite(lng))return;
+        var pt=globe.project([lng,lat]);
+        for(var i=0;i<groups.length;i++){
+          var dx=pt.x-groups[i].x,dy=pt.y-groups[i].y;
+          if(dx*dx+dy*dy<52*52){groups[i].items.push(ev);return;}
+        }
+        groups.push({x:pt.x,y:pt.y,lng:lng,lat:lat,items:[ev]});
+      });
+      groups.forEach(function(g){
+        var el=document.createElement('div'), one=g.items.length===1;
+        el.className=one?'gpin':'gcluster';
+        el.textContent=one?(g.items[0].emoji||'📍'):String(g.items.length);
+        if(one)el.style.borderColor=pinColor(g.items[0]);
+        el.addEventListener('click',function(e){
+          e.stopPropagation();
+          closeGlobe([g.lng,g.lat]);
+          if(one)focusPin(g.items[0]);
+          else expandCluster(g.items);
+        });
+        globeMarkers.push(new maplibregl.Marker({element:el,opacityWhenCovered:'0'}).setLngLat([g.lng,g.lat]).addTo(globe));
+      });
+    }
+
+    // One tap on a globe cluster goes straight to its events on the 2D map.
+    function expandCluster(items){
+      var bounds=new google.maps.LatLngBounds();
+      items.forEach(function(ev){bounds.extend({lat:Number(ev.lat),lng:Number(ev.lng)});});
+      var ne=bounds.getNorthEast(), sw=bounds.getSouthWest();
+      if(ne.lat()-sw.lat()<0.001&&ne.lng()-sw.lng()<0.001){
+        // Same spot: zooming cannot separate them, so list them.
+        map.setCenter(bounds.getCenter());map.setZoom(16);
+        setTimeout(function(){openStack(items);},500);
+        return;
+      }
+      map.fitBounds(bounds,{top:170,bottom:130,left:60,right:60});
+    }
+
+    function openGlobe(){
+      if(globeOpen)return;
+      loadGlobeLib(function(){
+        var c=map.getCenter(), center=[c.lng(),c.lat()];
+        globeOpen=true;closeStack(); // app buttons stay visible on the globe
+        buildGlobe(center);
+        document.getElementById('globe').classList.add('open');
+        globe.resize();globe.jumpTo({center:center,zoom:1.7});
+        drawGlobePins();
+      });
+    }
+    function closeGlobe(target){
+      if(!globeOpen)return;
+      globeOpen=false;
+      var c=target?{lng:target[0],lat:target[1]}:globe.getCenter();
+      map.setCenter({lat:Math.max(-80,Math.min(80,c.lat)),lng:c.lng});
+      map.setZoom(5);
+      document.getElementById('globe').classList.remove('open');
     }
 
     // ── Stack popup ──────────────────────────────────────
@@ -213,7 +339,7 @@ export function buildMapHtml(args: {
           el.addEventListener('click',function(e){
             e.stopPropagation();
             closeStack();
-            post('pinClick',{event:ev});
+            focusPin(ev);
             showToast((ev.emoji||'📍')+' '+(ev.title||''));
           });
           list.appendChild(el);
@@ -335,7 +461,7 @@ export function buildMapHtml(args: {
           // ── Single Pin ─────────────────────────────────────
           var ev=g.items[0].ev;
           var isLive = isEventLive(ev);
-          var color = isLive ? '#ef4444' : pinColor(ev);
+          var color = isLive ? '#DC2626' : pinColor(ev);
           var isSel=ev._id&&ev._id===selectedId;
           var r=isSel?PIN_R+5:PIN_R;
 
@@ -359,7 +485,7 @@ export function buildMapHtml(args: {
           // White fill circle
           ctx.beginPath();
           ctx.arc(x,y,r,0,Math.PI*2);
-          ctx.fillStyle='#ffffff';
+          ctx.fillStyle='#FFFFFF';
           ctx.fill();
 
           ctx.shadowBlur=0;ctx.shadowOffsetY=0;
@@ -383,7 +509,7 @@ export function buildMapHtml(args: {
           ctx.lineTo(x+tailW, y+r-3);
           ctx.lineTo(x, y+r+tailH);
           ctx.closePath();
-          ctx.fillStyle='#ffffff';
+          ctx.fillStyle='#FFFFFF';
           ctx.fill();
           ctx.strokeStyle=color;
           ctx.lineWidth=2;
@@ -393,7 +519,7 @@ export function buildMapHtml(args: {
           if(isSel){
             ctx.beginPath();
             ctx.arc(x,y,r+5,0,Math.PI*2);
-            ctx.strokeStyle=color.replace(')',',0.3)').replace('rgb','rgba')||'rgba(108,99,255,0.3)';
+            ctx.strokeStyle=color.replace(')',',0.3)').replace('rgb','rgba')||'rgba(124,58,237,0.3)';
             ctx.lineWidth=3;
             ctx.stroke();
           }
@@ -410,18 +536,18 @@ export function buildMapHtml(args: {
           // Outer halo
           ctx.beginPath();
           ctx.arc(x,y,cr+9,0,Math.PI*2);
-          ctx.fillStyle='rgba(79,70,229,0.12)';
+          ctx.fillStyle='rgba(124,58,237,0.12)';
           ctx.fill();
 
           // Drop shadow
-          ctx.shadowColor='rgba(79,70,229,0.40)';
+          ctx.shadowColor='rgba(124,58,237,0.40)';
           ctx.shadowBlur=14;
           ctx.shadowOffsetY=4;
 
           // Gradient fill
           var grad=ctx.createRadialGradient(x,y-cr*0.3,cr*0.05,x,y,cr);
-          grad.addColorStop(0,'#818cf8');
-          grad.addColorStop(1,'#4f46e5');
+          grad.addColorStop(0,'#A78BFA');
+          grad.addColorStop(1,'#7C3AED');
           ctx.beginPath();
           ctx.arc(x,y,cr,0,Math.PI*2);
           ctx.fillStyle=grad;
@@ -438,7 +564,7 @@ export function buildMapHtml(args: {
           ctx.font='bold '+(cr*0.72)+'px -apple-system,system-ui,sans-serif';
           ctx.textAlign='center';
           ctx.textBaseline='middle';
-          ctx.fillStyle='#ffffff';
+          ctx.fillStyle='#FFFFFF';
           ctx.fillText(n>999?'999+':String(n),x,y);
 
           ctx.restore();
@@ -482,7 +608,7 @@ export function buildMapHtml(args: {
       touchStart={x:t.clientX,y:t.clientY,t:Date.now()};
     },{passive:true});
     document.addEventListener('touchend',function(e){
-      if(stackOpen)return;
+      if(stackOpen||globeOpen)return;
       var t=e.changedTouches[0];
       var dx=t.clientX-touchStart.x, dy=t.clientY-touchStart.y;
       var moved=Math.sqrt(dx*dx+dy*dy);
@@ -491,6 +617,7 @@ export function buildMapHtml(args: {
       handleTap(t.clientX, t.clientY);
     },{passive:true});
     document.addEventListener('click',function(e){
+      if(globeOpen)return;
       if(stackOpen){closeStack();return;}
       // Only handle clicks not handled by touch
       handleTap(e.clientX,e.clientY);
@@ -501,9 +628,7 @@ export function buildMapHtml(args: {
       if(!g){selectedId=null;scheduleLayout();return;}
       if(g.items.length===1){
         var ev=g.items[0].ev;
-        selectedId=ev._id||null;
-        scheduleLayout();
-        post('pinClick',{event:ev});
+        focusPin(ev);
         showToast((ev.emoji||'📍')+' '+(ev.title||''));
       } else {
         // Check if all same position → stack popup
@@ -553,7 +678,9 @@ export function buildMapHtml(args: {
 
       map=new google.maps.Map(document.getElementById('map'),{
         center:CENTER,zoom:ZOOM,
-        disableDefaultUI:true,clickableIcons:false,gestureHandling:'greedy',
+        disableDefaultUI:true,clickableIcons:false,gestureHandling:'greedy',keyboardShortcuts:false,
+        // Business and transit icons compete with event pins.
+        styles:[{featureType:'poi.business',stylers:[{visibility:'off'}]},{featureType:'poi',elementType:'labels.icon',stylers:[{visibility:'off'}]},{featureType:'transit',stylers:[{visibility:'off'}]}],
         minZoom: 4,
         restriction: {
           latLngBounds: { north: 85, south: -85, west: -180, east: 180 },
@@ -575,10 +702,11 @@ export function buildMapHtml(args: {
       dummy.setMap(map);
 
       google.maps.event.addListener(map,'idle',scheduleLayout);
-      google.maps.event.addListener(map,'zoom_changed',function(){closeStack();scheduleLayout();});
+      google.maps.event.addListener(map,'zoom_changed',function(){closeStack();scheduleLayout();if(map.getZoom()<=4&&Date.now()-lastPinch<1500)openGlobe();});
       google.maps.event.addListener(map,'click',function(){closeStack();selectedId=null;scheduleLayout();});
 
       post('ready', {});
+      setTimeout(function(){loadGlobeLib(function(){var c=map.getCenter();buildGlobe([c.lng(),c.lat()]);});},1500);
     }
     window.initMap=initMap;
 
@@ -602,6 +730,7 @@ export function buildMapHtml(args: {
           var lat=Number(msg.lat),lng=Number(msg.lng);
           if(!isFinite(lat)||!isFinite(lng))return;
           if(!map){setTimeout(function(){handleMsg(data);},400);return;}
+          closeGlobe([lng,lat]);
 
           var target = new google.maps.LatLng(lat, lng);
           var start  = map.getCenter();

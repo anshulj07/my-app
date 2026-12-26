@@ -1,73 +1,190 @@
+// Picks a map-pin emoji from an event title.
+// Rules run top to bottom, so specific topics must stay above generic ones
+// ("food walk" before "walk", "coffee social" before "social").
+// Every emoji in a rule fits that topic; the title decides which one is used,
+// so similar events do not all look the same on the map.
+const RULES: [string, string[]][] = [
+  // US and UK phrases (above the single words they contain)
+  ["pub ?quiz|quiz night|trivia( night)?", ["❓", "🧠"]],
+  ["cars? (and|n) coffee|car (show|meet)", ["🚗", "🏎️"]],
+  ["car ?boot|jumble sale|yard sale|garage sale|thrift|swap meet|vintage (market|fair)", ["🏷️", "🛍️"]],
+  ["bake ?sale|bake ?off", ["🧁", "🍪"]],
+  ["farmers? market", ["🥕", "🧺"]],
+  ["sunday roast|roast dinner|carvery", ["🍗", "🥧"]],
+  ["fish (and|n) chips|chippy", ["🍟", "🐟"]],
+  ["afternoon tea|cream tea|high tea", ["🫖", "🍰"]],
+  ["cheese", ["🧀"]],
+  ["oysters?|seafood|crab|lobster", ["🦪", "🦞"]],
+  ["vegan|vegetarian|plant based", ["🥗", "🥑"]],
+  ["pool party", ["🏊", "🍹"]],
+  ["escape room", ["🗝️", "🔐"]],
+  ["axe throwing", ["🪓"]],
+  ["paintball|laser ?tag|airsoft", ["🔫"]],
+  ["go ?kart(s|ing)?|karting", ["🏎️"]],
+  ["mini ?golf|crazy golf", ["⛳"]],
+  ["halloween|trick or treat|spooky|pumpkin", ["🎃", "👻"]],
+  ["thanksgiving|friendsgiving", ["🦃", "🥧"]],
+  ["easter|egg hunt", ["🐣", "🥚"]],
+  ["st ?patrick(s| s)?( day)?|paddy s day", ["☘️"]],
+  ["fireworks|bonfire night|guy fawkes|(4th|fourth) of july|independence day", ["🎆", "🎇"]],
+  ["pride|lgbtq?", ["🏳️‍🌈", "🌈"]],
+  ["super ?bowl|nfl|american football|flag football|tailgat(e|ing)", ["🏈"]],
+
+  // more sport
+  ["baseball|softball|mlb", ["⚾"]],
+  ["rugby", ["🏉"]],
+  ["golf", ["⛳", "🏌️"]],
+  ["ice hockey|nhl", ["🏒"]],
+  ["hockey", ["🏑"]],
+  ["lacrosse", ["🥍"]],
+  ["frisbee|disc golf", ["🥏"]],
+  ["darts?", ["🎯"]],
+  ["snooker|billiards|pool (night|tournament)", ["🎱"]],
+  ["climb(ing)?|boulder(ing)?", ["🧗"]],
+  ["surf(ing)?|paddle ?board(ing)?", ["🏄"]],
+  ["ski(ing)?|snowboard(ing)?", ["⛷️", "🏂"]],
+  ["ice ?skating", ["⛸️"]],
+  ["fish(ing)?|angling", ["🎣"]],
+  ["horse|equestrian|riding", ["🐎"]],
+  ["box(ing)?|mma|kickboxing", ["🥊"]],
+  ["martial arts|karate|judo|jiu ?jitsu|taekwondo", ["🥋"]],
+
+  // more hobbies and community
+  ["knit(ting)?|crochet|sew(ing)?|quilting", ["🧶", "🧵"]],
+  ["garden(ing)?|allotment", ["🪴", "🌻"]],
+  ["vinyl|record fair", ["💿"]],
+  ["choir|gospel|a cappella", ["🎶", "🎤"]],
+  ["orchestra|symphony|opera|recital", ["🎻", "🎼"]],
+  ["ballet", ["🩰"]],
+  ["ceilidh|line danc(e|ing)", ["💃", "🤠"]],
+  ["hip ?hop|rap", ["🎤", "🎧"]],
+  ["church|worship|bible", ["⛪", "🙏"]],
+  ["mental health|support group|wellbeing|wellness|therapy", ["💚", "🫂"]],
+  ["protest|rally|campaign|climate march", ["📢", "✊"]],
+  ["fundrais(er|ing)|raffle|gala", ["🎟️", "💝"]],
+  ["toastmasters|public speaking|debate", ["🗣️", "🎙️"]],
+  ["mums?|moms?|dads?|parents?|toddlers?|baby|babies", ["👨‍👩‍👧", "🍼"]],
+
+  // food and drinks
+  ["ramen|noodles?", ["🍜", "🥢"]],
+  ["sushi", ["🍣", "🍱"]],
+  ["pizza", ["🍕"]],
+  ["burgers?", ["🍔", "🍟"]],
+  ["biryani|curry|thali", ["🍛", "🥘"]],
+  ["tacos?|burrito", ["🌮", "🌯"]],
+  ["bbq|barbecue|grill|cookout", ["🍖", "🍢"]],
+  ["ice ?cream|gelato|kulfi", ["🍦", "🍨"]],
+  ["cake|bakery|baking|dessert|sweets?|mithai", ["🧁", "🍰", "🍩"]],
+  ["boba|bubble ?tea", ["🧋"]],
+  ["chai|tea|matcha", ["🫖", "🍵"]],
+  ["coffee|cafe|espresso|latte|cappuccino", ["☕", "🥐", "🍪"]],
+  ["brunch|breakfast|poha|pancakes?|waffles?", ["🥞", "🧇", "🍳"]],
+  ["food (festival|fest|fair|mela)", ["🍔", "🌭", "🍿"]],
+  ["(food|street food) (walk|tour|crawl|trail)", ["🌮", "🥟", "🍢", "🥙", "🍜", "🍡", "🌯", "🥘"]],
+  ["wine|vineyard", ["🍷", "🍇"]],
+  ["cocktails?|mocktails?|mixology|happy ?hour", ["🍸", "🍹"]],
+  ["beer|brewery|pub( crawl)?|bar ?crawl|pints?|drinks?", ["🍺", "🍻"]],
+  ["dinner|supper|lunch|potluck|restaurant|foodies?|food|meal", ["🍽️", "🍱", "🍲"]],
+
+  // tech and work
+  ["hackathon|coding|code|developers?|programming", ["💻", "⌨️", "👾"]],
+  ["ai|robotics?|machine learning", ["🤖", "🧠"]],
+  ["startups?|founders?|entrepreneurs?|pitch", ["🚀", "💡", "📈", "🦄", "🎯", "💼"]],
+  ["network(ing)?|careers?|job ?fair|hiring", ["🤝", "💼"]],
+  ["finance|invest(ing|ment)?|stocks?|trading|crypto", ["💰", "📊"]],
+  ["marketing|seo|branding", ["📣", "📊"]],
+  ["design|ui|ux", ["🎨", "📐"]],
+
+  // performing arts
+  ["karaoke|open ?mic", ["🎙️", "🎤"]],
+  ["stand ?up|comedy", ["😂", "🎭"]],
+  ["poetry|shayari|mushaira|storytelling", ["✒️", "📜"]],
+  ["dj|edm|rave|clubbing|night ?club|club night|night ?out", ["🎧", "🪩"]],
+  ["garba|navratri|dandiya", ["🥁", "💃"]],
+  ["dance|dancing|salsa|zumba|bhangra", ["💃", "🕺"]],
+  ["sufi|classical|sitar", ["🪕", "🎶"]],
+  ["jazz|saxophone", ["🎷"]],
+  ["music|concert|gig|band|jam|singing|guitar", ["🎸", "🎶", "🎹", "🎻", "🥁", "🎷", "🎺", "🎤"]],
+  ["theatre|theater|drama|musical|a play", ["🎭"]],
+  ["movies?|films?|cinema|screening", ["🎬", "🍿", "🎞️"]],
+
+  // culture
+  ["heritage|fort|palace|history|historical|monuments?", ["🏰", "🏛️", "🕌", "🛕", "🗿", "🏯"]],
+  ["temple|darshan|mandir|bhajan|kirtan", ["🛕", "🪔"]],
+  ["diwali", ["🪔", "🎆"]],
+  ["holi", ["🎨", "🌈"]],
+  ["christmas|xmas", ["🎄", "🎅"]],
+  ["new year", ["🎆", "🥳"]],
+  ["museum|gallery|exhibition", ["🖼️", "🏛️"]],
+  ["art|painting|sketch(ing)?|canvas", ["🎨", "🖌️"]],
+  ["pottery|clay|craft|diy", ["🏺", "✂️"]],
+  ["photo(graphy|walk|shoot)?", ["📸", "📷"]],
+  ["book|reading|literature|library", ["📚", "📖"]],
+
+  // sport and fitness
+  ["cricket", ["🏏"]],
+  ["football|soccer|footy|five a side|5 a side", ["⚽"]],
+  ["basketball", ["🏀"]],
+  ["volleyball", ["🏐"]],
+  ["badminton", ["🏸"]],
+  ["table ?tennis|ping ?pong|pickleball", ["🏓"]],
+  ["tennis", ["🎾"]],
+  ["kabaddi|wrestling", ["🤼"]],
+  ["bowling", ["🎳"]],
+  ["chess", ["♟️"]],
+  ["skat(e|ing)", ["🛹", "🛼"]],
+  ["swim(ming)?", ["🏊"]],
+  ["cycl(e|ing)|bicycle|bik(e|ing)", ["🚴", "🚲"]],
+  ["marathon|run(ning)?|jog(ging)?", ["🏃", "👟"]],
+  ["yoga|meditat(e|ion)|breathwork|pilates", ["🧘", "🪷"]],
+  ["gym|work ?out|fitness|crossfit|hiit|strength", ["🏋️", "💪"]],
+
+  // outdoors
+  ["camp(ing|fire)?|bonfire", ["🏕️", "🔥"]],
+  ["trek(king)?|hik(e|ing)|mountains?|summit", ["⛰️", "🥾", "🏔️", "🌄", "🧗", "🌅"]],
+  ["kayak(ing)?|boat(ing)?|raft(ing)?", ["🛶", "🚣"]],
+  ["picnic", ["🧺", "🛶", "🦆", "🏞️", "🍉", "⛵"]],
+  ["lake|river|waterfall", ["🏞️", "🦆"]],
+  ["beach", ["🏖️", "🌊"]],
+  ["nature|forest|garden|plant(ing|ation)?|park", ["🌿", "🌳", "🦋", "🍃", "🌲", "🌼"]],
+  ["bird(s|ing|watching)?", ["🦜", "🐦"]],
+  ["pets?|dogs?|puppy", ["🐶", "🐕"]],
+  ["cats?", ["🐱"]],
+  ["stargazing|astronomy", ["🔭", "🌌"]],
+  ["road ?trip|scenic drive", ["🚗", "🛣️"]],
+  ["motorbikes?|motorcycles?|bikers?", ["🏍️"]],
+  ["travel|trip|tour", ["🧳", "🗺️"]],
+  ["walk(ing)?|stroll|trail", ["🚶", "👣"]],
+
+  // games and learning
+  ["board ?games?|game ?night|ludo|cards?|poker", ["🎲", "🃏"]],
+  ["gaming|video ?games?|esports|bgmi", ["🎮", "🕹️"]],
+  ["quiz|trivia", ["❓", "🧠"]],
+  ["workshop|class|course|seminar|bootcamp|lecture", ["🧑‍🏫", "📝"]],
+  ["study|learn(ing)?|exam", ["📚", "✏️"]],
+  ["language|english|speaking", ["🗣️", "💬"]],
+
+  // social causes and occasions
+  ["clean(liness|up)?|swachh", ["🧹", "♻️"]],
+  ["blood ?(donation|drive)", ["🩸"]],
+  ["charity|donation|volunteer(ing)?|ngo", ["💝", "🙌"]],
+  ["birthday", ["🎂", "🥳"]],
+  ["wedding|engagement|proposal", ["💍"]],
+  ["speed ?dating|dating|date night|romantic|valentine", ["💘", "🌹"]],
+  ["party|celebration", ["🥳", "🎉", "🪩"]],
+  ["kids?|children", ["🧸", "🎈"]],
+  ["shopping|flea|market|expo|mela|fair|festival|fest", ["🛍️", "🎪", "🎡"]],
+  ["meet ?up|social|hang ?out|community|mixer|gathering|club", ["🫶", "👋", "🧑‍🤝‍🧑"]],
+  ["games?|tournament|league|match", ["🎲", "🏆"]],
+];
+
+const COMPILED = RULES.map(([words, emojis]) => [new RegExp(`\\b(?:${words})\\b`), emojis] as const);
+
 export function textToEmoji(t: string): string {
-  const s = (t || "").toLowerCase();
-  const compact = s.replace(/[^a-z0-9]+/g, ""); // catches datenight/openmic/afterparty/boardgame
-  const tokens = new Set(
-    s
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-  );
-
-  const has = (words: string[]) =>
-    words.some((w) => tokens.has(w) || compact.includes(w));
-
-  // --- Dating / social (keep high priority) ---
-  if (has(["date", "romance", "romantic", "valentine", "candlelit", "love"])) return "💘";
-  if (has(["couple", "relationship", "boyfriend", "girlfriend", "bf", "gf"])) return "💑";
-  if (has(["speeddating", "speeddate"])) return "⚡️";
-  if (has(["single", "mixer", "meetup", "mingle", "social", "hangout", "gathering", "community"])) return "🫶";
-  if (has(["blinddate", "mysterydate"])) return "🙈";
-  if (has(["proposal", "engagement", "fiance", "fiancé", "ring"])) return "💍";
-  if (has(["anniversary", "celebration", "occasion"])) return "🕯️";
-
-  // --- Parties / nightlife ---
-  if (has(["party", "club", "dance", "dancing", "dj", "edm", "rave", "afterparty", "nightout"])) return "🪩";
-  if (has(["barcrawl", "pubcrawl", "crawl", "brewerycrawl"])) return "🍻";
-  if (has(["karaoke", "openmic"])) return "🎤";
-  if (has(["concert", "music", "gig", "show", "performance", "band", "festival"])) return "🎸";
-
-  // --- Food & drinks ---
-  if (has(["coffee", "cafe", "espresso", "latte", "cappuccino", "chai", "tea", "matcha"])) return "☕️";
-  if (has(["brunch", "breakfast", "pancake", "pancakes", "waffle", "waffles"])) return "🥞";
-  if (has(["dinner", "supper", "restaurant", "steakhouse", "omakase", "tasting"])) return "🍽️";
-  if (has(["food", "foodie", "snack", "snacks", "lunch", "meal", "potluck", "cookout", "bbq", "barbecue", "pizza", "taco", "tacos", "sushi", "ramen", "noodle", "noodles"])) return "🍕";
-  if (has(["wine", "winery", "vineyard", "winetasting"])) return "🍷";
-  if (has(["cocktail", "mocktail", "mixology", "happyhour", "speakeasy"])) return "🍸";
-  if (has(["drink", "drinks", "beer", "pub", "bar", "taproom", "brewery", "craftbeer"])) return "🍺";
-  if (has(["dessert", "sweet", "icecream", "gelato", "boba", "bubbletea", "cake", "bakery"])) return "🍨";
-
-  // --- Outdoor / activities ---
-  if (has(["run", "running", "jog", "jogging", "sprint", "marathon", "5k", "10k"])) return "🏃‍♂️";
-  if (has(["walk", "walking", "stroll", "strolling", "trail"])) return "🚶‍♂️";
-  if (has(["gym", "workout", "training", "lift", "lifting", "barbell", "weight", "weights", "strength", "crossfit", "hiit"])) return "🏋️‍♀️";
-  if (has(["yoga", "meditate", "meditation", "stretch", "stretching", "breathwork", "pilates"])) return "🧘‍♀️";
-  if (has(["hike", "hiking", "trek", "trekking", "mountain", "summit", "nature"])) return "🥾";
-  if (has(["beach", "ocean", "seaside", "sunset"])) return "🏖️";
-  if (has(["park", "picnic", "garden", "botanical", "tree", "trees", "forest", "nature"])) return "🌳";
-  if (has(["camp", "camping", "bonfire", "firepit", "campfire", "smores"])) return "🔥";
-
-  // --- Sports / active ---
-  if (has(["basketball", "hoops"])) return "🏀";
-  if (has(["soccer", "football", "match"])) return "⚽️";
-  if (has(["tennis"])) return "🎾";
-  if (has(["pickleball"])) return "🏓";
-  if (has(["bowling"])) return "🎳";
-
-  // --- Games / hobbies ---
-  if (has(["boardgame", "gamenight", "game", "card", "cards"])) return "🎲";
-  if (has(["trivia", "quiz"])) return "🧠";
-  if (has(["movie", "movies", "film", "cinema", "theater", "theatre", "screening"])) return "🎬";
-  if (has(["museum", "gallery", "art", "exhibit", "exhibition"])) return "🖼️";
-  if (has(["bookclub", "reading"])) return "📖";
-  if (has(["photography", "photowalk", "photoshoot"])) return "📸";
-  if (has(["gaming", "videogame", "esports"])) return "🎮";
-
-  // --- Learning / work ---
-  if (has(["study", "learn", "learning", "read", "reading", "library", "homework"])) return "📚";
-  if (has(["workshop", "class", "course", "training", "seminar", "lecture", "bootcamp"])) return "🧑‍🏫";
-  if (has(["network", "networking", "career", "jobfair", "recruiting", "recruitment", "professional", "industry"])) return "🤝";
-  if (has(["hackathon", "codejam", "coding", "dev"])) return "💻";
-
-  return "📍";
+  const s = (t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const match = COMPILED.find(([re]) => re.test(s));
+  if (!match) return "📍";
+  let hash = 0;
+  for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+  return match[1][hash % match[1].length];
 }

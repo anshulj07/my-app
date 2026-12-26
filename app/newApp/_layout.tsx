@@ -27,7 +27,7 @@
 // //           borderTopColor: BORDER,
 // //           borderTopWidth: 1,
 // //           height: 56 + (Platform.OS === "ios" ? insets.bottom : 10),
-// //           paddingBottom: Platform.OS === "ios" ? insets.bottom : 10,
+// //           paddingBottom: Math.max(insets.bottom, 10),
 // //           paddingTop: 8,
 // //           elevation: 0,
 // //           shadowColor: "#000",
@@ -145,8 +145,8 @@
 //           backgroundColor: C.bg,
 //           borderTopColor: C.border,
 //           borderTopWidth: 1.5,
-//           height: 90 + (Platform.OS === "ios" ? insets.bottom : 10),
-//           paddingBottom: Platform.OS === "ios" ? insets.bottom : 10,
+//           height: 62 + Math.max(insets.bottom, 10),
+//           paddingBottom: Math.max(insets.bottom, 10),
 //           paddingTop: 8,
 //           elevation: 0,
 //           shadowColor: "#3ECFB2",
@@ -256,6 +256,7 @@
 //   },
 // });
 // app/newApp/_layout.tsx
+import { palette } from "../../constants/theme";
 import { Tabs } from "expo-router";
 import { Platform, View, StyleSheet } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -268,12 +269,21 @@ import NewRequestPopup from "../../components/modals/NewRequestPopup";
 //  DESIGN TOKENS
 // ─────────────────────────────────────────────
 const C = {
-  bg:       "#FFFFFF",
-  border:   "#F0EBE3",
-  active:   "#3ecf41",
-  inactive: "#BCB6AD",
-  dot:      "#FF6F6F",
+  bg:       palette.white,
+  border:   palette.slate200,
+  active:   palette.green700,
+  inactive: palette.slate400,
+  dot:      palette.red400,
 };
+
+// Soft pill behind the active tab's icon.
+function TabIcon({ name, focused, color }: { name: string; focused: boolean; color: string }) {
+  return (
+    <View style={{ width: 56, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: focused ? palette.violet100 : "transparent" }}>
+      <Ionicons name={(focused ? name : `${name}-outline`) as any} size={22} color={color} />
+    </View>
+  );
+}
 
 export default function NewAppLayout() {
   const insets = useSafeAreaInsets();
@@ -282,22 +292,23 @@ export default function NewAppLayout() {
   return (
     <>
     <Tabs
+      backBehavior="history" // back returns to the previous tab, not always Home
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
           backgroundColor: C.bg,
           borderTopColor: C.border,
           borderTopWidth: 1.5,
-          height: 90 + (Platform.OS === "ios" ? insets.bottom : 10),
-          paddingBottom: Platform.OS === "ios" ? insets.bottom : 10,
+          height: 62 + Math.max(insets.bottom, 10),
+          paddingBottom: Math.max(insets.bottom, 10),
           paddingTop: 8,
           elevation: 0,
-          shadowColor: "#3ECFB2",
+          shadowColor: palette.green700,
           shadowOpacity: 0.06,
           shadowRadius: 12,
           shadowOffset: { width: 0, height: -3 },
         },
-        tabBarActiveTintColor:   "#6C63FF",
+        tabBarActiveTintColor:   palette.violet600,
         tabBarInactiveTintColor: C.inactive,
         tabBarLabelStyle: {
           fontSize:      11,
@@ -317,7 +328,7 @@ export default function NewAppLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? "home" : "home-outline"} size={size} color={color} />
+            <TabIcon name="home" focused={focused} color={color} />
           ),
         }}
       />
@@ -328,11 +339,7 @@ export default function NewAppLayout() {
         options={{
           title: "Explore",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "paper-plane" : "paper-plane-outline"}
-              size={size}
-              color={color}
-            />
+            <TabIcon name="paper-plane" focused={focused} color={color} />
           ),
         }}
       />
@@ -344,11 +351,7 @@ export default function NewAppLayout() {
           title: "Bookings",
           tabBarIcon: ({ color, size, focused }) => (
             <View>
-              <Ionicons
-                name={focused ? "calendar" : "calendar-outline"}
-                size={size}
-                color={color}
-              />
+              <TabIcon name="calendar" focused={focused} color={color} />
               {unreadCount > 0 && !focused && <View style={S.dot} />}
             </View>
           ),
@@ -361,11 +364,7 @@ export default function NewAppLayout() {
         options={{
           title: "Chats",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "chatbubble-ellipses" : "chatbubble-ellipses-outline"}
-              size={size}
-              color={color}
-            />
+            <TabIcon name="chatbubble-ellipses" focused={focused} color={color} />
           ),
         }}
       />
@@ -374,7 +373,6 @@ export default function NewAppLayout() {
       <Tabs.Screen name="search"          options={{ href: null }} />
       <Tabs.Screen name="chat/[userId]"   options={{ href: null }} />
       <Tabs.Screen name="profile"         options={{ href: null }} />
-      <Tabs.Screen name="filters"         options={{ href: null }} />
       <Tabs.Screen name="section-events"  options={{ href: null }} />
       <Tabs.Screen name="event-detail"    options={{ href: null }} /> 
       

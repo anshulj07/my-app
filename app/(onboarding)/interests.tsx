@@ -1,4 +1,5 @@
 // app/(onboarding)/interests.tsx — Step 4 of 6
+import { palette } from "../../constants/theme";
 import React, { useState } from "react";
 import {
   View,
@@ -161,7 +162,7 @@ export default function InterestsScreen() {
         <Image source={heroImage} style={{ width, height: HEADER_FULL }} resizeMode="cover" />
         <View style={[styles.headerInner, { paddingTop: insets.top + 12 }]}>
           <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} hitSlop={12}>
-            <Ionicons name="chevron-back" size={20} color="#fff" />
+            <Ionicons name="chevron-back" size={20} color={palette.white} />
           </TouchableOpacity>
           <View style={styles.countPill}>
             <Text style={styles.countPillText}>{selected.length}/{MAX_SELECT} selected</Text>
@@ -205,13 +206,13 @@ export default function InterestsScreen() {
                     >
                       {on && (
                         <View style={styles.checkBadge}>
-                          <Ionicons name="checkmark" size={10} color="#fff" />
+                          <Ionicons name="checkmark" size={10} color={palette.white} />
                         </View>
                       )}
                       <Ionicons
                         name={it.icon as any}
                         size={26}
-                        color={on ? "#fff" : "#6B46C1"}
+                        color={on ? palette.white : palette.violet600}
                       />
                       <Text style={[styles.tileLabel, on && styles.tileLabelOn]} numberOfLines={1}>
                         {it.label}
@@ -238,7 +239,7 @@ export default function InterestsScreen() {
           style={[styles.cta, !canContinue && styles.ctaDisabled]}
         >
           {saving
-            ? <ActivityIndicator color="#fff" />
+            ? <ActivityIndicator color={palette.white} />
             : <Text style={styles.ctaText}>
                 {canContinue ? `Continue (${selected.length} selected)` : `Pick ${Math.max(0, MIN_SELECT - selected.length)} more`}
               </Text>
@@ -254,7 +255,7 @@ export default function InterestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#3D2875" },
+  safe: { flex: 1, backgroundColor: palette.violet900 },
 
   header: {
     overflow: "hidden",
@@ -284,10 +285,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: "rgba(255,255,255,0.2)",
   },
-  countPillText: { color: "#fff", fontSize: 12, fontWeight: "700" },
+  countPillText: { color: palette.white, fontSize: 12, fontFamily: "Outfit_700Bold" },
 
   content: {
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     marginTop: -20,
@@ -300,21 +301,21 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#6B46C1",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 24,
-    fontWeight: "800",
-    color: "#111",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 6,
   },
   subtitle: {
     fontSize: 13,
-    color: "#666",
+    color: palette.slate600,
     lineHeight: 19,
   },
 
@@ -328,8 +329,8 @@ const styles = StyleSheet.create({
 
   catLabel: {
     fontSize: 11,
-    fontWeight: "800",
-    color: "#aaa",
+    fontFamily: "Outfit_800ExtraBold",
+    color: palette.slate400,
     letterSpacing: 1.2,
     textTransform: "uppercase",
   },
@@ -342,17 +343,17 @@ const styles = StyleSheet.create({
 
   tile: {
     borderRadius: 14,
-    backgroundColor: "#FAFAFA",
+    backgroundColor: palette.slate50,
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
     position: "relative",
     borderWidth: 1.5,
-    borderColor: "#E5E0F5",
+    borderColor: palette.violet100,
   },
   tileOn: {
-    backgroundColor: "#5B3FA0",
-    borderColor: "#5B3FA0",
+    backgroundColor: palette.violet700,
+    borderColor: palette.violet700,
   },
   tileDisabled: { opacity: 0.3 },
 
@@ -370,44 +371,44 @@ const styles = StyleSheet.create({
 
   tileLabel: {
     fontSize: 11,
-    fontWeight: "700",
-    color: "#444",
+    fontFamily: "Outfit_700Bold",
+    color: palette.slate700,
     textAlign: "center",
     paddingHorizontal: 4,
   },
   tileLabelOn: { color: "rgba(255,255,255,0.92)" },
 
   errText: {
-    color: "#EF4444",
+    color: palette.red600,
     fontSize: 13,
     textAlign: "center",
     marginTop: 8,
   },
 
   footer: {
-    backgroundColor: "#fff",
+    backgroundColor: palette.white,
     paddingHorizontal: H_PAD,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#F0EDF8",
+    borderTopColor: palette.violet100,
   },
   nudge: {
     textAlign: "center",
     fontSize: 13,
-    fontWeight: "600",
-    color: "#aaa",
+    fontFamily: "Outfit_600SemiBold",
+    color: palette.slate400,
     marginBottom: 8,
   },
   cta: {
     height: 54,
     borderRadius: 14,
-    backgroundColor: "#5B3FA0",
+    backgroundColor: palette.violet700,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 10,
   },
-  ctaDisabled: { backgroundColor: "#C5B8E8" },
-  ctaText: { color: "#fff", fontWeight: "800", fontSize: 16 },
+  ctaDisabled: { backgroundColor: palette.violet300 },
+  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
   skipBtn: { alignItems: "center", paddingVertical: 6 },
-  skipText: { color: "#999", fontSize: 14, fontWeight: "600" },
+  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Outfit_600SemiBold" },
 });

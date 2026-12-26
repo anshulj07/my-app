@@ -1,4 +1,5 @@
 // components/Payment/PaymentFailureModal.tsx
+import { palette } from "../../constants/theme";
 import React, { useEffect, useRef } from "react";
 import {
   Modal, View, Text, StyleSheet,
@@ -46,7 +47,7 @@ export default function PaymentFailureModal({
           {/* Icon */}
           <View style={s.iconWrap}>
             <View style={s.iconRing}>
-              <Ionicons name="close" size={38} color="#F87171" />
+              <Ionicons name="close" size={38} color={palette.red400} />
             </View>
           </View>
 
@@ -58,7 +59,7 @@ export default function PaymentFailureModal({
 
           {/* Error detail */}
           <View style={s.errorBox}>
-            <Ionicons name="warning-outline" size={15} color="#F59E0B" />
+            <Ionicons name="warning-outline" size={15} color={palette.amber500} />
             <Text style={s.errorText}>
               {errorMsg || "Payment could not be processed. Please try again."}
             </Text>
@@ -72,7 +73,7 @@ export default function PaymentFailureModal({
                 <Text style={s.testLabel}>Easy UPI</Text>
                 <Text style={s.testVal}>success@razorpay</Text>
               </View>
-              <View style={[s.testRow, { marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "rgba(14,165,233,0.15)" }]}>
+              <View style={[s.testRow, { marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "rgba(124,58,237,0.15)" }]}>
                 <Text style={[s.testLabel, { color: "rgba(255,255,255,0.35)" }]}>— ya card —</Text>
               </View>
               <View style={s.testRow}>
@@ -112,7 +113,7 @@ export default function PaymentFailureModal({
 
           {/* CTAs */}
           <TouchableOpacity onPress={onRetry} style={s.retryBtn} activeOpacity={0.85}>
-            <Ionicons name="refresh" size={16} color="#fff" />
+            <Ionicons name="refresh" size={16} color={palette.white} />
             <Text style={s.retryText}>Try Again</Text>
           </TouchableOpacity>
 
@@ -128,17 +129,17 @@ export default function PaymentFailureModal({
 const s = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(2,6,23,0.90)",
+    backgroundColor: "rgba(11,17,32,0.90)",
     alignItems: "center", justifyContent: "center",
     padding: 20,
   },
   card: {
     width: "100%", maxWidth: 380,
-    backgroundColor: "#0F172A",
+    backgroundColor: palette.slate900,
     borderRadius: 32, padding: 28,
     alignItems: "center",
     borderWidth: 1, borderColor: "rgba(248,113,113,0.15)",
-    shadowColor: "#F87171", shadowOpacity: 0.15, shadowRadius: 30, shadowOffset: { width: 0, height: 20 },
+    shadowColor: palette.red400, shadowOpacity: 0.15, shadowRadius: 30, shadowOffset: { width: 0, height: 20 },
   },
   iconWrap:  { marginBottom: 20 },
   iconRing: {
@@ -148,12 +149,12 @@ const s = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   title: {
-    color: "#fff", fontSize: 22, fontWeight: "900",
+    color: palette.white, fontSize: 22, fontFamily: "Outfit_800ExtraBold",
     textAlign: "center", marginBottom: 6,
   },
   subtitle: {
     color: "rgba(255,255,255,0.50)", fontSize: 14,
-    fontWeight: "700", textAlign: "center", marginBottom: 16,
+    fontFamily: "Outfit_700Bold", textAlign: "center", marginBottom: 16,
   },
   errorBox: {
     width: "100%", flexDirection: "row", alignItems: "flex-start", gap: 8,
@@ -163,48 +164,48 @@ const s = StyleSheet.create({
   },
   errorText: {
     flex: 1, color: "rgba(245,158,11,0.90)",
-    fontSize: 13, fontWeight: "700", lineHeight: 18,
+    fontSize: 13, fontFamily: "Outfit_700Bold", lineHeight: 18,
   },
   tipsList: { width: "100%", gap: 8, marginBottom: 24 },
   tipRow:   { flexDirection: "row", alignItems: "center", gap: 8 },
-  tipText:  { color: "rgba(255,255,255,0.40)", fontSize: 12, fontWeight: "600" },
+  tipText:  { color: "rgba(255,255,255,0.40)", fontSize: 12, fontFamily: "Outfit_600SemiBold" },
 
   retryBtn: {
     width: "100%", height: 54, borderRadius: 18,
-    backgroundColor: "#EF4444",
+    backgroundColor: palette.red600,
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
-    shadowColor: "#EF4444", shadowOpacity: 0.30, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
+    shadowColor: palette.red600, shadowOpacity: 0.30, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
   },
-  retryText: { color: "#fff", fontSize: 16, fontWeight: "900" },
+  retryText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_800ExtraBold" },
 
   cancelBtn: {
     marginTop: 12, height: 44,
     alignItems: "center", justifyContent: "center", width: "100%",
   },
-  cancelText: { color: "rgba(255,255,255,0.35)", fontSize: 14, fontWeight: "800" },
+  cancelText: { color: "rgba(255,255,255,0.35)", fontSize: 14, fontFamily: "Outfit_800ExtraBold" },
 
   // Test mode section
   testBox: {
     width: "100%",
-    backgroundColor: "rgba(14,165,233,0.08)",
-    borderWidth: 1, borderColor: "rgba(14,165,233,0.25)",
+    backgroundColor: "rgba(124,58,237,0.08)",
+    borderWidth: 1, borderColor: "rgba(124,58,237,0.25)",
     borderRadius: 14, padding: 14, marginBottom: 20, gap: 6,
   },
   testTitle: {
-    color: "#38BDF8", fontSize: 12, fontWeight: "800",
+    color: palette.violet600, fontSize: 12, fontFamily: "Outfit_800ExtraBold",
     marginBottom: 6,
   },
   testRow: {
     flexDirection: "row", justifyContent: "space-between", gap: 8,
   },
   testLabel: {
-    color: "rgba(255,255,255,0.45)", fontSize: 11, fontWeight: "700", minWidth: 50,
+    color: "rgba(255,255,255,0.45)", fontSize: 11, fontFamily: "Outfit_700Bold", minWidth: 50,
   },
   testVal: {
-    color: "#fff", fontSize: 11, fontWeight: "800", flex: 1, textAlign: "right",
+    color: palette.white, fontSize: 11, fontFamily: "Outfit_800ExtraBold", flex: 1, textAlign: "right",
   },
   testNote: {
-    color: "rgba(56,189,248,0.70)", fontSize: 11, fontWeight: "700",
+    color: "rgba(124,58,237,0.70)", fontSize: 11, fontFamily: "Outfit_700Bold",
     marginTop: 4, textAlign: "center",
   },
 });

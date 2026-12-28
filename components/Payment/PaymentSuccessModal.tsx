@@ -184,14 +184,14 @@ const styles = StyleSheet.create({
   title: {
     color: palette.white,
     fontSize: 22,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     textAlign: "center",
     marginBottom: 6,
   },
   subtitle: {
     color: "rgba(255,255,255,0.55)",
     fontSize: 14,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     textAlign: "center",
     marginBottom: 16,
   },
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   amountText: {
     color: palette.green700,
     fontSize: 15,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
 
   otpSection: {
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   otpHeaderText: {
     color: palette.violet600,
     fontSize: 13,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
   otpDigits: {
     flexDirection: "row",
@@ -255,12 +255,12 @@ const styles = StyleSheet.create({
   digitText: {
     color: palette.white,
     fontSize: 28,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
   },
   otpHint: {
     color: "rgba(255,255,255,0.40)",
     fontSize: 11,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     textAlign: "center",
     lineHeight: 16,
   },
@@ -280,14 +280,14 @@ const styles = StyleSheet.create({
   pendingText: {
     color: "rgba(245,158,11,0.85)",
     fontSize: 12,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     flex: 1,
   },
 
   paymentId: {
     color: "rgba(255,255,255,0.20)",
     fontSize: 10,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     marginBottom: 20,
     letterSpacing: 0.5,
   },
@@ -307,6 +307,6 @@ const styles = StyleSheet.create({
   doneBtnText: {
     color: palette.white,
     fontSize: 16,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
 });

@@ -5,7 +5,7 @@ export default {
     name: "my-app",
     slug: "my-app",
     scheme: "yoag",
-    plugins: ["expo-secure-store", "expo-web-browser", "expo-font", "expo-router"],
+    plugins: ["expo-secure-store", "expo-web-browser", "expo-font", "expo-router", "@react-native-community/datetimepicker", "expo-image", "expo-splash-screen", "expo-status-bar"],
     android: {
       package: "com.soumya_react_expo.myapp"  // 👈 yeh add karo
     },

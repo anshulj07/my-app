@@ -15,6 +15,7 @@ import { buildLocationFromAddressComponents } from "../AddEventModal/location/bu
 import { makeGoogleMapHtml } from "../AddEventModal/map/googleMapHtml";
 
 import EditEventModalView from "./EditEventView";
+import { requiredFixes } from "../moderation/FixNote";
 
 const DEFAULT_CENTER = { lat: 40.7128, lng: -74.006 };
 
@@ -535,6 +536,7 @@ export default function EditEventModal({
       // auth/event flags
       isCreator={isCreator}
       canSave={canSave}
+      fixes={requiredFixes(event)}
 
       // state
       title={title}

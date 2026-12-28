@@ -74,7 +74,7 @@
 
 //   const flatRef    = useRef<FlatList>(null);
 //   const pollRef    = useRef<ReturnType<typeof setInterval> | null>(null);
-//   const inputRef   = useRef<TextInput>(null);
+//   const inputRef   = useRef<React.ComponentRef<typeof TextInput>>(null);
 
 //   // ── Fetch messages ────────────────────────────────────────────
 //   const fetchMessages = useCallback(async () => {
@@ -207,7 +207,7 @@
 
 //   return (
 //     <View style={[s.screen, { paddingTop: TOP_PAD }]}>
-//       <StatusBar barStyle="dark-content" backgroundColor={COLORS.bg} />
+//       <StatusBar barStyle="dark-content" />
 
 //       {/* ── Header ── */}
 //       <View style={s.header}>
@@ -438,7 +438,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, FlatList, ScrollView,
   KeyboardAvoidingView, Platform, StyleSheet, Image,
-  ActivityIndicator, StatusBar, Pressable,
+  ActivityIndicator, StatusBar, Pressable, Modal,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@clerk/clerk-expo";
@@ -448,7 +448,7 @@ import { apiFetch } from "../../../lib/apiFetch";
 
 type Message = {
   _id: string; fromClerkUserId: string; toClerkUserId: string;
-  text: string; createdAt: string; status: "sent" | "delivered" | "read";
+  text: string; createdAt: string; status: "sent" | "delivered" | "read"; senderName?: string; isHost?: boolean;
 };
 
 function fmtTime(iso: string) {
@@ -477,9 +477,14 @@ export default function ChatDMScreen() {
 function Conversation() {
   const router = useRouter();
   const { userId } = useAuth();
-  const params = useLocalSearchParams<{ userId: string; name?: string; avatarUrl?: string; isVerified?: string }>();
+  const params = useLocalSearchParams<{ userId: string; name?: string; avatarUrl?: string; isVerified?: string; isGroup?: string }>();
   const otherId = String(params.userId || "");
-  const otherName = String(params.name || "User");
+  const isGroup = params.isGroup === "true";
+  const [groupTitle, setGroupTitle] = useState("");
+  const [members, setMembers] = useState<{ id: string; name: string; avatar: string; isHost: boolean }[]>([]);
+  const [showMembers, setShowMembers] = useState(false);
+  const otherName = groupTitle || String(params.name || "User");
+  const target = isGroup ? { groupId: otherId } : { toClerkUserId: otherId };
   const otherAvatar = String(params.avatarUrl || "");
 
   const API_BASE = (Constants.expoConfig?.extra as any)?.apiBaseUrl as string | undefined;
@@ -502,13 +507,15 @@ function Conversation() {
     if (!API_BASE || !userId || !otherId) return;
     try {
       const res = await apiFetch(
-        `${API_BASE}/api/messages?fromClerkUserId=${encodeURIComponent(userId)}&toClerkUserId=${encodeURIComponent(otherId)}`,
+        `${API_BASE}/api/messages?fromClerkUserId=${encodeURIComponent(userId)}&${isGroup ? "groupId" : "toClerkUserId"}=${encodeURIComponent(otherId)}`,
         { headers: EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : undefined }
       );
       const json = await res.json().catch(() => null);
       if (res.ok && Array.isArray(json?.messages)) {
         setMessages(json.messages);
         setEvent(json.event || null);
+        if (json.groupName) setGroupTitle(json.groupName);
+        if (json.members) setMembers(json.members);
         if (json.chatStatus) {
           setIsLocked(!!json.chatStatus.isLocked);
           setLockReason(json.chatStatus.reason || null);
@@ -516,7 +523,7 @@ function Conversation() {
       }
     } catch {}
     finally { setLoading(false); }
-  }, [API_BASE, EVENT_API_KEY, userId, otherId]);
+  }, [API_BASE, EVENT_API_KEY, userId, otherId, isGroup]);
 
   useEffect(() => {
     fetchMessages();
@@ -543,7 +550,7 @@ function Conversation() {
       await apiFetch(`${API_BASE}/api/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : {}) },
-        body: JSON.stringify({ fromClerkUserId: userId, toClerkUserId: otherId, text: trimmed }),
+        body: JSON.stringify({ fromClerkUserId: userId, ...target, text: trimmed }),
       });
       await fetchMessages();
     } catch {
@@ -566,6 +573,12 @@ function Conversation() {
         {showDate && <View style={S.dateSep}><Text style={S.dateText}>{fmtDateSep(item.createdAt)}</Text></View>}
         <View style={[S.bubbleRow, isMe && { justifyContent: "flex-end" }, lastOfGroup && { marginBottom: 10 }]}>
           <View style={[S.bubble, isMe ? S.mine : S.theirs, lastOfGroup && (isMe ? S.tailMine : S.tailTheirs)]}>
+            {isGroup && !isMe && (showDate || prev?.fromClerkUserId !== item.fromClerkUserId) && (
+              <View style={S.senderRow}>
+                <Text style={S.sender}>{item.senderName}</Text>
+                {item.isHost && <Text style={S.hostTag}>Host</Text>}
+              </View>
+            )}
             <Text style={[S.bubbleText, isMe && { color: palette.white }]}>{item.text}</Text>
             {lastOfGroup && (
               <View style={[S.meta, isMe && { justifyContent: "flex-end" }]}>
@@ -585,30 +598,55 @@ function Conversation() {
   };
 
   const TOP = Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) : 0;
-  const openProfile = () => router.push({
-    pathname: "/profile/[clerkUserId]" as any,
-    params: { clerkUserId: otherId, name: otherName, imageUrl: otherAvatar },
-  });
+  const viewProfile = (id: string, name: string, imageUrl: string) =>
+    router.push({ pathname: "/profile/[clerkUserId]" as any, params: { clerkUserId: id, name, imageUrl } });
+  const openProfile = () => isGroup ? setShowMembers(true) : viewProfile(otherId, otherName, otherAvatar);
 
   return (
     <View style={[S.screen, { paddingTop: TOP }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={palette.white} />
+      <StatusBar barStyle="dark-content" />
 
       <View style={S.header}>
         <TouchableOpacity onPress={() => router.back()} style={S.back} accessibilityLabel="Back">
           <Ionicons name="arrow-back" size={22} color={palette.slate900} />
         </TouchableOpacity>
         <Pressable onPress={openProfile} style={S.headerProfile}>
-          <Image source={{ uri: otherAvatar || fallbackUri }} style={S.headerAvatar} />
+          {isGroup ? (
+            <View style={[S.headerAvatar, { alignItems: "center", justifyContent: "center" }]}>
+              <Ionicons name="people" size={22} color={palette.violet600} />
+            </View>
+          ) : (
+            <Image source={{ uri: otherAvatar || fallbackUri }} style={S.headerAvatar} />
+          )}
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
               <Text style={S.headerName} numberOfLines={1}>{otherName}</Text>
               {params.isVerified === "true" && <Ionicons name="checkmark-circle" size={15} color={palette.violet600} />}
             </View>
-            <Text style={S.headerSub}>View profile</Text>
+            <Text style={S.headerSub}>{!isGroup ? "View profile" : members.length ? `${members.length} ${members.length === 1 ? "member" : "members"} · Tap to view` : "Event group"}</Text>
           </View>
         </Pressable>
       </View>
+
+      <Modal visible={showMembers} transparent animationType="slide" statusBarTranslucent onRequestClose={() => setShowMembers(false)}>
+        <View style={S.overlay}>
+          <Pressable style={{ flex: 1 }} onPress={() => setShowMembers(false)} accessibilityLabel="Close" />
+          <View style={S.sheet}>
+            <Text style={S.sheetTitle}>{members.length} {members.length === 1 ? "member" : "members"}</Text>
+            <FlatList
+              data={members}
+              keyExtractor={(m) => m.id}
+              renderItem={({ item: m }) => (
+                <TouchableOpacity style={S.member} onPress={() => { setShowMembers(false); viewProfile(m.id, m.name, m.avatar); }}>
+                  <Image source={{ uri: m.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(m.name)}&background=6366F1&color=fff&size=80` }} style={S.headerAvatar} />
+                  <Text style={S.memberName} numberOfLines={1}>{m.id === userId ? "You" : m.name}</Text>
+                  {m.isHost && <Text style={S.hostTag}>Host</Text>}
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        </View>
+      </Modal>
 
       {event && (
         <TouchableOpacity style={S.eventBar} onPress={() => router.push({ pathname: "/newApp/event-detail", params: { eventId: event.id, title: event.title } } as any)}>
@@ -709,38 +747,46 @@ function Conversation() {
 
 const S = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.white },
+  overlay: { flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "flex-end" },
+  sheet: { maxHeight: "70%", backgroundColor: palette.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 16, paddingTop: 18, paddingBottom: 28 },
+  sheetTitle: { fontSize: 18, fontFamily: "Figtree_700Bold", color: palette.slate900, marginBottom: 8 },
+  member: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
+  memberName: { flex: 1, fontSize: 15, fontFamily: "Figtree_600SemiBold", color: palette.slate900 },
   header: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: palette.slate100 },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   headerProfile: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
   headerAvatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: palette.violet100 },
-  headerName: { flexShrink: 1, fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  headerSub: { fontSize: 12, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  headerName: { flexShrink: 1, fontSize: 16, fontFamily: "Figtree_700Bold", color: palette.slate900 },
+  headerSub: { fontSize: 12, fontFamily: "Figtree_500Medium", color: palette.slate500 },
   list: { paddingHorizontal: 14, paddingBottom: 8 },
   dateSep: { alignSelf: "center", marginVertical: 14, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: palette.slate100 },
-  dateText: { fontSize: 11, fontFamily: "Outfit_700Bold", color: palette.slate500 },
+  dateText: { fontSize: 11, fontFamily: "Figtree_600SemiBold", color: palette.slate500 },
   bubbleRow: { flexDirection: "row", marginBottom: 3 },
   bubble: { maxWidth: "78%", paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18 },
   mine: { backgroundColor: palette.violet600 },
   theirs: { backgroundColor: palette.slate100 },
   tailMine: { borderBottomRightRadius: 5 },
   tailTheirs: { borderBottomLeftRadius: 5 },
-  bubbleText: { fontSize: 15, lineHeight: 21, fontFamily: "Outfit_500Medium", color: palette.slate900 },
+  bubbleText: { fontSize: 15, lineHeight: 21, fontFamily: "Figtree_500Medium", color: palette.slate900 },
+  senderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 2 },
+  sender: { flexShrink: 1, fontSize: 12, fontFamily: "Figtree_700Bold", color: palette.violet600 },
+  hostTag: { fontSize: 10, fontFamily: "Figtree_600SemiBold", color: palette.violet600, backgroundColor: palette.violet100, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: "hidden" },
   meta: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 3 },
-  time: { fontSize: 10, fontFamily: "Outfit_700Bold", color: palette.slate400 },
+  time: { fontSize: 10, fontFamily: "Figtree_600SemiBold", color: palette.slate400 },
   locked: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, padding: 18, borderTopWidth: 1, borderTopColor: palette.slate100, backgroundColor: palette.slate50 },
-  lockedText: { flexShrink: 1, fontSize: 13, fontFamily: "Outfit_600SemiBold", color: palette.slate500 },
+  lockedText: { flexShrink: 1, fontSize: 13, fontFamily: "Figtree_500Medium", color: palette.slate500 },
   inputBar: { flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: palette.slate100 },
-  input: { flex: 1, minHeight: 46, maxHeight: 120, paddingHorizontal: 18, paddingVertical: 11, borderRadius: 23, fontSize: 15, fontFamily: "Outfit_500Medium", color: palette.slate900, backgroundColor: palette.slate100 },
+  input: { flex: 1, minHeight: 46, maxHeight: 120, paddingHorizontal: 18, paddingVertical: 11, borderRadius: 23, fontSize: 15, fontFamily: "Figtree_500Medium", color: palette.slate900, backgroundColor: palette.slate100 },
   send: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet600 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
   emptyIcon: { width: 76, height: 76, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet50 },
-  emptyTitle: { marginTop: 14, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  emptyTitle: { marginTop: 14, fontSize: 18, fontFamily: "Figtree_700Bold", color: palette.slate900 },
   quickRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 16 },
   quick: { paddingHorizontal: 14, height: 38, borderRadius: 999, justifyContent: "center", backgroundColor: palette.violet50 },
   replies: { gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
   eventBar: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 12, marginTop: 8, padding: 10, borderRadius: 16, backgroundColor: palette.violet50 },
   eventIcon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: palette.white },
-  eventTitle: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  eventTitle: { fontSize: 14, fontFamily: "Figtree_700Bold", color: palette.slate900 },
   jump: { position: "absolute", right: 14, bottom: 8, width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: palette.white, elevation: 4 },
-  quickText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.violet600 },
+  quickText: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: palette.violet600 },
 });

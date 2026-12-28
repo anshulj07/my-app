@@ -34,9 +34,9 @@ export default function SignUpScreen() {
   const [err, setErr] = useState<string | null>(null);
   const [showPw, setShowPw] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
-  const emailRef = useRef<TextInput>(null);
-  const pwRef = useRef<TextInput>(null);
-  const codeRef = useRef<TextInput>(null);
+  const emailRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const pwRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const codeRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const emailOk = useMemo(() => emailAddress.trim().includes("@"), [emailAddress]);
   const pwStrength = useMemo(() => {
@@ -129,7 +129,7 @@ export default function SignUpScreen() {
   return (
     <View style={styles.safe}>
       <LinearGradient colors={[palette.violet100, palette.white, palette.white]} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="dark-content" />
       <SafeAreaView style={{ flex: 1 }}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <ScrollView
@@ -305,8 +305,8 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: palette.slate200,
     alignItems: "center", justifyContent: "center", marginBottom: 24,
   },
-  title: { fontSize: 30, fontFamily: "Outfit_800ExtraBold", color: palette.slate950, letterSpacing: -0.6 },
-  subtitle: { fontSize: 15, fontFamily: "Outfit_500Medium", color: palette.slate600, marginTop: 6, marginBottom: 28, lineHeight: 22 },
+  title: { fontSize: 30, fontFamily: "Figtree_700Bold", color: palette.slate950, letterSpacing: -0.6 },
+  subtitle: { fontSize: 15, fontFamily: "Figtree_500Medium", color: palette.slate600, marginTop: 6, marginBottom: 28, lineHeight: 22 },
 
   field: {
     flexDirection: "row", alignItems: "center", gap: 12,
@@ -315,13 +315,13 @@ const styles = StyleSheet.create({
   },
   fieldOn: { borderColor: palette.violet600 },
   iconTile: { width: 40, height: 40, borderRadius: 13, backgroundColor: palette.violet50, alignItems: "center", justifyContent: "center" },
-  label: { fontSize: 12, fontFamily: "Outfit_600SemiBold", color: palette.slate500 },
-  input: { padding: 0, marginTop: 2, fontSize: 16, fontFamily: "Outfit_600SemiBold", color: palette.slate950 },
-  helper: { fontSize: 12, fontFamily: "Outfit_500Medium", color: palette.slate500, marginTop: 7, marginBottom: 16, paddingHorizontal: 6 },
+  label: { fontSize: 12, fontFamily: "Figtree_500Medium", color: palette.slate500 },
+  input: { padding: 0, marginTop: 2, fontSize: 16, fontFamily: "Figtree_500Medium", color: palette.slate950 },
+  helper: { fontSize: 12, fontFamily: "Figtree_500Medium", color: palette.slate500, marginTop: 7, marginBottom: 16, paddingHorizontal: 6 },
 
   strengthRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10, marginBottom: 18, paddingHorizontal: 4 },
   strengthBar: { flex: 1, height: 4, borderRadius: 2 },
-  strengthLabel: { width: 48, textAlign: "right", fontSize: 12, fontFamily: "Outfit_700Bold" },
+  strengthLabel: { width: 48, textAlign: "right", fontSize: 12, fontFamily: "Figtree_600SemiBold" },
 
   ageRow: {
     flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56,
@@ -334,18 +334,18 @@ const styles = StyleSheet.create({
     backgroundColor: palette.white, alignItems: "center", justifyContent: "center",
   },
   checkboxOn: { backgroundColor: palette.violet600, borderColor: palette.violet600 },
-  ageText: { flex: 1, fontSize: 14, fontFamily: "Outfit_600SemiBold", color: palette.slate800 },
+  ageText: { flex: 1, fontSize: 14, fontFamily: "Figtree_500Medium", color: palette.slate800 },
 
   codeRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
   codeBox: {
     flex: 1, height: 60, borderRadius: 16, borderWidth: 1.5, borderColor: palette.slate200,
     backgroundColor: palette.white, alignItems: "center", justifyContent: "center",
   },
-  codeDigit: { fontSize: 24, fontFamily: "Outfit_800ExtraBold", color: palette.slate950 },
+  codeDigit: { fontSize: 24, fontFamily: "Figtree_700Bold", color: palette.slate950 },
   hiddenInput: { position: "absolute", opacity: 0, width: 1, height: 1 },
 
   errBox: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: palette.red400, backgroundColor: palette.white },
-  errText: { flex: 1, color: palette.red600, fontSize: 13, fontFamily: "Outfit_600SemiBold" },
+  errText: { flex: 1, color: palette.red600, fontSize: 13, fontFamily: "Figtree_500Medium" },
 
   footer: { paddingHorizontal: 22, paddingTop: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: palette.slate100, backgroundColor: palette.white },
   submitBtn: {
@@ -353,8 +353,8 @@ const styles = StyleSheet.create({
     flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center",
   },
   submitOff: { opacity: 0.45 },
-  submitText: { color: palette.white, fontFamily: "Outfit_700Bold", fontSize: 16 },
+  submitText: { color: palette.white, fontFamily: "Figtree_600SemiBold", fontSize: 16 },
   loginLink: { alignItems: "center", paddingTop: 12, paddingBottom: 2 },
-  loginText: { fontSize: 14, fontFamily: "Outfit_500Medium", color: palette.slate500 },
-  loginBold: { color: palette.violet600, fontFamily: "Outfit_700Bold" },
+  loginText: { fontSize: 14, fontFamily: "Figtree_500Medium", color: palette.slate500 },
+  loginBold: { color: palette.violet600, fontFamily: "Figtree_600SemiBold" },
 });

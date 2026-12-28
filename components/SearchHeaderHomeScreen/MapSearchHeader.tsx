@@ -61,7 +61,7 @@
 // //   const [loading, setLoading] = useState(false);
 // //   const [err, setErr] = useState<string | null>(null);
 
-// //   const inputRef = useRef<TextInput>(null);
+// //   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 // //     const moreRef = useRef<Modalize>(null);
 // //   const quick = useMemo(() => ALL_FILTERS.slice(0, 6), []);
 // //   const rest = useMemo(() => ALL_FILTERS.slice(6), []);
@@ -622,7 +622,7 @@
 //   const [loading, setLoading] = useState(false);
 //   const [err, setErr] = useState<string | null>(null);
 
-//   const inputRef = useRef<TextInput>(null);
+//   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 //   const moreRef = useRef<Modalize>(null);
 
 //   const quickActivity = useMemo(() => ACTIVITY_FILTERS.slice(0, 4), []);
@@ -1041,7 +1041,7 @@ export default function MapSearchHeader({
   const [loading, setLoading] = useState(false);
   const [err,     setErr]     = useState<string | null>(null);
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
 
   const closePanel = () => { setOpen(false); setItems([]); setErr(null); Keyboard.dismiss(); };
@@ -1132,7 +1132,7 @@ export default function MapSearchHeader({
                 : { backgroundColor: palette.white, borderColor: palette.white },
             ]}
           >
-            <Text style={[S.kindChipTxt, activeFilter === null && { color: palette.white, fontFamily: "Outfit_800ExtraBold" }]}>
+            <Text style={[S.kindChipTxt, activeFilter === null && { color: palette.white, fontFamily: "Figtree_700Bold" }]}>
               All
             </Text>
           </TouchableOpacity>
@@ -1153,7 +1153,7 @@ export default function MapSearchHeader({
                 ]}
               >
                 <Ionicons name={f.icon as any} size={14} color={active ? f.activeText : f.dotColor} style={{ marginRight: 2 }} />
-                <Text style={[S.kindChipTxt, active && { color: f.activeText, fontFamily: "Outfit_800ExtraBold" }]}>
+                <Text style={[S.kindChipTxt, active && { color: f.activeText, fontFamily: "Figtree_700Bold" }]}>
                   {f.label}
                 </Text>
                 {active && <Ionicons name="close" size={11} color={f.activeText} style={{ marginLeft: 2 }} />}
@@ -1224,7 +1224,7 @@ const S = StyleSheet.create({
 
   searchIconWrap: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: C.tealBg },
   input: {
-    flex: 1, fontSize: 15, fontFamily: "Outfit_600SemiBold", color: C.ink,
+    flex: 1, fontSize: 15, fontFamily: "Figtree_500Medium", color: C.ink,
     paddingVertical: Platform.OS === "ios" ? 10 : 8,
   },
   trailingBtn: {
@@ -1250,7 +1250,7 @@ const S = StyleSheet.create({
     elevation: 4,
   },
   kindDot:    { width: 7, height: 7, borderRadius: 999 },
-  kindChipTxt: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700 },
+  kindChipTxt: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: palette.slate700 },
 
   divider: { width: 1, height: 22, backgroundColor: "rgba(15,23,42,0.12)", borderRadius: 1, marginHorizontal: 2 },
 
@@ -1264,7 +1264,7 @@ const S = StyleSheet.create({
     elevation: 4,
   },
   actChipActive: { backgroundColor: palette.violet600, borderColor: palette.violet600 },
-  actChipTxt: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700 },
+  actChipTxt: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: palette.slate700 },
   moreChip: {
     flexDirection: "row", alignItems: "center", gap: 6,
     paddingHorizontal: 14, height: 38, borderRadius: 999,
@@ -1301,26 +1301,26 @@ const S = StyleSheet.create({
     borderWidth: 1, borderColor: C.teal + "44",
   },
   ddTextWrap: { flex: 1 },
-  ddMain:     { color: C.ink,  fontSize: 14, fontFamily: "Outfit_800ExtraBold" },
-  ddSec:      { color: C.muted, fontSize: 12, fontFamily: "Outfit_600SemiBold", marginTop: 2 },
+  ddMain:     { color: C.ink,  fontSize: 14, fontFamily: "Figtree_700Bold" },
+  ddSec:      { color: C.muted, fontSize: 12, fontFamily: "Figtree_500Medium", marginTop: 2 },
   ddEmpty:    { padding: 18 },
-  ddEmptyTxt: { color: C.muted, fontFamily: "Outfit_700Bold", fontSize: 14 },
-  ddEmptySub: { marginTop: 6, color: C.hint, fontFamily: "Outfit_600SemiBold", fontSize: 12 },
+  ddEmptyTxt: { color: C.muted, fontFamily: "Figtree_600SemiBold", fontSize: 14 },
+  ddEmptySub: { marginTop: 6, color: C.hint, fontFamily: "Figtree_500Medium", fontSize: 12 },
 
   // More sheet
   sheet:       { borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden", backgroundColor: palette.white },
   sheetHandle: { width: 44, height: 4, borderRadius: 999, backgroundColor: "rgba(226,232,240,1)", marginTop: 12 },
   sheetInner:  { padding: 20, paddingBottom: 40 },
   sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
-  sheetTitle:  { fontSize: 17, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.3 },
+  sheetTitle:  { fontSize: 17, fontFamily: "Figtree_700Bold", color: C.ink, letterSpacing: -0.3 },
   resetBtn: {
     flexDirection: "row", alignItems: "center", gap: 6,
     paddingHorizontal: 14, height: 34, borderRadius: 999,
     backgroundColor: C.tealBg,
     borderWidth: 1.5, borderColor: C.teal + "44",
   },
-  resetTxt:        { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: C.tealText },
-  sheetSectionLbl: { fontSize: 11, fontFamily: "Outfit_800ExtraBold", color: C.hint, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 },
+  resetTxt:        { fontSize: 12, fontFamily: "Figtree_700Bold", color: C.tealText },
+  sheetSectionLbl: { fontSize: 11, fontFamily: "Figtree_700Bold", color: C.hint, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 },
   grid:            { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   gridChip: {
     flexDirection: "row", alignItems: "center", gap: 8,
@@ -1329,5 +1329,5 @@ const S = StyleSheet.create({
     borderWidth: 1.5, borderColor: "rgba(226,232,240,0.9)",
   },
   gridChipActive: { backgroundColor: C.tealBg, borderColor: C.teal + "88" },
-  gridChipTxt:    { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.muted },
+  gridChipTxt:    { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: C.muted },
 });

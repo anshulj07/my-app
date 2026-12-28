@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { palette } from "../../../constants/theme";
 import BookingList, { BookingCard, countdown, isLiveNow, upcomingSections } from "./BookingList";
 import type { EventDoc } from "./CreatedTab";
+import { openSupport } from "../../../lib/support";
 
 export default function GoingTab({
   going, refreshing, onRefresh, onPressEvent,
@@ -34,6 +35,8 @@ export default function GoingTab({
             ? { label: "● Live", bg: palette.red600, fg: palette.white }
             : { label: "Booked", bg: palette.green50, fg: palette.green700 }}
           note={countdown(e)}
+          helpKind="going"
+          helpTopic="my booking (ticket or payment)"
           onPress={() => onPressEvent(e)}
           actions={[
             { label: "Show OTP", icon: "key-outline", onPress: () => setTicket(e) },
@@ -60,6 +63,15 @@ export default function GoingTab({
           ) : (
             <Text style={S.note}>No code for this booking yet. Please contact the host.</Text>
           )}
+          {!checkedIn && (
+            <Pressable
+              style={S.help}
+              accessibilityRole="button"
+              onPress={() => { setTicket(null); openSupport(`Hi, I have a problem with my check-in code.\nEvent: ${ticket?.title}`, ticket?._id, "going"); }}
+            >
+              <Text style={S.helpText}>Code problem? Get help</Text>
+            </Pressable>
+          )}
           <Pressable style={S.btn} onPress={() => setTicket(null)} accessibilityRole="button">
             <Text style={S.btnText}>Done</Text>
           </Pressable>
@@ -73,11 +85,13 @@ export default function GoingTab({
 const S = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: "rgba(15,23,42,0.55)", justifyContent: "center", padding: 28 },
   box: { backgroundColor: palette.white, borderRadius: 24, padding: 22, alignItems: "center", gap: 8 },
-  title: { fontFamily: "Outfit_800ExtraBold", fontSize: 20, color: palette.slate900 },
-  sub: { fontFamily: "Outfit_600SemiBold", fontSize: 14, color: palette.slate500, textAlign: "center" },
-  code: { fontFamily: "Outfit_900Black", fontSize: 42, letterSpacing: 8, color: palette.violet700, marginTop: 10 },
-  note: { fontFamily: "Outfit_500Medium", fontSize: 14, color: palette.slate500, textAlign: "center", marginTop: 6 },
-  done: { fontFamily: "Outfit_800ExtraBold", fontSize: 17, color: palette.green700, marginTop: 10 },
+  title: { fontFamily: "Figtree_700Bold", fontSize: 20, color: palette.slate900 },
+  sub: { fontFamily: "Figtree_500Medium", fontSize: 14, color: palette.slate500, textAlign: "center" },
+  code: { fontFamily: "Figtree_700Bold", fontSize: 42, letterSpacing: 8, color: palette.violet700, marginTop: 10 },
+  note: { fontFamily: "Figtree_500Medium", fontSize: 14, color: palette.slate500, textAlign: "center", marginTop: 6 },
+  done: { fontFamily: "Figtree_700Bold", fontSize: 17, color: palette.green700, marginTop: 10 },
+  help: { height: 36, justifyContent: "center", marginTop: 8 },
+  helpText: { fontFamily: "Figtree_600SemiBold", fontSize: 13, color: palette.violet600 },
   btn: { alignSelf: "stretch", height: 50, borderRadius: 16, backgroundColor: palette.violet600, alignItems: "center", justifyContent: "center", marginTop: 14 },
-  btnText: { fontFamily: "Outfit_800ExtraBold", fontSize: 15, color: palette.white },
+  btnText: { fontFamily: "Figtree_700Bold", fontSize: 15, color: palette.white },
 });

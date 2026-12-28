@@ -1,4 +1,5 @@
 // components/AddEventModal/AddEventFields.tsx
+import { lastEventDate } from "../../lib/eventLimits";
 import { palette } from "../../constants/theme";
 import React, { useRef, useMemo, useState } from "react";
 import {
@@ -253,7 +254,7 @@ function Input({ icon, prefix, label, error, big, right, onClear, ...props }: Re
   right?: string; onClear?: () => void;
 }) {
   const [focused, setFocused] = useState(false);
-  const ref = useRef<TextInput>(null);
+  const ref = useRef<React.ComponentRef<typeof TextInput>>(null);
   const tall = !!props.multiline && !big;
   return (
     <Pressable onPress={() => ref.current?.focus()} style={[S.field, tall && S.fieldTall, focused && S.fieldFocus, error && S.fieldError]}>
@@ -451,6 +452,7 @@ export default function AddEventFields(props: Props & { isRecurringFlow?: boolea
       display={Platform.OS === "ios" ? (picker.kind === "date" ? "inline" : "spinner") : "default"}
       themeVariant="light"
       minimumDate={picker.kind === "date" ? startOfToday() : undefined}
+      maximumDate={picker.kind === "date" ? lastEventDate() : undefined}
       onChange={(event, d) => {
         if (Platform.OS !== "ios") setPicker(null);
         if (event.type !== "dismissed" && d) applyPick(d);
@@ -617,7 +619,7 @@ export default function AddEventFields(props: Props & { isRecurringFlow?: boolea
               <View style={S.center}><Text style={S.hint}>Google Maps key missing (extra.googleMapsKey)</Text></View>
             ) : mapHtml ? (
               <>
-                <WebView ref={mapRef} style={{ flex: 1 }} originWhitelist={["*"]} javaScriptEnabled domStorageEnabled
+                <WebView<{}> ref={mapRef} style={{ flex: 1 }} originWhitelist={["*"]} javaScriptEnabled domStorageEnabled
                   source={{ html: mapHtml, baseUrl: "https://localhost" }} onMessage={onMapMessage} />
                 <Pressable style={S.gpsBtn} accessibilityLabel="Use my current location"
                   onPress={() => { clearError("location"); Keyboard.dismiss(); if (onUseCurrentLocation) onUseCurrentLocation(); else onRetryGps?.(); }}>
@@ -832,7 +834,7 @@ export default function AddEventFields(props: Props & { isRecurringFlow?: boolea
 // ─────────────────────────────────────────────
 //  STYLES
 // ─────────────────────────────────────────────
-const F = { m: "Outfit_500Medium", s: "Outfit_600SemiBold", b: "Outfit_700Bold", x: "Outfit_800ExtraBold" };
+const F = { m: "Figtree_500Medium", s: "Figtree_500Medium", b: "Figtree_600SemiBold", x: "Figtree_700Bold" };
 
 const S = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingTop: 6, borderBottomWidth: 1, borderBottomColor: palette.slate100 },
@@ -845,14 +847,14 @@ const S = StyleSheet.create({
   fill: { height: 3, backgroundColor: VIOLET, borderTopRightRadius: 3, borderBottomRightRadius: 3 },
 
   body: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 28 },
-  heading: { fontFamily: F.x, fontSize: 26, color: INK, letterSpacing: -0.6 },
+  heading: { fontFamily: "BricolageGrotesque_700Bold", fontSize: 26, color: INK, letterSpacing: -0.6 },
   sub: { fontFamily: F.m, fontSize: 14, color: MUTED, marginTop: 4, marginBottom: 20, lineHeight: 20 },
 
   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 20, marginBottom: 10 },
   label: { fontFamily: F.b, fontSize: 14, color: INK },
   hint: { fontFamily: F.m, fontSize: 12, color: MUTED },
 
-  rupee: { fontFamily: F.x, fontSize: 20, color: VIOLET },
+  rupee: { fontFamily: "BricolageGrotesque_700Bold", fontSize: 20, color: VIOLET },
   field: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingLeft: 10, paddingRight: 14, minHeight: 66, borderRadius: 20, borderWidth: 1.5, borderColor: palette.slate200, backgroundColor: palette.white },
   fieldTall: { alignItems: "flex-start" },
   fieldFocus: { borderColor: VIOLET, backgroundColor: palette.white, shadowColor: VIOLET, shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
@@ -860,7 +862,7 @@ const S = StyleSheet.create({
   fieldTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   fieldLabel: { fontFamily: F.b, fontSize: 11.5, color: MUTED, letterSpacing: 0.2 },
   fieldInput: { fontFamily: F.b, fontSize: 15.5, color: INK, padding: 0, marginTop: 3 },
-  fieldInputBig: { fontFamily: F.x, fontSize: 20 },
+  fieldInputBig: { fontFamily: "BricolageGrotesque_700Bold", fontSize: 20 },
   fieldInputTall: { fontFamily: F.m, fontSize: 15, lineHeight: 22, minHeight: 120 },
   fieldError: { borderColor: palette.red600 },
   errorRow: { flexDirection: "row", gap: 6, marginTop: 8, alignItems: "flex-start" },
@@ -927,7 +929,7 @@ const S = StyleSheet.create({
   tagSolidText: { fontFamily: F.x, fontSize: 11, color: palette.white, letterSpacing: 0.5 },
   tag: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: palette.slate100 },
   tagText: { fontFamily: F.b, fontSize: 11.5, color: palette.slate700 },
-  reviewTitle: { fontFamily: F.x, fontSize: 24, color: INK, letterSpacing: -0.5, marginTop: 8, marginBottom: 14 },
+  reviewTitle: { fontFamily: "BricolageGrotesque_700Bold", fontSize: 24, color: INK, letterSpacing: -0.5, marginTop: 8, marginBottom: 14 },
   reviewCard: { borderRadius: 18, borderWidth: 1, borderColor: palette.slate200, paddingHorizontal: 12 },
   reviewRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.slate100 },
   reviewValue: { fontFamily: F.b, fontSize: 14, color: INK, marginTop: 1, lineHeight: 20 },

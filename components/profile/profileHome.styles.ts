@@ -75,10 +75,10 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.ring,
   },
-  percentTxt: { color: COLORS.brand, fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
+  percentTxt: { color: COLORS.brand, fontFamily: "Figtree_700Bold", fontSize: 12 },
 
-  nameTxt: { marginTop: 14, fontSize: 28, fontFamily: "Outfit_800ExtraBold", color: COLORS.text },
-  metaTxt: { marginTop: 6, fontSize: 12, color: COLORS.muted, fontFamily: "Outfit_700Bold" },
+  nameTxt: { marginTop: 14, fontSize: 28, fontFamily: "BricolageGrotesque_700Bold", color: COLORS.text },
+  metaTxt: { marginTop: 6, fontSize: 12, color: COLORS.muted, fontFamily: "Figtree_600SemiBold" },
 
   handlePill: {
     marginTop: 10,
@@ -93,7 +93,7 @@ export const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
   },
-  handleTxt: { color: palette.white, fontFamily: "Outfit_800ExtraBold", marginLeft: 8, fontSize: 16 },
+  handleTxt: { color: palette.white, fontFamily: "Figtree_700Bold", marginLeft: 8, fontSize: 16 },
 
   cardRow: {
     marginTop: 18,
@@ -121,7 +121,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.ring,
   },
-  cardTitle: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: COLORS.text },
+  cardTitle: { fontSize: 16, fontFamily: "Figtree_700Bold", color: COLORS.text },
   cardSub: { marginTop: 2, fontSize: 13, color: COLORS.muted },
 
   sectionCard: {
@@ -138,7 +138,7 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
   },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sectionTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: COLORS.text },
+  sectionTitle: { fontSize: 18, fontFamily: "BricolageGrotesque_700Bold", color: COLORS.text },
   sectionBodyTxt: { marginTop: 10, color: palette.slate700, fontSize: 15, lineHeight: 20 },
 
   showMoreBtn: {
@@ -151,7 +151,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.ring,
   },
-  showMoreTxt: { color: COLORS.brand, fontFamily: "Outfit_800ExtraBold", fontSize: 13, marginRight: 6 },
+  showMoreTxt: { color: COLORS.brand, fontFamily: "Figtree_700Bold", fontSize: 13, marginRight: 6 },
 
   // Photos
   photosGrid: { marginTop: 12 },
@@ -179,7 +179,7 @@ export const styles = StyleSheet.create({
   photoSmallImg: { width: "100%", height: 120, borderRadius: 16 },
   photoSmall: { height: 120 },
 
-  addPhotoTxt: { marginTop: 8, color: COLORS.brand, fontFamily: "Outfit_800ExtraBold" },
+  addPhotoTxt: { marginTop: 8, color: COLORS.brand, fontFamily: "Figtree_700Bold" },
 
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", marginTop: 12 },
   chip: {
@@ -192,7 +192,7 @@ export const styles = StyleSheet.create({
     marginRight: 10,
     marginBottom: 10,
   },
-  chipTxt: { color: COLORS.text, fontFamily: "Outfit_700Bold" },
+  chipTxt: { color: COLORS.text, fontFamily: "Figtree_600SemiBold" },
 
   logoutBtn: {
     marginTop: 18,
@@ -201,7 +201,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
   },
-  logoutTxt: { color: COLORS.brand, fontFamily: "Outfit_800ExtraBold", fontSize: 16, marginLeft: 8 },
+  logoutTxt: { color: COLORS.brand, fontFamily: "Figtree_700Bold", fontSize: 16, marginLeft: 8 },
 
   // Preview modal
   previewOverlay: {
@@ -249,7 +249,7 @@ export const styles = StyleSheet.create({
   },
   menuTitle: {
     fontSize: 18,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: COLORS.text,
     marginBottom: 20,
     textAlign: "center",
@@ -267,7 +267,7 @@ export const styles = StyleSheet.create({
   menuLabel: {
     marginLeft: 14,
     fontSize: 16,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: COLORS.text,
   },
   menuLabelDelete: {
@@ -282,7 +282,7 @@ export const styles = StyleSheet.create({
   },
   menuCancelTxt: {
     fontSize: 16,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: COLORS.muted,
   },
 });

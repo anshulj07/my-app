@@ -216,14 +216,14 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 26,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 8,
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   fieldWrapErr: { borderColor: palette.red600, backgroundColor: palette.red50 },
   atPrefix: {
     fontSize: 16,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: palette.violet600,
     marginRight: 4,
   },
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   ctaDisabled: { backgroundColor: palette.violet300 },
-  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
+  ctaText: { color: palette.white, fontFamily: "Figtree_700Bold", fontSize: 16 },
   skipBtn: { alignItems: "center", paddingVertical: 6 },
-  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Outfit_600SemiBold" },
+  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Figtree_500Medium" },
 });

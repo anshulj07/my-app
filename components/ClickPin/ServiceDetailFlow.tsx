@@ -641,7 +641,7 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
       <View style={styles.escrowNotice}>
         <Ionicons name="lock-closed" size={20} color={C.purple} />
         <Text style={styles.escrowText}>
-          <Text style={{ fontFamily: "Outfit_700Bold" }}>🔒 Safe & Secure payment</Text>{"\n"}
+          <Text style={{ fontFamily: "Figtree_600SemiBold" }}>🔒 Safe & Secure payment</Text>{"\n"}
           Money released to host only after meetup is confirmed by you.
         </Text>
       </View>
@@ -674,7 +674,7 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
         </View>
         {confirmOtp && (
           <View style={[styles.summaryItem, { marginTop: 12, padding: 12, backgroundColor: C.purpleBg, borderRadius: 12 }]}>
-            <Text style={{ fontFamily: "Outfit_800ExtraBold", color: C.purple }}>OTP: {confirmOtp}</Text>
+            <Text style={{ fontFamily: "Figtree_700Bold", color: C.purple }}>OTP: {confirmOtp}</Text>
           </View>
         )}
       </View>

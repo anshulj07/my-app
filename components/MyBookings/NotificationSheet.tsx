@@ -5,6 +5,7 @@ import {
   ActivityIndicator, RefreshControl,
 } from "react-native";
 import { Image } from "expo-image";
+import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { palette } from "../../constants/theme";
@@ -29,10 +30,21 @@ function sections(items: NotifItem[]) {
     .map(([title, data]) => ({ title, data: data.sort((a, b) => +new Date(b.timestamp) - +new Date(a.timestamp)) }));
 }
 
+// How each review result looks and reads. Older alerts only carry isApproved.
+const OUTCOME = {
+  approved: { icon: "checkmark", color: palette.green700, text: " was approved" },
+  rejected: { icon: "close", color: palette.red600, text: " was rejected" },
+  changes_requested: { icon: "create", color: palette.amber700, text: " needs changes" },
+  review: { icon: "time", color: palette.violet600, text: " is in review" },
+  report: { icon: "flag", color: palette.violet600, text: " was updated" },
+  notice: { icon: "shield", color: palette.red600, text: "" },
+};
+const outcomeOf = (i: NotifItem) => OUTCOME[i.outcome ?? (i.isApproved ? "approved" : "rejected")];
+
 function Avatar({ item }: { item: NotifItem }) {
   const listing = item.type === "bot_alert";
   const badge = listing
-    ? { icon: item.isApproved ? "checkmark" : "close", color: item.isApproved ? palette.green700 : palette.red600 }
+    ? outcomeOf(item)
     : item.type === "pending"
       ? { icon: "person-add", color: palette.amber500 }
       : { icon: "ticket", color: palette.violet600 };
@@ -73,6 +85,7 @@ export default function NotificationSheet({
 
   // Close first, otherwise the page opens behind this modal.
   const openEvent = (id: string) => { onClose(); onPressEvent(id); };
+  const openPage = (path: string) => { onClose(); router.push(path as any); };
   const openUser = (id: string) => { onClose(); onPressUser(id); };
 
   const renderItem = ({ item }: { item: NotifItem }) => {
@@ -81,16 +94,16 @@ export default function NotificationSheet({
     const busy = admitting || rejecting;
     const listing = item.type === "bot_alert";
     return (
-      <TouchableOpacity style={[S.row, item.type === "pending" && S.actionCard]} activeOpacity={0.7} onPress={() => openEvent(item.eventId)}>
+      <TouchableOpacity style={[S.row, item.type === "pending" && S.actionCard]} activeOpacity={0.7} onPress={() => (item.outcome === "report" ? openPage("/reports") : item.outcome === "notice" ? openPage("/notices") : openEvent(item.eventId))}>
         <TouchableOpacity disabled={listing} onPress={() => openUser(item.userClerkId)}>
           <Avatar item={item} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={S.text}>
-            {listing ? "Your listing " : <Text style={S.bold}>{item.userName} </Text>}
+            {listing ? (item.outcome === "report" ? "Your complaint " : item.outcome === "notice" ? "Account notice: " : "Your listing ") : <Text style={S.bold}>{item.userName} </Text>}
             {listing ? "" : item.type === "pending" ? "wants to join " : "joined "}
             <Text style={S.event}>{item.eventTitle}</Text>
-            {listing ? ` was ${item.isApproved ? "approved" : "rejected"}` : ""}
+            {listing ? outcomeOf(item).text : ""}
           </Text>
           <Text style={S.time}>{timeAgo(item.timestamp)}</Text>
           {!!item.message && <Text style={S.message}>{item.message}</Text>}
@@ -105,7 +118,7 @@ export default function NotificationSheet({
               </TouchableOpacity>
             </View>
           )}
-          {listing && !item.isApproved && (
+          {listing && !item.isApproved && item.outcome !== "review" && item.outcome !== "report" && item.outcome !== "notice" && (
             <TouchableOpacity style={[S.button, S.fix]} onPress={() => openEvent(item.eventId)}>
               <Text style={[S.buttonText, { color: palette.red600 }]}>Fix issues</Text>
             </TouchableOpacity>
@@ -158,7 +171,7 @@ export default function NotificationSheet({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}
             refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={palette.violet600} colors={[palette.violet600]} />}
-            ListEmptyComponent={loading ? null : (
+            ListEmptyComponent={loading ? undefined : (
               <View style={S.empty}>
                 <View style={S.emptyIcon}><Ionicons name="notifications-outline" size={34} color={palette.violet600} /></View>
                 <Text style={S.emptyTitle}>Nothing here yet</Text>
@@ -177,34 +190,34 @@ const S = StyleSheet.create({
   sheet: { height: "88%", backgroundColor: palette.white, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   grabber: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, marginTop: 10, backgroundColor: palette.slate300 },
   header: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, paddingTop: 12 },
-  title: { fontSize: 22, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  sub: { marginTop: 1, fontSize: 13, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  title: { fontSize: 22, fontFamily: "Figtree_700Bold", color: palette.slate900 },
+  sub: { marginTop: 1, fontSize: 13, fontFamily: "Figtree_500Medium", color: palette.slate500 },
   mark: { flexDirection: "row", alignItems: "center", gap: 5, height: 36, paddingHorizontal: 12, borderRadius: 12, backgroundColor: palette.violet50 },
-  markText: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.violet600 },
+  markText: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: palette.violet600 },
   close: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: palette.slate100 },
   chips: { paddingHorizontal: 20, paddingVertical: 12, gap: 8 },
   chip: { height: 36, paddingHorizontal: 14, borderRadius: 999, justifyContent: "center", backgroundColor: palette.slate100 },
   chipOn: { backgroundColor: palette.violet600 },
-  chipText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700 },
-  section: { marginTop: 12, marginBottom: 6, fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: palette.slate500 },
+  chipText: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: palette.slate700 },
+  section: { marginTop: 12, marginBottom: 6, fontSize: 14, fontFamily: "Figtree_700Bold", color: palette.slate500 },
   row: { flexDirection: "row", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.slate100 },
   actionCard: { marginBottom: 8, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: palette.violet200, borderBottomColor: palette.violet200, backgroundColor: palette.violet50 },
   avatar: { width: 46, height: 46, borderRadius: 23, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: palette.violet100 },
-  initial: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.violet600 },
+  initial: { fontSize: 18, fontFamily: "Figtree_700Bold", color: palette.violet600 },
   typeBadge: { position: "absolute", right: -2, bottom: -2, width: 19, height: 19, borderRadius: 10, borderWidth: 2, borderColor: palette.white, alignItems: "center", justifyContent: "center" },
-  text: { fontSize: 14, lineHeight: 20, fontFamily: "Outfit_500Medium", color: palette.slate700 },
-  bold: { fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  event: { fontFamily: "Outfit_700Bold", color: palette.violet600 },
-  time: { marginTop: 3, fontSize: 12, fontFamily: "Outfit_500Medium", color: palette.slate400 },
-  message: { marginTop: 8, padding: 10, borderRadius: 12, overflow: "hidden", fontSize: 13, fontFamily: "Outfit_500Medium", color: palette.slate700, backgroundColor: palette.slate50 },
+  text: { fontSize: 14, lineHeight: 20, fontFamily: "Figtree_500Medium", color: palette.slate700 },
+  bold: { fontFamily: "Figtree_700Bold", color: palette.slate900 },
+  event: { fontFamily: "Figtree_600SemiBold", color: palette.violet600 },
+  time: { marginTop: 3, fontSize: 12, fontFamily: "Figtree_500Medium", color: palette.slate400 },
+  message: { marginTop: 8, padding: 10, borderRadius: 12, overflow: "hidden", fontSize: 13, fontFamily: "Figtree_500Medium", color: palette.slate700, backgroundColor: palette.slate50 },
   actions: { flexDirection: "row", gap: 8, marginTop: 12 },
   button: { flex: 1, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate200 },
   primary: { backgroundColor: palette.violet600, borderColor: palette.violet600 },
   fix: { flex: 0, alignSelf: "flex-start", marginTop: 10, paddingHorizontal: 16, backgroundColor: palette.red50, borderColor: palette.red50 },
   off: { opacity: 0.5 },
-  buttonText: { fontSize: 13, fontFamily: "Outfit_800ExtraBold", color: palette.slate700 },
+  buttonText: { fontSize: 13, fontFamily: "Figtree_700Bold", color: palette.slate700 },
   empty: { alignItems: "center", paddingTop: 70, paddingHorizontal: 30 },
   emptyIcon: { width: 80, height: 80, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet50 },
-  emptyTitle: { marginTop: 14, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  emptySub: { marginTop: 6, textAlign: "center", fontSize: 13, lineHeight: 19, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  emptyTitle: { marginTop: 14, fontSize: 18, fontFamily: "Figtree_700Bold", color: palette.slate900 },
+  emptySub: { marginTop: 6, textAlign: "center", fontSize: 13, lineHeight: 19, fontFamily: "Figtree_500Medium", color: palette.slate500 },
 });

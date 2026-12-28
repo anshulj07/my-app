@@ -279,9 +279,9 @@ const COLORS = {
     border: palette.slate100,
     green: palette.green100,
     greenText: palette.green800,
-    font: "Outfit_500Medium",
-    fontBold: "Outfit_700Bold",
-    fontExtraBold: "Outfit_800ExtraBold",
+    font: "Figtree_500Medium",
+    fontBold: "Figtree_600SemiBold",
+    fontExtraBold: "Figtree_700Bold",
 };
 
 const SOCIAL_ITEMS = [
@@ -415,10 +415,10 @@ const S = StyleSheet.create({
         alignItems: "center", justifyContent: "center",
         backgroundColor: palette.white, borderWidth: 1, borderColor: COLORS.border,
     },
-    headerTitle: { fontSize: 18, fontFamily: COLORS.fontExtraBold, color: COLORS.purple },
+    headerTitle: { fontSize: 18, fontFamily: "BricolageGrotesque_700Bold", color: COLORS.purple },
     content: { padding: 20, paddingBottom: 60 },
     intro: { marginBottom: 24, paddingLeft: 2 },
-    introH: { fontSize: 32, fontFamily: COLORS.fontExtraBold, color: COLORS.text, letterSpacing: -0.5 },
+    introH: { fontSize: 32, fontFamily: "BricolageGrotesque_700Bold", color: COLORS.text, letterSpacing: -0.5 },
     introS: { fontSize: 14, fontFamily: COLORS.font, color: COLORS.muted, marginTop: 4, lineHeight: 20 },
     card: {
         backgroundColor: COLORS.card, borderRadius: 24, overflow: "hidden",

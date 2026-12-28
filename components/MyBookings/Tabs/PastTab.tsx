@@ -20,6 +20,8 @@ export default function PastTab({
         <BookingCard
           e={e}
           faded
+          helpKind="past"
+          helpTopic="a past event (refund or complaint)"
           pill={{ label: "Ended", bg: palette.slate100, fg: palette.slate500 }}
           onPress={() => onPressEvent(e)}
           actions={[{ label: "View summary", icon: "document-text-outline", onPress: () => onSummaryEvent?.(e) }]}

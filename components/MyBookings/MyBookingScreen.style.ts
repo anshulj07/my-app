@@ -404,7 +404,7 @@ export const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: COLORS.ink,
     letterSpacing: -0.4,
   },
@@ -412,7 +412,7 @@ export const styles = StyleSheet.create({
     marginTop: 3,
     fontSize: 12,
     color: COLORS.muted,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
 
   // ── Tabs ──
@@ -447,7 +447,7 @@ export const styles = StyleSheet.create({
   },
   tabText: {
     color: COLORS.muted,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 13,
     letterSpacing: 0.1,
   },
@@ -470,7 +470,7 @@ export const styles = StyleSheet.create({
   sectionTitle: {
     color: COLORS.muted,
     fontSize: 11,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     textTransform: "uppercase",
     letterSpacing: 1.2,
   },
@@ -478,7 +478,7 @@ export const styles = StyleSheet.create({
     marginTop: 3,
     color: COLORS.hint,
     fontSize: 12,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
   sectionDivider: {
     height: 1.5,
@@ -517,7 +517,7 @@ export const styles = StyleSheet.create({
   emojiTxt: { fontSize: 24 },
   cardTitle: {
     color: COLORS.ink,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 15,
     letterSpacing: -0.2,
   },
@@ -525,7 +525,7 @@ export const styles = StyleSheet.create({
     marginTop: 2,
     color: COLORS.muted,
     fontSize: 12,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
   badgesRow: {
     flexDirection: "row",
@@ -543,7 +543,7 @@ export const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1.5,
   },
-  badgeText: { fontSize: 11, fontFamily: "Outfit_800ExtraBold" },
+  badgeText: { fontSize: 11, fontFamily: "Figtree_700Bold" },
 
   // kept for backwards compat from old tab files
   badgeService: { backgroundColor: COLORS.purpleBg, borderColor: COLORS.purple + "55" },
@@ -565,7 +565,7 @@ export const styles = StyleSheet.create({
   },
   priceTxt: {
     color: COLORS.brandText,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 12,
   },
   toggleWrap: {
@@ -589,13 +589,13 @@ export const styles = StyleSheet.create({
   },
   metaLabel: {
     color: COLORS.hint,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 10,
     marginBottom: 3,
   },
   metaValue: {
     color: COLORS.ink2,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     fontSize: 12,
   },
 
@@ -623,14 +623,14 @@ export const styles = StyleSheet.create({
   },
   actionTextMain: {
     color: COLORS.ink2,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 13,
     marginBottom: 1,
   },
   actionTextSub: {
     color: COLORS.muted,
     fontSize: 11,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
 
   // ── Empty / error ──
@@ -645,14 +645,14 @@ export const styles = StyleSheet.create({
   },
   emptyTitle: {
     color: COLORS.ink,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 17,
     marginTop: 12,
   },
   emptySub: {
     marginTop: 8,
     color: COLORS.muted,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
     fontSize: 13,
     textAlign: "center",
     lineHeight: 20,
@@ -665,13 +665,13 @@ export const styles = StyleSheet.create({
   },
   muted: {
     color: COLORS.muted,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     marginTop: 12,
     fontSize: 13,
   },
   err: {
     color: COLORS.coral,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     textAlign: "center",
     fontSize: 15,
   },
@@ -689,7 +689,7 @@ export const styles = StyleSheet.create({
   },
   retryTxt: {
     color: palette.white,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 14,
   },
 });

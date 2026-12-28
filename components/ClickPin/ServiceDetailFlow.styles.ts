@@ -55,12 +55,12 @@ export const styles = StyleSheet.create({
   },
   backText: {
     fontSize: 16,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: C.text,
   },
   stepIndicator: {
     fontSize: 14,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
     color: C.muted,
   },
   closeBtn: {
@@ -106,7 +106,7 @@ export const styles = StyleSheet.create({
   verifiedText: {
     color: C.white,
     fontSize: 11,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     letterSpacing: 0.5,
   },
   mainContent: {
@@ -114,7 +114,7 @@ export const styles = StyleSheet.create({
   },
   profileName: {
     fontSize: 28,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.text,
     letterSpacing: -0.5,
   },
@@ -127,7 +127,7 @@ export const styles = StyleSheet.create({
   locationText: {
     fontSize: 15,
     color: C.muted,
-    fontFamily: "Outfit_500Medium",
+    fontFamily: "Figtree_500Medium",
   },
   
   // Trust Signals
@@ -146,13 +146,13 @@ export const styles = StyleSheet.create({
   },
   trustVal: {
     fontSize: 18,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.text,
   },
   trustLabel: {
     fontSize: 12,
     color: C.muted,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
     marginTop: 2,
   },
   trustSep: {
@@ -169,7 +169,7 @@ export const styles = StyleSheet.create({
 
   headline: {
     fontSize: 22,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.text,
     lineHeight: 30,
     fontStyle: "italic",
@@ -189,12 +189,12 @@ export const styles = StyleSheet.create({
   tagText: {
     color: C.purple,
     fontSize: 13,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
 
   sectionTitle: {
     fontSize: 18,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.text,
     marginBottom: 12,
   },
@@ -202,12 +202,12 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     color: C.ink2,
     lineHeight: 22,
-    fontFamily: "Outfit_400Regular",
+    fontFamily: "Figtree_400Regular",
   },
   readMore: {
     color: C.purple,
     fontSize: 14,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     marginTop: 8,
   },
 
@@ -223,7 +223,7 @@ export const styles = StyleSheet.create({
   },
   dayNameLabel: {
     fontSize: 11,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: C.muted,
   },
 
@@ -237,7 +237,7 @@ export const styles = StyleSheet.create({
   viewAll: {
     color: C.purple,
     fontSize: 14,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
   reviewCard: {
     backgroundColor: palette.slate50,
@@ -253,7 +253,7 @@ export const styles = StyleSheet.create({
   },
   reviewName: {
     fontSize: 15,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: C.text,
   },
   reviewStars: {
@@ -280,7 +280,7 @@ export const styles = StyleSheet.create({
   reportText: {
     fontSize: 14,
     color: C.muted,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
 
   // Footer
@@ -303,13 +303,13 @@ export const styles = StyleSheet.create({
   },
   footerPrice: {
     fontSize: 22,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.text,
   },
   footerPriceSub: {
     fontSize: 12,
     color: C.muted,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
   bookBtn: {
     backgroundColor: C.purple,
@@ -324,7 +324,7 @@ export const styles = StyleSheet.create({
   bookBtnText: {
     color: C.white,
     fontSize: 16,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
 
   // Common Step Styles
@@ -334,7 +334,7 @@ export const styles = StyleSheet.create({
   },
   stepTitle: {
     fontSize: 24,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.text,
     marginBottom: 4,
     letterSpacing: -0.5,
@@ -343,7 +343,7 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     color: C.muted,
     marginBottom: 24,
-    fontFamily: "Outfit_500Medium",
+    fontFamily: "Figtree_500Medium",
   },
 
   // Calendar
@@ -362,7 +362,7 @@ export const styles = StyleSheet.create({
   },
   monthTitle: {
     fontSize: 18,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.text,
   },
   weekDaysRow: {
@@ -374,7 +374,7 @@ export const styles = StyleSheet.create({
     width: 40,
     textAlign: "center",
     fontSize: 12,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: C.muted,
   },
   daysGrid: {
@@ -400,7 +400,7 @@ export const styles = StyleSheet.create({
   },
   dayCellText: {
     fontSize: 15,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: palette.slate300,
   },
   dayCellTextActive: {
@@ -435,7 +435,7 @@ export const styles = StyleSheet.create({
   legendText: {
     fontSize: 12,
     color: C.muted,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
 
   // Time & Duration
@@ -444,7 +444,7 @@ export const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 12,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: C.muted,
     letterSpacing: 1,
     marginBottom: 16,
@@ -468,7 +468,7 @@ export const styles = StyleSheet.create({
   },
   durText: {
     fontSize: 15,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: C.text,
   },
   durTextSelected: {
@@ -494,7 +494,7 @@ export const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 14,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: C.text,
   },
   timeTextSelected: {
@@ -503,7 +503,7 @@ export const styles = StyleSheet.create({
   errorBanner: {
     color: C.error,
     fontSize: 14,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
     backgroundColor: palette.red50,
     padding: 12,
     borderRadius: 12,
@@ -518,7 +518,7 @@ export const styles = StyleSheet.create({
   },
   priceLabel: {
     fontSize: 14,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: C.text,
     marginBottom: 12,
   },
@@ -530,12 +530,12 @@ export const styles = StyleSheet.create({
   priceKey: {
     fontSize: 14,
     color: C.muted,
-    fontFamily: "Outfit_500Medium",
+    fontFamily: "Figtree_500Medium",
   },
   priceVal: {
     fontSize: 14,
     color: C.text,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
   totalRow: {
     flexDirection: "row",
@@ -547,12 +547,12 @@ export const styles = StyleSheet.create({
   },
   totalKey: {
     fontSize: 16,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: C.text,
   },
   totalVal: {
     fontSize: 20,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.purple,
   },
 
@@ -582,13 +582,13 @@ export const styles = StyleSheet.create({
   },
   summaryName: {
     fontSize: 20,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.text,
   },
   summaryLoc: {
     fontSize: 14,
     color: C.muted,
-    fontFamily: "Outfit_500Medium",
+    fontFamily: "Figtree_500Medium",
     marginTop: 2,
   },
   summaryDetails: {
@@ -602,7 +602,7 @@ export const styles = StyleSheet.create({
   summaryText: {
     fontSize: 15,
     color: C.ink2,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
   contactInput: {
     backgroundColor: palette.slate50,
@@ -613,14 +613,14 @@ export const styles = StyleSheet.create({
     height: 50,
     fontSize: 15,
     color: C.text,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
   paymentBox: {
     marginTop: 32,
   },
   payLabel: {
     fontSize: 12,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: C.muted,
     letterSpacing: 1,
     marginBottom: 12,
@@ -637,7 +637,7 @@ export const styles = StyleSheet.create({
   },
   rzpTitle: {
     fontSize: 16,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: C.text,
   },
   rzpSub: {
@@ -658,7 +658,7 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     color: C.purple,
     lineHeight: 18,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
 
   // Success View
@@ -673,7 +673,7 @@ export const styles = StyleSheet.create({
   },
   successTitle: {
     fontSize: 28,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: C.text,
     textAlign: "center",
   },
@@ -694,7 +694,7 @@ export const styles = StyleSheet.create({
   },
   nextTitle: {
     fontSize: 12,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: C.muted,
     letterSpacing: 1.5,
     marginBottom: 16,
@@ -703,7 +703,7 @@ export const styles = StyleSheet.create({
   nextItem: {
     fontSize: 15,
     color: C.text,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     marginBottom: 12,
   },
   successActions: {
@@ -721,7 +721,7 @@ export const styles = StyleSheet.create({
   primaryActionText: {
     color: C.white,
     fontSize: 17,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
   secondaryAction: {
     height: 60,
@@ -734,7 +734,7 @@ export const styles = StyleSheet.create({
   secondaryActionText: {
     color: C.text,
     fontSize: 16,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
 
   // Footer Actions
@@ -756,6 +756,6 @@ export const styles = StyleSheet.create({
   nextActionText: {
     color: C.white,
     fontSize: 18,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
   },
 });

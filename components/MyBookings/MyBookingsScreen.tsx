@@ -256,13 +256,16 @@ export default function MyBookingsScreen() {
 
   return (
     <View style={S.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="dark-content" />
       
       {/* ── HEADER ── */}
       <View style={[S.header, { paddingTop: TOP }]}>
         <View style={{ flex: 1 }}>
           <Text style={S.headerTitle}>My Bookings</Text>
         </View>
+        <TouchableOpacity style={[S.iconBtn, { marginRight: 10 }]} onPress={() => router.push("/support-inbox" as any)} accessibilityLabel="Support chats">
+          <Ionicons name="headset-outline" size={22} color={C.ink} />
+        </TouchableOpacity>
         <TouchableOpacity style={S.iconBtn} onPress={() => setShowNotifs(true)} accessibilityLabel="Notifications">
           <Ionicons name="notifications-outline" size={22} color={C.ink} />
           {unreadCount > 0 && (
@@ -336,13 +339,13 @@ function TabBtn({ label, active, onPress, count }: { label: string; active: bool
 const S = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.white },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20 },
-  headerTitle: { fontSize: 26, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.5 },
-  headerSub: { marginTop: 1, fontSize: 13, fontFamily: "Outfit_500Medium", color: C.muted },
+  headerTitle: { fontSize: 26, fontFamily: "Figtree_700Bold", color: C.ink, letterSpacing: -0.5 },
+  headerSub: { marginTop: 1, fontSize: 13, fontFamily: "Figtree_500Medium", color: C.muted },
   iconBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: palette.slate100 },
   notifBadge: { position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: C.red },
-  notifText: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: C.white },
+  notifText: { fontSize: 10, fontFamily: "Figtree_700Bold", color: C.white },
   tabs: { flexDirection: "row", marginTop: 14, paddingHorizontal: 20, borderBottomWidth: 1, borderBottomColor: C.border },
   tab: { flex: 1, height: 44, alignItems: "center", justifyContent: "center", borderBottomWidth: 3, borderBottomColor: "transparent" },
   tabOn: { borderBottomColor: C.accent },
-  tabText: { fontSize: 15, fontFamily: "Outfit_700Bold", color: C.muted },
+  tabText: { fontSize: 15, fontFamily: "Figtree_600SemiBold", color: C.muted },
 });

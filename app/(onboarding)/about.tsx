@@ -214,14 +214,14 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 26,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 8,
@@ -240,8 +240,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 10,
   },
-  fieldLabel: { fontSize: 14, fontFamily: "Outfit_700Bold", color: palette.slate900 },
-  counter: { fontSize: 12, color: palette.slate400, fontFamily: "Outfit_600SemiBold" },
+  fieldLabel: { fontSize: 14, fontFamily: "Figtree_600SemiBold", color: palette.slate900 },
+  counter: { fontSize: 12, color: palette.slate400, fontFamily: "Figtree_500Medium" },
   counterWarn: { color: palette.red600 },
 
   textareaWrap: {
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   },
 
   quickSection: { marginBottom: 20 },
-  quickLabel: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700, marginBottom: 10 },
+  quickLabel: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: palette.slate700, marginBottom: 10 },
   quickScroll: { gap: 10, paddingBottom: 4 },
   quickChip: {
     flexDirection: "row",
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     color: palette.violet900,
     flex: 1,
     lineHeight: 18,
-    fontFamily: "Outfit_500Medium",
+    fontFamily: "Figtree_500Medium",
   },
 
   errText: { color: palette.red600, fontSize: 13, marginBottom: 14 },
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   ctaDisabled: { backgroundColor: palette.violet300 },
-  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
+  ctaText: { color: palette.white, fontFamily: "Figtree_700Bold", fontSize: 16 },
   skipBtn: { alignItems: "center", paddingVertical: 6 },
-  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Outfit_600SemiBold" },
+  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Figtree_500Medium" },
 });

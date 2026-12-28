@@ -75,8 +75,8 @@ const SB = StyleSheet.create({
     backgroundColor: C.white, borderWidth: 1.5, borderColor: C.border,
   },
   btnActive: { backgroundColor: C.green, borderColor: C.green },
-  txt:       { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.muted },
-  txtActive: { color: palette.white, fontFamily: "Outfit_800ExtraBold" },
+  txt:       { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: C.muted },
+  txtActive: { color: palette.white, fontFamily: "Figtree_700Bold" },
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -232,17 +232,17 @@ const EC = StyleSheet.create({
     backgroundColor: C.badge, borderRadius: 8,
     paddingHorizontal: 12, paddingVertical: 5,
   },
-  badgeTxt: { color: palette.white, fontSize: 12, fontFamily: "Outfit_800ExtraBold" },
+  badgeTxt: { color: palette.white, fontSize: 12, fontFamily: "Figtree_700Bold" },
 
   details: { padding: 16 },
 
   titleRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 6 },
-  title:    { flex: 1, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.3, lineHeight: 24 },
+  title:    { flex: 1, fontSize: 18, fontFamily: "BricolageGrotesque_700Bold", color: C.ink, letterSpacing: -0.3, lineHeight: 24 },
   ratingWrap:{ flexDirection: "row", alignItems: "center", gap: 2, flexShrink: 0 },
-  ratingTxt: { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.muted },
+  ratingTxt: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: C.muted },
 
   locRow: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 8 },
-  locTxt: { fontSize: 12, fontFamily: "Outfit_600SemiBold", color: C.muted },
+  locTxt: { fontSize: 12, fontFamily: "Figtree_500Medium", color: C.muted },
 
   desc: { fontSize: 13, lineHeight: 19, color: C.ink2, marginBottom: 12 },
 
@@ -252,18 +252,18 @@ const EC = StyleSheet.create({
     backgroundColor: palette.slate100, borderRadius: 999,
     paddingHorizontal: 12, paddingVertical: 6,
   },
-  chipTxt: { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.ink2 },
+  chipTxt: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: C.ink2 },
 
   footer:  { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
-  fromTxt: { fontSize: 11, fontFamily: "Outfit_600SemiBold", color: C.muted, marginBottom: 1 },
-  price:   { fontSize: 22, fontFamily: "Outfit_800ExtraBold", letterSpacing: -0.5 },
+  fromTxt: { fontSize: 11, fontFamily: "Figtree_500Medium", color: C.muted, marginBottom: 1 },
+  price:   { fontSize: 22, fontFamily: "BricolageGrotesque_700Bold", letterSpacing: -0.5 },
   bookBtn: {
     backgroundColor: C.green, borderRadius: 14,
     paddingHorizontal: 28, paddingVertical: 12,
     shadowColor: C.green, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.30, shadowRadius: 8, elevation: 4,
   },
-  bookTxt: { color: palette.white, fontSize: 15, fontFamily: "Outfit_800ExtraBold" },
+  bookTxt: { color: palette.white, fontSize: 15, fontFamily: "Figtree_700Bold" },
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -442,7 +442,7 @@ const P = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 4,
     paddingHorizontal: 16, paddingVertical: 8,
   },
-  breadcrumbTxt: { fontSize: 12, fontFamily: "Outfit_600SemiBold", color: C.muted },
+  breadcrumbTxt: { fontSize: 12, fontFamily: "Figtree_500Medium", color: C.muted },
 
   topBar: {
     paddingHorizontal: 16, paddingBottom: 4,
@@ -451,12 +451,12 @@ const P = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 6,
     alignSelf: "flex-start",
   },
-  backTxt: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  backTxt: { fontSize: 16, fontFamily: "Figtree_700Bold", color: C.ink },
 
   heroBlock: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 14 },
-  heroSub:   { fontSize: 13, fontFamily: "Outfit_600SemiBold", color: C.muted, marginBottom: 2 },
-  heroTitle: { fontSize: 28, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.6, marginBottom: 4 },
-  heroCount: { fontSize: 13, fontFamily: "Outfit_600SemiBold", color: C.muted },
+  heroSub:   { fontSize: 13, fontFamily: "Figtree_500Medium", color: C.muted, marginBottom: 2 },
+  heroTitle: { fontSize: 28, fontFamily: "Figtree_700Bold", color: C.ink, letterSpacing: -0.6, marginBottom: 4 },
+  heroCount: { fontSize: 13, fontFamily: "Figtree_500Medium", color: C.muted },
 
   catScroll: { maxHeight: 52, flexGrow: 0 },
   catRow:    { paddingHorizontal: 16, gap: 8, alignItems: "center", paddingVertical: 6 },
@@ -466,18 +466,18 @@ const P = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   catPillActive: { backgroundColor: C.green, borderColor: C.green },
-  catTxt:        { fontSize: 13, fontFamily: "Outfit_600SemiBold", color: C.ink2 },
-  catTxtActive:  { color: palette.white, fontFamily: "Outfit_800ExtraBold" },
+  catTxt:        { fontSize: 13, fontFamily: "Figtree_500Medium", color: C.ink2 },
+  catTxtActive:  { color: palette.white, fontFamily: "Figtree_700Bold" },
 
   sortRow: {
     flexDirection: "row", alignItems: "center", gap: 8,
     paddingHorizontal: 16, paddingVertical: 10,
   },
-  sortLabel: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.muted, marginRight: 2 },
+  sortLabel: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: C.muted, marginRight: 2 },
 
   list:  { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 100 },
   empty: { alignItems: "center", paddingTop: 70 },
-  emptyTitle: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 16 },
+  emptyTitle: { fontSize: 16, fontFamily: "Figtree_700Bold", color: C.ink, marginBottom: 16 },
   emptyBtn:   { paddingHorizontal: 24, paddingVertical: 11, borderRadius: 99, backgroundColor: C.green },
-  emptyBtnTxt:{ color: palette.white, fontSize: 14, fontFamily: "Outfit_800ExtraBold" },
+  emptyBtnTxt:{ color: palette.white, fontSize: 14, fontFamily: "Figtree_700Bold" },
 });

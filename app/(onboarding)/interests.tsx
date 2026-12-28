@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: "rgba(255,255,255,0.2)",
   },
-  countPillText: { color: palette.white, fontSize: 12, fontFamily: "Outfit_700Bold" },
+  countPillText: { color: palette.white, fontSize: 12, fontFamily: "Figtree_600SemiBold" },
 
   content: {
     backgroundColor: palette.white,
@@ -301,14 +301,14 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 24,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 6,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
 
   catLabel: {
     fontSize: 11,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.slate400,
     letterSpacing: 1.2,
     textTransform: "uppercase",
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
 
   tileLabel: {
     fontSize: 11,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: palette.slate700,
     textAlign: "center",
     paddingHorizontal: 4,
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   nudge: {
     textAlign: "center",
     fontSize: 13,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
     color: palette.slate400,
     marginBottom: 8,
   },
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   ctaDisabled: { backgroundColor: palette.violet300 },
-  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
+  ctaText: { color: palette.white, fontFamily: "Figtree_700Bold", fontSize: 16 },
   skipBtn: { alignItems: "center", paddingVertical: 6 },
-  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Outfit_600SemiBold" },
+  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Figtree_500Medium" },
 });

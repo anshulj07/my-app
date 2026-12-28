@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState, useMemo } from "react"
 import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   StyleSheet, Platform, StatusBar, Animated, BackHandler,
-  Dimensions, Share, Modal, TextInput, Alert, InteractionManager, Linking
+  Dimensions, Share, Modal, TextInput, Alert, Linking
 } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -13,7 +13,10 @@ import Constants from "expo-constants";
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams, useNavigation } from "expo-router";
+import { FixSummary, requiredFixes } from "../../components/moderation/FixNote";
 import { apiFetch } from "../../lib/apiFetch";
+import { openSupport } from "../../lib/support";
+import { openReport } from "../../lib/reports";
 import JoinEventButton from "../../components/ClickPin/JoinEventButton";
 import AttendanceSheet from "../../components/MyBookings/AttendanceSheet";
 import ReviewsSection from "../../components/Reviews/ReviewsSection";
@@ -150,10 +153,9 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
     setReviews([]);
     setLoading(true);
     
-    const task = InteractionManager.runAfterInteractions(() => {
-      loadAll();
-    });
-    return () => task.cancel();
+    // let the screen transition start before fetching
+    const task = setTimeout(loadAll, 0);
+    return () => clearTimeout(task);
   }, [loadAll]);
 
   // ✅ Android hardware back button — always go exactly one page back
@@ -457,7 +459,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
   return (
     <View style={S.screen}>
       {(!embedded || embedded.expanded) && (
-        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+        <StatusBar barStyle="light-content" />
       )}
       
       {/* STICKY HEADER */}
@@ -529,6 +531,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
           </View>
 
           <Text style={S.mainTitle}>{title}</Text>
+          {isHost && <FixSummary fixes={requiredFixes(ev)} onFix={handleEdit} />}
 
           {/* HOST */}
           <View style={S.hostRow}>
@@ -628,7 +631,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
               <Text style={S.sectionTitle}>Meetup point</Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, backgroundColor: palette.violet50, borderWidth: 1, borderColor: palette.violet200 }}>
                 <Ionicons name="flag" size={20} color={palette.violet600} />
-                <Text style={{ flex: 1, fontFamily: "Outfit_700Bold", fontSize: 14.5, color: palette.slate900 }}>{ev.meetupPoint}</Text>
+                <Text style={{ flex: 1, fontFamily: "Figtree_600SemiBold", fontSize: 14.5, color: palette.slate900 }}>{ev.meetupPoint}</Text>
               </View>
             </>
           )}
@@ -649,6 +652,34 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
           {/* One-time events show only the host's rating; recurring ones keep their own reviews too */}
           {isRecurringEvent && (
             <ReviewsSection reviews={reviews} loading={loading} onWrite={isHost ? undefined : () => setShowReviewModal(true)} />
+          )}
+
+          {/* REPORT: any guest, joined or not */}
+          {!isHost && (
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 44, marginTop: 16 }}
+              onPress={() => openReport({ category: "event", eventId: String(ev?._id || params.eventId), subject: title })}
+            >
+              <Ionicons name="flag-outline" size={17} color={palette.red600} />
+              <Text style={{ fontFamily: "Figtree_600SemiBold", fontSize: 13.5, color: palette.red600 }}>Report event or host</Text>
+            </TouchableOpacity>
+          )}
+
+          {/* HELP: for the host and for people who have joined */}
+          {(isHost || isJoined) && (
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 20, padding: 14, borderRadius: 16, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.slate200 }}
+              onPress={() => openSupport(`Hi, I need help with ${isHost ? "an event I am hosting" : "my booking"}.\nEvent: ${title}`, String(ev?._id || params.eventId), isHost ? "hosting" : isPast ? "past" : "going")}
+            >
+              <Ionicons name="headset-outline" size={22} color={palette.violet600} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: "Figtree_700Bold", fontSize: 14.5, color: palette.slate900 }}>Need help?</Text>
+                <Text style={{ fontFamily: "Figtree_500Medium", fontSize: 12.5, color: palette.slate500 }}>Chat with our support team</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={palette.slate400} />
+            </TouchableOpacity>
           )}
         </View>
 
@@ -673,7 +704,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 10 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Ionicons name="checkmark-done-circle" size={24} color={C.muted} />
-                <Text style={{ fontSize: 16, fontFamily: "Outfit_700Bold", color: C.muted }}>This event has ended</Text>
+                <Text style={{ fontSize: 16, fontFamily: "Figtree_600SemiBold", color: C.muted }}>This event has ended</Text>
               </View>
             </View>
           )
@@ -846,33 +877,33 @@ const S = StyleSheet.create({
   },
   tagRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
   categoryTag: { backgroundColor: palette.violet600, paddingHorizontal: 12, height: 28, borderRadius: 999, justifyContent: "center" },
-  categoryText: { color: palette.white, fontSize: 12, fontFamily: "Outfit_800ExtraBold", letterSpacing: 0.6 },
+  categoryText: { color: palette.white, fontSize: 12, fontFamily: "Figtree_700Bold", letterSpacing: 0.6 },
   policyTag: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, height: 28, borderRadius: 999, backgroundColor: palette.slate100 },
-  policyTagText: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.slate700 },
+  policyTagText: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: palette.slate700 },
   liveTag: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, height: 28, borderRadius: 999, backgroundColor: palette.red100 },
   liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.red },
-  liveText: { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: C.red },
-  mainTitle: { fontSize: 28, lineHeight: 34, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginTop: 12 },
+  liveText: { fontSize: 12, fontFamily: "Figtree_700Bold", color: C.red },
+  mainTitle: { fontSize: 28, lineHeight: 34, fontFamily: "Figtree_700Bold", color: C.ink, marginTop: 12 },
 
   hostRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16 },
   hostTap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
   hostImg: { width: 44, height: 44, borderRadius: 22, backgroundColor: palette.slate100 },
-  hostSub: { fontSize: 12, fontFamily: "Outfit_500Medium", color: C.muted },
-  hostName: { flexShrink: 1, fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  hostSub: { fontSize: 12, fontFamily: "Figtree_500Medium", color: C.muted },
+  hostName: { flexShrink: 1, fontSize: 16, fontFamily: "Figtree_700Bold", color: C.ink },
   messageBtn: { flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 14, backgroundColor: palette.violet50 },
-  messageBtnText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.accent },
+  messageBtnText: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: C.accent },
 
   infoCard: { marginTop: 20, borderRadius: 20, borderWidth: 1, borderColor: palette.slate200, paddingHorizontal: 14 },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
   infoLine: { height: 1, backgroundColor: palette.slate100 },
   infoIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: palette.violet50, alignItems: "center", justifyContent: "center" },
-  infoTitle: { fontSize: 15, fontFamily: "Outfit_800ExtraBold", color: C.ink },
-  infoSub: { fontSize: 13, fontFamily: "Outfit_500Medium", color: C.muted, marginTop: 2 },
+  infoTitle: { fontSize: 15, fontFamily: "Figtree_700Bold", color: C.ink },
+  infoSub: { fontSize: 13, fontFamily: "Figtree_500Medium", color: C.muted, marginTop: 2 },
   directionsBtn: { width: 40, height: 40, borderRadius: 14, backgroundColor: C.accent, alignItems: "center", justifyContent: "center" },
 
 
-  sectionTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginTop: 28, marginBottom: 10 },
-  aboutText: { fontSize: 15, color: C.ink2, lineHeight: 23, fontFamily: "Outfit_400Regular" },
+  sectionTitle: { fontSize: 18, fontFamily: "Figtree_700Bold", color: C.ink, marginTop: 28, marginBottom: 10 },
+  aboutText: { fontSize: 15, color: C.ink2, lineHeight: 23, fontFamily: "Figtree_400Regular" },
   squareMap: { height: 180, borderRadius: 20, overflow: "hidden", backgroundColor: palette.slate100 },
   reviewCard: { backgroundColor: C.white, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: C.border, marginTop: 12 },
   screen: { flex: 1, backgroundColor: palette.white },
@@ -883,12 +914,12 @@ const S = StyleSheet.create({
     shadowColor: palette.black, shadowOpacity: 0.05, shadowRadius: 10, elevation: 5,
   },
   stickyInner: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 15 },
-  stickyTitle: { fontSize: 16, fontFamily: "Outfit_700Bold", color: C.ink, flex: 1, textAlign: "center" },
+  stickyTitle: { fontSize: 16, fontFamily: "Figtree_600SemiBold", color: C.ink, flex: 1, textAlign: "center" },
   navIconBtn: { width: 40, height: 40, justifyContent: "center", alignItems: "center" },
 
   bannerContainer: { width: SW, height: IMG_H },
   banner: { width: "100%", height: "100%" },
-  bannerOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.12)" },
+  bannerOverlay: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.12)" },
   
   circleBtn: {
     width: 40, height: 40, borderRadius: 20,
@@ -903,8 +934,8 @@ const S = StyleSheet.create({
     shadowColor: palette.black, shadowOpacity: 0.08, shadowRadius: 20, elevation: 10,
   },
   ratingBadge: { flexDirection: "row", alignItems: "center", gap: 4 },
-  ratingText: { fontFamily: "Outfit_700Bold", color: C.ink },
-  statText: { fontSize: 13, fontFamily: "Outfit_500Medium", color: C.ink2, marginLeft: 6 },
+  ratingText: { fontFamily: "Figtree_600SemiBold", color: C.ink },
+  statText: { fontSize: 13, fontFamily: "Figtree_500Medium", color: C.ink2, marginLeft: 6 },
   capacityContainer: {
      marginTop: 15,
      paddingTop: 15,
@@ -914,17 +945,17 @@ const S = StyleSheet.create({
    },
    capacityLabel: {
      fontSize: 12,
-     fontFamily: "Outfit_700Bold",
+     fontFamily: "Figtree_600SemiBold",
      color: C.muted,
    },
    capacityValue: {
      fontSize: 13,
-     fontFamily: "Outfit_800ExtraBold",
+     fontFamily: "Figtree_700Bold",
      color: C.ink,
    },
    capacityWarning: {
      fontSize: 11,
-     fontFamily: "Outfit_700Bold",
+     fontFamily: "Figtree_600SemiBold",
      color: C.red,
      marginTop: 6,
    },
@@ -935,17 +966,17 @@ const S = StyleSheet.create({
 
   highlightItem: { flexDirection: "row", alignItems: "center", gap: 15, marginBottom: 15 },
   iconBox: { width: 44, height: 44, borderRadius: 12, justifyContent: "center", alignItems: "center" },
-  highlightLabel: { fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink },
-  highlightVal: { fontSize: 12, color: C.muted, fontFamily: "Outfit_500Medium" },
+  highlightLabel: { fontSize: 14, fontFamily: "Figtree_500Medium", color: C.ink },
+  highlightVal: { fontSize: 12, color: C.muted, fontFamily: "Figtree_500Medium" },
 
-  seeAll: { color: C.accent, fontSize: 13, fontFamily: "Outfit_600SemiBold" },
+  seeAll: { color: C.accent, fontSize: 13, fontFamily: "Figtree_500Medium" },
   attendeeRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatarStack: { flexDirection: "row", alignItems: "center" },
   avatarWrap: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: palette.white, overflow: "hidden" },
   avatar: { width: "100%", height: "100%" },
   extraAvatar: { backgroundColor: C.accent, justifyContent: "center", alignItems: "center" },
-  extraText: { color: palette.white, fontSize: 10, fontFamily: "Outfit_700Bold" },
-  goingCountText: { fontSize: 12, color: C.muted, fontFamily: "Outfit_500Medium" },
+  extraText: { color: palette.white, fontSize: 10, fontFamily: "Figtree_600SemiBold" },
+  goingCountText: { fontSize: 12, color: C.muted, fontFamily: "Figtree_500Medium" },
 
   hostCard: {
     flexDirection: "row", alignItems: "center", gap: 15,
@@ -956,13 +987,13 @@ const S = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 15 },
   gridItem: { width: (SW - PAD * 2 - 15) / 2, backgroundColor: palette.slate50, padding: 15, borderRadius: 20, alignItems: "center" },
   gridIconBox: { width: 48, height: 48, borderRadius: 15, backgroundColor: palette.white, justifyContent: "center", alignItems: "center", marginBottom: 10 },
-  gridLabel: { fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink },
-  gridSub: { fontSize: 10, color: C.muted, fontFamily: "Outfit_500Medium", marginTop: 2 },
+  gridLabel: { fontSize: 14, fontFamily: "Figtree_500Medium", color: C.ink },
+  gridSub: { fontSize: 10, color: C.muted, fontFamily: "Figtree_500Medium", marginTop: 2 },
 
-  readMore: { color: C.accent, fontFamily: "Outfit_700Bold", fontSize: 12, marginTop: 5 },
+  readMore: { color: C.accent, fontFamily: "Figtree_600SemiBold", fontSize: 12, marginTop: 5 },
 
-  directions: { color: C.accent, fontSize: 11, fontFamily: "Outfit_700Bold" },
-  locText: { fontSize: 13, color: C.muted, fontFamily: "Outfit_500Medium", marginLeft: 6, marginBottom: 12 },
+  directions: { color: C.accent, fontSize: 11, fontFamily: "Figtree_600SemiBold" },
+  locText: { fontSize: 13, color: C.muted, fontFamily: "Figtree_500Medium", marginLeft: 6, marginBottom: 12 },
 
   // Joined OTP Card
   otpCard: {
@@ -974,36 +1005,36 @@ const S = StyleSheet.create({
     borderColor: C.accent + "44",
     alignItems: "center",
   },
-  otpLabel: { fontSize: 14, fontFamily: "Outfit_700Bold", color: C.accent, marginLeft: 8 },
-  otpValue: { fontSize: 40, fontFamily: "Outfit_900Black", color: C.ink, letterSpacing: 10, marginVertical: 8 },
-  otpSub: { fontSize: 11, color: C.muted, fontFamily: "Outfit_600SemiBold" },
+  otpLabel: { fontSize: 14, fontFamily: "Figtree_600SemiBold", color: C.accent, marginLeft: 8 },
+  otpValue: { fontSize: 40, fontFamily: "Figtree_700Bold", color: C.ink, letterSpacing: 10, marginVertical: 8 },
+  otpSub: { fontSize: 11, color: C.muted, fontFamily: "Figtree_500Medium" },
 
   // Reviews
   reviewAvatar: { width: 36, height: 36, borderRadius: 18 },
-  reviewName: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.ink },
-  reviewTime: { fontSize: 10, color: C.muted, fontFamily: "Outfit_400Regular" },
-  reviewComment: { fontSize: 12, color: C.ink2, fontStyle: "italic", marginTop: 10, lineHeight: 18, fontFamily: "Outfit_400Regular" },
+  reviewName: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: C.ink },
+  reviewTime: { fontSize: 10, color: C.muted, fontFamily: "Figtree_400Regular" },
+  reviewComment: { fontSize: 12, color: C.ink2, fontStyle: "italic", marginTop: 10, lineHeight: 18, fontFamily: "Figtree_400Regular" },
   
-  reviewStats: { fontSize: 12, color: C.muted, fontFamily: "Outfit_600SemiBold", marginTop: -10, marginBottom: 15 },
+  reviewStats: { fontSize: 12, color: C.muted, fontFamily: "Figtree_500Medium", marginTop: -10, marginBottom: 15 },
   writeBtn: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.accent + "11", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
-  writeBtnText: { color: C.accent, fontSize: 12, fontFamily: "Outfit_700Bold" },
+  writeBtnText: { color: C.accent, fontSize: 12, fontFamily: "Figtree_600SemiBold" },
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
   modalContent: { backgroundColor: palette.white, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 25, paddingBottom: 40 },
   modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 25 },
-  modalTitle: { fontSize: 20, fontFamily: "Outfit_700Bold", color: C.ink },
-  modalLabel: { fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink, marginBottom: 10, marginTop: 10 },
+  modalTitle: { fontSize: 20, fontFamily: "Figtree_600SemiBold", color: C.ink },
+  modalLabel: { fontSize: 14, fontFamily: "Figtree_500Medium", color: C.ink, marginBottom: 10, marginTop: 10 },
   starPicker: { flexDirection: "row", gap: 10, marginBottom: 20 },
-  modalInput: { backgroundColor: palette.slate50, borderRadius: 16, padding: 15, fontSize: 14, color: C.ink, minHeight: 120, textAlignVertical: "top", borderWidth: 1, borderColor: C.border, fontFamily: "Outfit_400Regular" },
+  modalInput: { backgroundColor: palette.slate50, borderRadius: 16, padding: 15, fontSize: 14, color: C.ink, minHeight: 120, textAlignVertical: "top", borderWidth: 1, borderColor: C.border, fontFamily: "Figtree_400Regular" },
   submitReviewBtn: { backgroundColor: C.accent, borderRadius: 16, padding: 18, alignItems: "center", marginTop: 25, shadowColor: C.accent, shadowOpacity: 0.3, shadowRadius: 10, elevation: 5 },
-  submitReviewText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_700Bold" },
+  submitReviewText: { color: palette.white, fontSize: 16, fontFamily: "Figtree_600SemiBold" },
 
   // Attendees Modal
   attendeeItem: { flexDirection: "row", alignItems: "center", gap: 15, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: palette.slate100 },
   attendeeAvatar: { width: 44, height: 44, borderRadius: 22 },
-  attendeeName: { fontSize: 15, fontFamily: "Outfit_700Bold", color: C.ink },
-  attendeeSub: { fontSize: 11, color: C.muted, fontFamily: "Outfit_400Regular", marginTop: 2 },
+  attendeeName: { fontSize: 15, fontFamily: "Figtree_600SemiBold", color: C.ink },
+  attendeeSub: { fontSize: 11, color: C.muted, fontFamily: "Figtree_400Regular", marginTop: 2 },
 
   footer: {
     position: "absolute", bottom: 0, left: 0, right: 0,
@@ -1011,9 +1042,9 @@ const S = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: PAD, paddingTop: 15,
   },
-  footerLabel: { fontSize: 11, fontFamily: "Outfit_600SemiBold", color: C.muted },
-  footerPrice: { fontSize: 20, fontFamily: "Outfit_700Bold", color: C.ink },
-  perPerson: { fontSize: 12, color: C.muted, fontFamily: "Outfit_400Regular" },
+  footerLabel: { fontSize: 11, fontFamily: "Figtree_500Medium", color: C.muted },
+  footerPrice: { fontSize: 20, fontFamily: "Figtree_600SemiBold", color: C.ink },
+  perPerson: { fontSize: 12, color: C.muted, fontFamily: "Figtree_400Regular" },
   reserveBtn: { 
     backgroundColor: C.accent, 
     flexDirection: "row", alignItems: "center", gap: 10,
@@ -1021,7 +1052,7 @@ const S = StyleSheet.create({
     shadowColor: C.accent, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6,
     flex: 1, marginLeft: 20, justifyContent: "center"
   },
-  reserveText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_700Bold" },
+  reserveText: { color: palette.white, fontSize: 16, fontFamily: "Figtree_600SemiBold" },
 
   hostActionsRow: { flexDirection: "row", gap: 12, flex: 1 },
   editBtn: { 
@@ -1029,13 +1060,13 @@ const S = StyleSheet.create({
     backgroundColor: palette.slate100, paddingVertical: 15, borderRadius: 18,
     borderWidth: 1, borderColor: palette.slate200
   },
-  editBtnText: { color: C.ink, fontSize: 15, fontFamily: "Outfit_700Bold" },
+  editBtnText: { color: C.ink, fontSize: 15, fontFamily: "Figtree_600SemiBold" },
   verifyBtn: { 
     flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
     backgroundColor: C.accent, paddingVertical: 15, borderRadius: 18,
     shadowColor: C.accent, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6,
   },
-  verifyBtnText: { color: palette.white, fontSize: 15, fontFamily: "Outfit_700Bold" },
+  verifyBtnText: { color: palette.white, fontSize: 15, fontFamily: "Figtree_600SemiBold" },
   broadcastBtn: {
     backgroundColor: C.gold,
     width: 50, height: 50, borderRadius: 18,
@@ -1045,7 +1076,7 @@ const S = StyleSheet.create({
 
   otpInput: { 
     backgroundColor: palette.slate50, borderRadius: 16, padding: 20, 
-    fontSize: 32, fontFamily: "Outfit_900Black", textAlign: "center", 
+    fontSize: 32, fontFamily: "Figtree_700Bold", textAlign: "center", 
     letterSpacing: 15, color: C.ink, marginVertical: 20,
     borderWidth: 1, borderColor: C.border
   },

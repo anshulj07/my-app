@@ -149,12 +149,12 @@ const s = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   title: {
-    color: palette.white, fontSize: 22, fontFamily: "Outfit_800ExtraBold",
+    color: palette.white, fontSize: 22, fontFamily: "BricolageGrotesque_700Bold",
     textAlign: "center", marginBottom: 6,
   },
   subtitle: {
     color: "rgba(255,255,255,0.50)", fontSize: 14,
-    fontFamily: "Outfit_700Bold", textAlign: "center", marginBottom: 16,
+    fontFamily: "Figtree_600SemiBold", textAlign: "center", marginBottom: 16,
   },
   errorBox: {
     width: "100%", flexDirection: "row", alignItems: "flex-start", gap: 8,
@@ -164,11 +164,11 @@ const s = StyleSheet.create({
   },
   errorText: {
     flex: 1, color: "rgba(245,158,11,0.90)",
-    fontSize: 13, fontFamily: "Outfit_700Bold", lineHeight: 18,
+    fontSize: 13, fontFamily: "Figtree_600SemiBold", lineHeight: 18,
   },
   tipsList: { width: "100%", gap: 8, marginBottom: 24 },
   tipRow:   { flexDirection: "row", alignItems: "center", gap: 8 },
-  tipText:  { color: "rgba(255,255,255,0.40)", fontSize: 12, fontFamily: "Outfit_600SemiBold" },
+  tipText:  { color: "rgba(255,255,255,0.40)", fontSize: 12, fontFamily: "Figtree_500Medium" },
 
   retryBtn: {
     width: "100%", height: 54, borderRadius: 18,
@@ -176,13 +176,13 @@ const s = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,
     shadowColor: palette.red600, shadowOpacity: 0.30, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
   },
-  retryText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_800ExtraBold" },
+  retryText: { color: palette.white, fontSize: 16, fontFamily: "Figtree_700Bold" },
 
   cancelBtn: {
     marginTop: 12, height: 44,
     alignItems: "center", justifyContent: "center", width: "100%",
   },
-  cancelText: { color: "rgba(255,255,255,0.35)", fontSize: 14, fontFamily: "Outfit_800ExtraBold" },
+  cancelText: { color: "rgba(255,255,255,0.35)", fontSize: 14, fontFamily: "Figtree_700Bold" },
 
   // Test mode section
   testBox: {
@@ -192,20 +192,20 @@ const s = StyleSheet.create({
     borderRadius: 14, padding: 14, marginBottom: 20, gap: 6,
   },
   testTitle: {
-    color: palette.violet600, fontSize: 12, fontFamily: "Outfit_800ExtraBold",
+    color: palette.violet600, fontSize: 12, fontFamily: "Figtree_700Bold",
     marginBottom: 6,
   },
   testRow: {
     flexDirection: "row", justifyContent: "space-between", gap: 8,
   },
   testLabel: {
-    color: "rgba(255,255,255,0.45)", fontSize: 11, fontFamily: "Outfit_700Bold", minWidth: 50,
+    color: "rgba(255,255,255,0.45)", fontSize: 11, fontFamily: "Figtree_600SemiBold", minWidth: 50,
   },
   testVal: {
-    color: palette.white, fontSize: 11, fontFamily: "Outfit_800ExtraBold", flex: 1, textAlign: "right",
+    color: palette.white, fontSize: 11, fontFamily: "Figtree_700Bold", flex: 1, textAlign: "right",
   },
   testNote: {
-    color: "rgba(124,58,237,0.70)", fontSize: 11, fontFamily: "Outfit_700Bold",
+    color: "rgba(124,58,237,0.70)", fontSize: 11, fontFamily: "Figtree_600SemiBold",
     marginTop: 4, textAlign: "center",
   },
 });

@@ -38,10 +38,10 @@ const C = {
   amber:       palette.amber500,
   amberSoft:   "rgba(245,158,11,0.10)",
   red:         palette.red600,
-  font:        "Outfit_500Medium",
-  fontBold:    "Outfit_700Bold",
-  fontExtraBold: "Outfit_800ExtraBold",
-  fontBlack:   "Outfit_900Black",
+  font:        "Figtree_500Medium",
+  fontBold:    "Figtree_600SemiBold",
+  fontExtraBold: "Figtree_700Bold",
+  fontBlack:   "Figtree_700Bold",
 };
 
 type EventKind = "free" | "paid" | "event_free" | "event_paid" | "service";

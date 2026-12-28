@@ -141,24 +141,24 @@ const S = StyleSheet.create({
     marginBottom: 20,
   },
   modalTitle: {
-    fontSize: 20, fontFamily: "Outfit_800ExtraBold", color: C.ink,
+    fontSize: 20, fontFamily: "BricolageGrotesque_700Bold", color: C.ink,
   },
   modalSub: {
-    fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.muted, marginBottom: 8,
+    fontSize: 14, fontFamily: "Figtree_500Medium", color: C.muted, marginBottom: 8,
   },
   modalLabel: {
-    fontSize: 14, fontFamily: "Outfit_500Medium", color: C.muted, marginBottom: 16,
+    fontSize: 14, fontFamily: "Figtree_500Medium", color: C.muted, marginBottom: 16,
   },
   otpInput: {
     backgroundColor: palette.slate50,
     borderWidth: 1.5, borderColor: C.border,
     borderRadius: 16, padding: 16, fontSize: 24,
-    fontFamily: "Outfit_800ExtraBold", color: C.purple,
+    fontFamily: "BricolageGrotesque_700Bold", color: C.purple,
     textAlign: "center", letterSpacing: 10,
     marginBottom: 16,
   },
   msgText: {
-    textAlign: "center", fontSize: 14, fontFamily: "Outfit_700Bold", marginBottom: 16,
+    textAlign: "center", fontSize: 14, fontFamily: "Figtree_600SemiBold", marginBottom: 16,
   },
   submitBtn: {
     backgroundColor: C.purple, borderRadius: 16, height: 56,
@@ -167,6 +167,6 @@ const S = StyleSheet.create({
     shadowOpacity: 0.2, shadowRadius: 8, elevation: 4,
   },
   submitText: {
-    color: palette.white, fontSize: 16, fontFamily: "Outfit_800ExtraBold",
+    color: palette.white, fontSize: 16, fontFamily: "Figtree_700Bold",
   },
 });

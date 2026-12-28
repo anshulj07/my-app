@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@clerk/clerk-expo";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { apiFetch } from "../../lib/apiFetch";
+import { openSupport } from "../../lib/support";
 import { palette } from "../../constants/theme";
 import OtpVerifyModal from "../../components/modals/OtpVerifyModal";
 import BroadcastModal from "../../components/modals/BroadcastModal";
@@ -122,6 +123,7 @@ export default function ManageEventScreen() {
       </Group>
 
       <Group>
+        <Row icon="headset-outline" label="Help and support" hint="Chat with our team about this event" onPress={() => openSupport(`Hi, I need help with an event I am hosting.\nEvent: ${event.title}`, String(eventId), "hosting")} />
         <Row icon="close-circle-outline" label="Cancel event" hint="Removes it for everyone" danger last onPress={cancelEvent} />
       </Group>
 

@@ -465,7 +465,7 @@ export default function TripScreen() {
   return (
     <View style={S.screen}>
       <LinearGradient colors={[palette.violet100, palette.white, palette.white]} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="dark-content" />
 
       <View style={[S.header, { paddingTop: TOP }]}>
         <View style={{ flex: 1 }}>
@@ -507,7 +507,7 @@ export default function TripScreen() {
               )}
             </View>
           }
-          ListFooterComponent={filtered.length > limit ? <ActivityIndicator color={C.accent} style={{ marginVertical: 16 }} /> : null}
+          ListFooterComponent={filtered.length > limit ? <ActivityIndicator color={C.accent} style={{ marginVertical: 16 }} /> : undefined}
           onEndReached={() => setLimit(n => (n < filtered.length ? n + PAGE : n))}
           onEndReachedThreshold={0.4}
           onScrollToIndexFailed={({ averageItemLength, index }) =>
@@ -528,59 +528,59 @@ const S = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.white },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: PAD },
   locRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  locTxt: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.accent },
-  headerTitle: { fontSize: 30, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.5 },
+  locTxt: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: C.accent },
+  headerTitle: { fontSize: 30, fontFamily: "Figtree_700Bold", color: C.ink, letterSpacing: -0.5 },
   searchRow: { flexDirection: "row", gap: 10, paddingHorizontal: PAD, marginTop: 10 },
   searchShell: {
     flex: 1, flexDirection: "row", alignItems: "center", gap: 10, height: 50, paddingHorizontal: 14,
     borderRadius: 16, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, ...shadow,
   },
-  searchInput: { flex: 1, padding: 0, fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink },
+  searchInput: { flex: 1, padding: 0, fontSize: 14, fontFamily: "Figtree_500Medium", color: C.ink },
   filterBtn: { width: 50, height: 50, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: C.white, borderWidth: 1, borderColor: C.border, ...shadow },
   filterCount: { position: "absolute", top: -5, right: -5, minWidth: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: palette.green700 },
-  filterCountTxt: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: palette.white },
+  filterCountTxt: { fontSize: 10, fontFamily: "Figtree_700Bold", color: palette.white },
   catScroll: { paddingHorizontal: PAD, gap: 8, paddingVertical: 12 },
   catItem: { flexDirection: "row", alignItems: "center", gap: 6, height: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.white, borderWidth: 1, borderColor: C.border },
   catItemActive: { backgroundColor: C.accent, borderColor: C.accent },
-  catLabel: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.ink2 },
+  catLabel: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: C.ink2 },
 
   featured: { width: CARD_W, height: 260, borderRadius: 26, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: palette.violet200 },
   featuredPrice: { position: "absolute", top: 14, right: 14, height: 32, paddingHorizontal: 14, borderRadius: 999, justifyContent: "center", backgroundColor: C.accent },
-  featuredPriceTxt: { fontSize: 13, fontFamily: "Outfit_800ExtraBold", color: C.white },
+  featuredPriceTxt: { fontSize: 13, fontFamily: "Figtree_700Bold", color: C.white },
   featuredBody: { position: "absolute", left: 16, right: 16, bottom: 16 },
-  featuredTitle: { fontSize: 22, lineHeight: 27, fontFamily: "Outfit_800ExtraBold", color: C.white },
-  featuredMeta: { marginTop: 4, fontSize: 13, fontFamily: "Outfit_600SemiBold", color: palette.slate200 },
+  featuredTitle: { fontSize: 22, lineHeight: 27, fontFamily: "Figtree_700Bold", color: C.white },
+  featuredMeta: { marginTop: 4, fontSize: 13, fontFamily: "Figtree_500Medium", color: palette.slate200 },
   dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 10 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: palette.violet200 },
   dotOn: { width: 18, backgroundColor: C.accent },
 
   dateBadge: { position: "absolute", top: 10, left: 10, minWidth: 44, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, alignItems: "center", backgroundColor: C.white },
-  dateDay: { fontSize: 17, lineHeight: 20, fontFamily: "Outfit_800ExtraBold", color: C.ink },
-  dateMonth: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: C.accent },
+  dateDay: { fontSize: 17, lineHeight: 20, fontFamily: "Figtree_700Bold", color: C.ink },
+  dateMonth: { fontSize: 10, fontFamily: "Figtree_700Bold", color: C.accent },
   faces: { flexDirection: "row", alignItems: "center" },
   face: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: C.white, backgroundColor: palette.violet100 },
-  goingText: { marginLeft: 6, fontSize: 12, fontFamily: "Outfit_700Bold", color: C.muted },
+  goingText: { marginLeft: 6, fontSize: 12, fontFamily: "Figtree_600SemiBold", color: C.muted },
 
   sectionHead: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: PAD, marginBottom: 12 },
-  sectionTitle: { fontSize: 20, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.3 },
-  sectionSub: { marginTop: 2, fontSize: 12, fontFamily: "Outfit_600SemiBold", color: C.muted },
-  seeAll: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.accent },
+  sectionTitle: { fontSize: 20, fontFamily: "Figtree_700Bold", color: C.ink, letterSpacing: -0.3 },
+  sectionSub: { marginTop: 2, fontSize: 12, fontFamily: "Figtree_500Medium", color: C.muted },
+  seeAll: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: C.accent },
   tile: { width: SW * 0.56, borderRadius: 20, overflow: "hidden", backgroundColor: C.white, borderWidth: 1, borderColor: C.border },
   tileImg: { height: 126, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: palette.violet100 },
-  cardTitle: { fontSize: 15, fontFamily: "Outfit_800ExtraBold", color: C.ink },
-  cardMeta: { marginTop: 3, fontSize: 12, fontFamily: "Outfit_500Medium", color: C.muted },
-  cardPrice: { marginTop: 6, fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.accent },
+  cardTitle: { fontSize: 15, fontFamily: "Figtree_700Bold", color: C.ink },
+  cardMeta: { marginTop: 3, fontSize: 12, fontFamily: "Figtree_500Medium", color: C.muted },
+  cardPrice: { marginTop: 6, fontSize: 14, fontFamily: "Figtree_700Bold", color: C.accent },
 
   sortRow: { flexDirection: "row", gap: 8, paddingHorizontal: PAD, marginBottom: 6 },
   sortChip: { height: 34, paddingHorizontal: 14, borderRadius: 999, justifyContent: "center", backgroundColor: palette.slate100 },
   sortChipOn: { backgroundColor: palette.violet100 },
-  sortTxt: { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.ink2 },
+  sortTxt: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: C.ink2 },
   rowCard: { flexDirection: "row", gap: 12, marginHorizontal: PAD, marginTop: 10, padding: 10, borderRadius: 20, backgroundColor: C.white, borderWidth: 1, borderColor: C.border },
   rowImg: { width: 96, minHeight: 108, borderRadius: 14, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: palette.violet100 },
-  rowDate: { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.accent, marginBottom: 2 },
+  rowDate: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: C.accent, marginBottom: 2 },
   rowFooter: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: "auto" },
 
   center: { alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: PAD, paddingTop: 60 },
   clearBtn: { marginTop: 8, height: 46, paddingHorizontal: 24, borderRadius: 14, justifyContent: "center", backgroundColor: C.accent },
-  clearTxt: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.white },
+  clearTxt: { fontSize: 14, fontFamily: "Figtree_700Bold", color: C.white },
 });

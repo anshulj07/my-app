@@ -11,7 +11,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { palette } from "../../constants/theme";
 
 export type Icon = React.ComponentProps<typeof Ionicons>["name"];
-export const F = { m: "Outfit_500Medium", s: "Outfit_600SemiBold", b: "Outfit_700Bold", x: "Outfit_800ExtraBold" };
+export const F = { m: "Figtree_500Medium", s: "Figtree_500Medium", b: "Figtree_600SemiBold", x: "Figtree_700Bold" };
 
 export function useApi() {
   const extra = (Constants.expoConfig?.extra ?? {}) as { apiBaseUrl?: string; eventApiKey?: string };

@@ -186,7 +186,7 @@ export default function RatingModal({ visible, onClose, event }: RatingModalProp
                   <Text style={RT.headerSub}>Rate your experience</Text>
                 </View>
                 <TouchableOpacity onPress={onClose} style={RT.closeBtn}>
-                  <Text style={{ fontSize: 18, color: C.muted, fontFamily: "Outfit_700Bold" }}>×</Text>
+                  <Text style={{ fontSize: 18, color: C.muted, fontFamily: "BricolageGrotesque_700Bold" }}>×</Text>
                 </TouchableOpacity>
               </View>
 
@@ -277,43 +277,43 @@ const RT = StyleSheet.create({
     backgroundColor: C.amberBg, borderWidth: 1.5, borderColor: C.amber + "55",
     alignItems: "center", justifyContent: "center",
   },
-  headerTitle: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.3 },
-  headerSub:   { fontSize: 12, color: C.muted, fontFamily: "Outfit_600SemiBold", marginTop: 2 },
+  headerTitle: { fontSize: 16, fontFamily: "Figtree_700Bold", color: C.ink, letterSpacing: -0.3 },
+  headerSub:   { fontSize: 12, color: C.muted, fontFamily: "Figtree_500Medium", marginTop: 2 },
   closeBtn: {
     width: 32, height: 32, borderRadius: 16,
     backgroundColor: C.inputBg, borderWidth: 1.5, borderColor: C.inputBorder,
     alignItems: "center", justifyContent: "center",
   },
-  starsLabel: { textAlign: "center", fontSize: 14, fontFamily: "Outfit_700Bold", color: C.muted, marginBottom: 16, height: 20 },
+  starsLabel: { textAlign: "center", fontSize: 14, fontFamily: "Figtree_600SemiBold", color: C.muted, marginBottom: 16, height: 20 },
   starsRow:   { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: 24 },
   star:       { fontSize: 38 },
   input: {
     backgroundColor: C.inputBg, borderRadius: R.input, borderWidth: 1.5, borderColor: C.inputBorder,
-    padding: 14, color: C.ink, fontSize: 14, fontFamily: "Outfit_600SemiBold", minHeight: 80,
+    padding: 14, color: C.ink, fontSize: 14, fontFamily: "Figtree_500Medium", minHeight: 80,
     textAlignVertical: "top", marginBottom: 6,
   },
-  charCount: { textAlign: "right", color: C.hint, fontSize: 11, fontFamily: "Outfit_600SemiBold", marginBottom: 20 },
+  charCount: { textAlign: "right", color: C.hint, fontSize: 11, fontFamily: "Figtree_500Medium", marginBottom: 20 },
   submitBtn: {
     height: 54, borderRadius: R.pill, backgroundColor: C.amber,
     alignItems: "center", justifyContent: "center",
     shadowColor: C.amber, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 6,
   },
-  submitText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_800ExtraBold" },
+  submitText: { color: palette.white, fontSize: 16, fontFamily: "Figtree_700Bold" },
   imageSection: { marginBottom: 20 },
   imageHeader:  { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  imageTitle:   { fontSize: 13, fontFamily: "Outfit_800ExtraBold", color: C.ink, textTransform: "uppercase", letterSpacing: 0.5 },
-  imageLimit:   { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.hint },
+  imageTitle:   { fontSize: 13, fontFamily: "Figtree_700Bold", color: C.ink, textTransform: "uppercase", letterSpacing: 0.5 },
+  imageLimit:   { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: C.hint },
   imageScroll:  { gap: 12 },
   addPhotoBtn: {
     width: 70, height: 70, borderRadius: 16,
     backgroundColor: C.inputBg, borderWidth: 1.5, borderColor: C.inputBorder, borderStyle: "dashed",
     alignItems: "center", justifyContent: "center",
   },
-  addPhotoText: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: C.muted, marginTop: 4 },
+  addPhotoText: { fontSize: 10, fontFamily: "Figtree_700Bold", color: C.muted, marginTop: 4 },
   imagePreview: { width: 70, height: 70, borderRadius: 16, overflow: "hidden" },
   previewImg:   { width: "100%", height: "100%" },
   removeImgBtn: { position: "absolute", top: 2, right: 2, backgroundColor: palette.white, borderRadius: 10 },
   successState: { alignItems: "center", paddingVertical: 40, gap: 12 },
-  successTitle: { color: C.ink, fontSize: 22, fontFamily: "Outfit_800ExtraBold" },
-  successSub:   { color: C.muted, fontSize: 14, fontFamily: "Outfit_600SemiBold", textAlign: "center" },
+  successTitle: { color: C.ink, fontSize: 22, fontFamily: "BricolageGrotesque_700Bold" },
+  successSub:   { color: C.muted, fontSize: 14, fontFamily: "Figtree_500Medium", textAlign: "center" },
 });

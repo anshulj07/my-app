@@ -17,11 +17,11 @@ export const styles = StyleSheet.create({
   },
 
   serviceHeader: { padding: 20, paddingTop: 16 },
-  serviceName: { color: palette.slate900, fontSize: 28, fontFamily: "Outfit_800ExtraBold" },
+  serviceName: { color: palette.slate900, fontSize: 28, fontFamily: "BricolageGrotesque_700Bold" },
   serviceLoc: {
     color: palette.slate500,
     fontSize: 15,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
     marginTop: 4,
     flexDirection: "row",
     alignItems: "center",
@@ -40,7 +40,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.slate100,
   },
-  trustText: { color: palette.slate600, fontSize: 13, fontFamily: "Outfit_800ExtraBold" },
+  trustText: { color: palette.slate600, fontSize: 13, fontFamily: "Figtree_700Bold" },
   verifiedBadge: { backgroundColor: palette.green50, borderColor: palette.green200 },
   verifiedText: { color: palette.green700 },
 
@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
   headline: {
     color: palette.slate800,
     fontSize: 18,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     fontStyle: "italic",
     lineHeight: 26,
   },
@@ -63,17 +63,17 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.violet100,
   },
-  premiumTagText: { color: palette.violet600, fontSize: 13, fontFamily: "Outfit_800ExtraBold" },
+  premiumTagText: { color: palette.violet600, fontSize: 13, fontFamily: "Figtree_700Bold" },
 
   sectionLabel: {
     color: palette.slate400,
     fontSize: 13,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     letterSpacing: 0.5,
     marginBottom: 12,
     textTransform: "uppercase",
   },
-  aboutText: { color: palette.slate600, fontSize: 15, lineHeight: 24, fontFamily: "Outfit_500Medium" },
+  aboutText: { color: palette.slate600, fontSize: 15, lineHeight: 24, fontFamily: "Figtree_500Medium" },
 
   availabilityCard: { padding: 20 },
   dayGrid: { flexDirection: "row", gap: 8, marginTop: 8 },
@@ -88,7 +88,7 @@ export const styles = StyleSheet.create({
     borderColor: palette.slate100,
   },
   dayPillActive: { backgroundColor: palette.violet50, borderColor: palette.violet100 },
-  dayLetter: { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: palette.slate400 },
+  dayLetter: { fontSize: 12, fontFamily: "Figtree_700Bold", color: palette.slate400 },
   dayLetterActive: { color: palette.violet600 },
   dayStatus: { fontSize: 10, marginTop: 2 },
 
@@ -102,8 +102,8 @@ export const styles = StyleSheet.create({
     borderColor: palette.slate100,
     alignItems: "center",
   },
-  priceValue: { color: palette.slate800, fontSize: 18, fontFamily: "Outfit_800ExtraBold" },
-  priceLabel: { color: palette.slate500, fontSize: 12, fontFamily: "Outfit_700Bold", marginTop: 4 },
+  priceValue: { color: palette.slate800, fontSize: 18, fontFamily: "BricolageGrotesque_700Bold" },
+  priceLabel: { color: palette.slate500, fontSize: 12, fontFamily: "Figtree_600SemiBold", marginTop: 4 },
 
   stickyFooter: {
     position: "absolute",
@@ -124,8 +124,8 @@ export const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 10,
   },
-  footerPrice: { fontSize: 22, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  footerPriceSub: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.slate500, marginTop: 2 },
+  footerPrice: { fontSize: 22, fontFamily: "BricolageGrotesque_700Bold", color: palette.slate900 },
+  footerPriceSub: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: palette.slate500, marginTop: 2 },
   bookBtn: {
     backgroundColor: palette.violet600,
     paddingHorizontal: 28,
@@ -135,7 +135,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  bookBtnText: { color: palette.white, fontSize: 16, fontFamily: "Outfit_800ExtraBold" },
+  bookBtnText: { color: palette.white, fontSize: 16, fontFamily: "Figtree_700Bold" },
 
   serviceNav: {
     position: "absolute",
@@ -168,7 +168,7 @@ export const styles = StyleSheet.create({
   },
 
   empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
-  emptyTitle: { color: palette.slate200, fontFamily: "Outfit_800ExtraBold", fontSize: 16, marginBottom: 12 },
+  emptyTitle: { color: palette.slate200, fontFamily: "Figtree_700Bold", fontSize: 16, marginBottom: 12 },
   closePill: {
     height: 44,
     paddingHorizontal: 18,
@@ -179,7 +179,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(148,163,184,0.14)",
   },
-  closePillText: { color: "rgba(226,232,240,0.9)", fontFamily: "Outfit_800ExtraBold" },
+  closePillText: { color: "rgba(226,232,240,0.9)", fontFamily: "Figtree_700Bold" },
 
   hero: {
     paddingTop: 14,
@@ -210,7 +210,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 999,
   },
-  miniBadgeText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
+  miniBadgeText: { color: palette.white, fontFamily: "Figtree_700Bold", fontSize: 12 },
   miniBadgeYou: { backgroundColor: "rgba(124,58,237,0.75)" },
 
   editPill: {
@@ -225,7 +225,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(148,163,184,0.14)",
   },
   editPillPressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
-  editPillText: { color: "rgba(226,232,240,0.95)", fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
+  editPillText: { color: "rgba(226,232,240,0.95)", fontFamily: "Figtree_700Bold", fontSize: 12 },
 
   toneFree: { backgroundColor: "rgba(21,128,61,0.78)" },
   toneService: { backgroundColor: "rgba(124,58,237,0.78)" },
@@ -247,7 +247,7 @@ export const styles = StyleSheet.create({
   emoji: { fontSize: 28 },
 
   heroTitle: { marginTop: 12, color: palette.slate200, fontWeight: "950" as any, fontSize: 20, letterSpacing: 0.2 },
-  heroSub: { marginTop: 6, color: "rgba(226,232,240,0.70)", fontFamily: "Outfit_700Bold", lineHeight: 18 },
+  heroSub: { marginTop: 6, color: "rgba(226,232,240,0.70)", fontFamily: "Figtree_600SemiBold", lineHeight: 18 },
 
   heroChips: { flexDirection: "row", gap: 10, flexWrap: "wrap", marginTop: 12 },
   bigChip: {
@@ -265,7 +265,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "rgba(124,58,237,0.85)",
     borderColor: "rgba(255,255,255,0.12)",
   },
-  bigChipText: { color: "rgba(226,232,240,0.92)", fontFamily: "Outfit_800ExtraBold", fontSize: 13 },
+  bigChipText: { color: "rgba(226,232,240,0.92)", fontFamily: "Figtree_700Bold", fontSize: 13 },
 
   body: { padding: 14 },
 
@@ -292,8 +292,8 @@ export const styles = StyleSheet.create({
   creatorAvatar: { width: "100%", height: "100%" },
   creatorAvatarFallback: { flex: 1, alignItems: "center", justifyContent: "center" },
 
-  creatorRowName: { color: palette.slate200, fontFamily: "Outfit_800ExtraBold", fontSize: 14 },
-  creatorRowAbout: { marginTop: 4, color: "rgba(226,232,240,0.68)", fontFamily: "Outfit_700Bold", fontSize: 12, lineHeight: 16 },
+  creatorRowName: { color: palette.slate200, fontFamily: "Figtree_700Bold", fontSize: 14 },
+  creatorRowAbout: { marginTop: 4, color: "rgba(226,232,240,0.68)", fontFamily: "Figtree_600SemiBold", fontSize: 12, lineHeight: 16 },
 
   sectionCard: {
     marginTop: 12,
@@ -305,11 +305,11 @@ export const styles = StyleSheet.create({
   },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { color: palette.slate200, fontWeight: "950" as any, fontSize: 13 },
-  sectionHint: { marginTop: 8, color: "rgba(226,232,240,0.64)", fontFamily: "Outfit_700Bold", fontSize: 12, lineHeight: 16 },
+  sectionHint: { marginTop: 8, color: "rgba(226,232,240,0.64)", fontFamily: "Figtree_600SemiBold", fontSize: 12, lineHeight: 16 },
 
-  linkText: { color: "rgba(124,58,237,0.95)", fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
+  linkText: { color: "rgba(124,58,237,0.95)", fontFamily: "Figtree_700Bold", fontSize: 12 },
 
-  descText: { marginTop: 10, color: "rgba(226,232,240,0.82)", fontFamily: "Outfit_700Bold", fontSize: 13, lineHeight: 18 },
+  descText: { marginTop: 10, color: "rgba(226,232,240,0.82)", fontFamily: "Figtree_600SemiBold", fontSize: 13, lineHeight: 18 },
 
   grid: { marginTop: 12, flexDirection: "row", flexWrap: "wrap", gap: 10 },
   gridCard: {
@@ -320,8 +320,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(148,163,184,0.10)",
   },
-  gridLabel: { color: "rgba(226,232,240,0.58)", fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
-  gridValue: { marginTop: 6, color: palette.slate200, fontFamily: "Outfit_800ExtraBold", fontSize: 13, lineHeight: 18 },
+  gridLabel: { color: "rgba(226,232,240,0.58)", fontFamily: "Figtree_700Bold", fontSize: 12 },
+  gridValue: { marginTop: 6, color: palette.slate200, fontFamily: "Figtree_700Bold", fontSize: 13, lineHeight: 18 },
 
   ctaBar: { position: "absolute", left: 14, right: 14, bottom: 14, gap: 10 },
   cta: {
@@ -359,7 +359,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(148,163,184,0.14)",
   },
   ctaGhostPressed: { backgroundColor: "rgba(255,255,255,0.07)" },
-  ctaGhostText: { color: "rgba(226,232,240,0.85)", fontFamily: "Outfit_800ExtraBold" },
+  ctaGhostText: { color: "rgba(226,232,240,0.85)", fontFamily: "Figtree_700Bold" },
 
   ctaDelete: {
     flexDirection: "row",
@@ -400,7 +400,7 @@ export const styles = StyleSheet.create({
   capacityStatusText: {
     color: palette.green700,
     fontSize: 10,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
   capacityStatusFull: {
     backgroundColor: "rgba(248,113,113,0.12)",
@@ -435,12 +435,12 @@ export const styles = StyleSheet.create({
   capacityJoinedText: {
     color: palette.slate200,
     fontSize: 12,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
   capacityRemainingText: {
     color: "rgba(226,232,240,0.5)",
     fontSize: 11,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
   
   // Pending Approval Banner
@@ -466,12 +466,12 @@ export const styles = StyleSheet.create({
   pendingBannerTitle: {
     color: palette.amber500,
     fontSize: 14,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
   pendingBannerSub: {
     color: "rgba(245,158,11,0.7)",
     fontSize: 11,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     marginTop: 2,
   },
 
@@ -485,8 +485,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.slate200,
   },
-  tagText: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.slate500 },
+  tagText: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: palette.slate500 },
   daysRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
   dayCol: { alignItems: "center", gap: 4 },
-  dayNameLabel: { fontSize: 11, fontFamily: "Outfit_800ExtraBold" },
+  dayNameLabel: { fontSize: 11, fontFamily: "Figtree_700Bold" },
 });

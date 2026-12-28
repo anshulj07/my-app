@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, Modal, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Dimensions } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNotifications, NotifItem } from "../../context/NotificationContext";
-import { Audio } from "expo-av";
+import { useAudioPlayer } from "expo-audio";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
@@ -29,7 +29,7 @@ export default function NewRequestPopup() {
   const [lastPopupTime, setLastPopupTime] = useState<number | null>(null);
   const [currentPopup, setCurrentPopup] = useState<NotifItem | null>(null);
   const [loadingAction, setLoadingAction] = useState<"admit" | "reject" | null>(null);
-  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const player = useAudioPlayer("https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3");
   const router = useRouter();
 
   const API_BASE = (Constants.expoConfig?.extra as any)?.apiBaseUrl;
@@ -66,7 +66,7 @@ export default function NewRequestPopup() {
 
   // Auto-dismiss the popup after 10 minutes if the user doesn't interact with it
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
     if (currentPopup) {
       timeout = setTimeout(() => {
         closeAndNext(currentPopup.timestamp);
@@ -75,21 +75,14 @@ export default function NewRequestPopup() {
     return () => clearTimeout(timeout);
   }, [currentPopup]);
 
-  const playNotificationSound = async () => {
+  const playNotificationSound = () => {
     try {
-      const { sound } = await Audio.Sound.createAsync(
-        { uri: "https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" },
-        { shouldPlay: true }
-      );
-      setSound(sound);
+      player.seekTo(0);
+      player.play();
     } catch (e) {
       console.log("Failed to play sound", e);
     }
   };
-
-  useEffect(() => {
-    return sound ? () => { sound.unloadAsync(); } : undefined;
-  }, [sound]);
 
   const closeAndNext = async (ts: string) => {
     if (!userId) return;
@@ -135,7 +128,7 @@ export default function NewRequestPopup() {
         <MotiView
           from={{ opacity: 0, scale: 0.9, translateY: 20 }}
           animate={{ opacity: 1, scale: 1, translateY: 0 }}
-          transition={{ type: "spring", damping: 14 }}
+          transition={{ type: "spring", damping: 14 } as any}
           style={S.card}
         >
           {/* Header */}
@@ -247,7 +240,7 @@ const S = StyleSheet.create({
   badgeText: {
     color: palette.white,
     fontSize: 12,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
   userInfo: {
     flexDirection: "row",
@@ -266,7 +259,7 @@ const S = StyleSheet.create({
   },
   userName: {
     fontSize: 18,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: C.ink,
     marginBottom: 4,
   },
@@ -276,7 +269,7 @@ const S = StyleSheet.create({
     lineHeight: 20,
   },
   eventHighlight: {
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: C.ink,
   },
   messageBox: {
@@ -310,7 +303,7 @@ const S = StyleSheet.create({
   rejectBtnText: {
     color: C.red,
     fontSize: 15,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
   acceptBtn: {
     backgroundColor: C.accent,
@@ -322,7 +315,7 @@ const S = StyleSheet.create({
   acceptBtnText: {
     color: palette.white,
     fontSize: 15,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
   profileBtn: {
     alignItems: "center",
@@ -331,6 +324,6 @@ const S = StyleSheet.create({
   profileBtnText: {
     color: C.muted,
     fontSize: 14,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
   },
 });

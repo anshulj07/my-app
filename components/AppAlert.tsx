@@ -13,7 +13,7 @@ const nativeAlert = Alert.alert.bind(Alert);
 if (Platform.OS === "android") {
   Alert.alert = (title, message, buttons, options) => {
     if (!push) return nativeAlert(title, message, buttons, options);
-    push({ title, message, buttons: buttons?.length ? buttons : [{ text: "OK" }] });
+    push({ title: title ?? "", message: message ?? undefined, buttons: buttons?.length ? buttons : [{ text: "OK" }] });
   };
 }
 
@@ -79,10 +79,10 @@ const S = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: "rgba(15,23,42,0.6)", justifyContent: "center", padding: 28 },
   card: { backgroundColor: palette.white, borderRadius: 28, padding: 22, alignItems: "center" },
   halo: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", marginBottom: 16 },
-  title: { fontFamily: "Outfit_800ExtraBold", fontSize: 21, color: palette.slate900, textAlign: "center" },
-  message: { fontFamily: "Outfit_500Medium", fontSize: 14.5, lineHeight: 21, color: palette.slate500, textAlign: "center", marginTop: 8 },
+  title: { fontFamily: "Figtree_700Bold", fontSize: 21, color: palette.slate900, textAlign: "center" },
+  message: { fontFamily: "Figtree_500Medium", fontSize: 14.5, lineHeight: 21, color: palette.slate500, textAlign: "center", marginTop: 8 },
   actions: { flexDirection: "row", alignSelf: "stretch", gap: 10, marginTop: 22 },
   btn: { minHeight: 50, borderRadius: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   quiet: { backgroundColor: palette.slate100 },
-  btnText: { fontFamily: "Outfit_800ExtraBold", fontSize: 15, color: palette.white },
+  btnText: { fontFamily: "Figtree_700Bold", fontSize: 15, color: palette.white },
 });

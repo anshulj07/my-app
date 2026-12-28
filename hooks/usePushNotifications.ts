@@ -1,15 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import * as Device from 'expo-device';
-import * as Notifications from 'expo-notifications';
+import type * as NotificationsModule from 'expo-notifications';
 import Constants from 'expo-constants';
+import { isRunningInExpoGo } from 'expo';
 
-const isExpoGo = Constants.executionEnvironment === 'storeClient';
+const noPush = isRunningInExpoGo() && Platform.OS === 'android';
+// Expo Go has no push support on Android (iOS still works), so skip the module there
+const Notifications: typeof NotificationsModule = noPush ? (null as any) : require('expo-notifications');
 
-if (!isExpoGo) {
+if (!noPush) {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
-      shouldShowAlert: true,
       shouldPlaySound: true,
       shouldSetBadge: false,
       shouldShowBanner: true,
@@ -20,13 +22,13 @@ if (!isExpoGo) {
 
 export function usePushNotifications() {
   const [expoPushToken, setExpoPushToken] = useState<string>('');
-  const [notification, setNotification] = useState<Notifications.Notification | false>(false);
-  const notificationListener = useRef<Notifications.EventSubscription | null>(null);
-  const responseListener = useRef<Notifications.EventSubscription | null>(null);
+  const [notification, setNotification] = useState<NotificationsModule.Notification | false>(false);
+  const notificationListener = useRef<NotificationsModule.EventSubscription | null>(null);
+  const responseListener = useRef<NotificationsModule.EventSubscription | null>(null);
 
   useEffect(() => {
-    if (isExpoGo) {
-      console.log('Running in Expo Go: Skipping push notification registration.');
+    if (noPush) {
+      console.log('Expo Go on Android: skipping push notification registration.');
       return;
     }
 
@@ -59,7 +61,7 @@ export function usePushNotifications() {
 }
 
 async function registerForPushNotificationsAsync() {
-  if (isExpoGo) {
+  if (noPush) {
     return;
   }
   

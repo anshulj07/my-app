@@ -124,6 +124,14 @@ export default function SignInScreen() {
               </View>
             </View>
 
+            <TouchableOpacity
+              style={styles.forgotLink}
+              hitSlop={10}
+              onPress={() => router.push({ pathname: "/(auth)/reset-password", params: { email: emailAddress.trim() } })}
+            >
+              <Text style={styles.forgotText}>Forgot password?</Text>
+            </TouchableOpacity>
+
             {!!err && <Text style={styles.errText}>{err}</Text>}
 
             <TouchableOpacity
@@ -142,7 +150,7 @@ export default function SignInScreen() {
               style={styles.switchLink}
               onPress={() => { setShowEmailLogin(false); router.push("/(auth)/sign-up"); }}
             >
-              <Text style={styles.switchLinkText}>Don't have an account? <Text style={{ color: palette.violet900, fontFamily: "Outfit_700Bold" }}>Sign up</Text></Text>
+              <Text style={styles.switchLinkText}>Don't have an account? <Text style={{ color: palette.violet900, fontFamily: "Figtree_600SemiBold" }}>Sign up</Text></Text>
             </TouchableOpacity>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -290,7 +298,7 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
   },
-  logoLetter: { color: palette.violet900, fontFamily: "Outfit_800ExtraBold", fontSize: 20 },
+  logoLetter: { color: palette.violet900, fontFamily: "BricolageGrotesque_700Bold", fontSize: 20 },
   logoTextWrap: { flexDirection: "row", alignItems: "baseline", gap: 1 },
   logoTextMy: {
     color: "rgba(255,255,255,0.65)",
@@ -300,7 +308,7 @@ const styles = StyleSheet.create({
   },
   logoTextApp: {
     color: palette.white,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     fontSize: 22,
     letterSpacing: -0.5,
   },
@@ -320,13 +328,13 @@ const styles = StyleSheet.create({
   taglineEyebrow: {
     color: "rgba(255,255,255,0.5)",
     fontSize: 11,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     letterSpacing: 6,
   },
   taglineHero: {
     color: palette.white,
     fontSize: 68,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     fontStyle: "italic",
     letterSpacing: -3,
     lineHeight: 70,
@@ -337,7 +345,7 @@ const styles = StyleSheet.create({
   taglineSub: {
     color: "rgba(255,255,255,0.55)",
     fontSize: 14,
-    fontFamily: "Outfit_500Medium",
+    fontFamily: "Figtree_500Medium",
     letterSpacing: 0.2,
     marginTop: 4,
   },
@@ -363,8 +371,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  googleG: { color: "#4285F4", fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
-  googleBtnText: { color: palette.white, fontFamily: "Outfit_600SemiBold", fontSize: 15 },
+  googleG: { color: "#4285F4", fontFamily: "Figtree_700Bold", fontSize: 12 },
+  googleBtnText: { color: palette.white, fontFamily: "Figtree_500Medium", fontSize: 15 },
 
   appleBtn: {
     height: 52,
@@ -377,7 +385,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 10,
   },
-  appleBtnText: { color: palette.white, fontFamily: "Outfit_600SemiBold", fontSize: 15 },
+  appleBtnText: { color: palette.white, fontFamily: "Figtree_500Medium", fontSize: 15 },
 
   orRow: {
     flexDirection: "row",
@@ -386,7 +394,7 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   orLine: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.18)" },
-  orText: { color: "rgba(255,255,255,0.4)", fontFamily: "Outfit_600SemiBold", fontSize: 12 },
+  orText: { color: "rgba(255,255,255,0.4)", fontFamily: "Figtree_500Medium", fontSize: 12 },
 
   signUpEmailBtn: {
     height: 52,
@@ -399,7 +407,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 10,
   },
-  signUpEmailBtnText: { color: palette.white, fontFamily: "Outfit_700Bold", fontSize: 15 },
+  signUpEmailBtnText: { color: palette.white, fontFamily: "Figtree_600SemiBold", fontSize: 15 },
 
   logInLink: {
     alignItems: "center",
@@ -408,12 +416,12 @@ const styles = StyleSheet.create({
   },
   logInLinkText: {
     color: "rgba(255,255,255,0.5)",
-    fontFamily: "Outfit_500Medium",
+    fontFamily: "Figtree_500Medium",
     fontSize: 14,
   },
   logInLinkBold: {
     color: "rgba(255,255,255,0.9)",
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     textDecorationLine: "underline",
   },
 
@@ -436,7 +444,7 @@ const styles = StyleSheet.create({
   },
   loginTitle: {
     fontSize: 28,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
     color: palette.slate950,
     marginBottom: 6,
     letterSpacing: -0.5,
@@ -450,7 +458,7 @@ const styles = StyleSheet.create({
   fieldGroup: { marginBottom: 20 },
   fieldLabel: {
     fontSize: 15,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     color: palette.slate950,
     marginBottom: 8,
   },
@@ -471,6 +479,8 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   eyeBtn: { paddingLeft: 8 },
+  forgotLink: { alignSelf: "flex-end", marginTop: -8, marginBottom: 16 },
+  forgotText: { fontSize: 14, fontFamily: "Figtree_600SemiBold", color: palette.violet600 },
   errText: { color: palette.red600, fontSize: 13, marginBottom: 14, marginLeft: 4 },
   emailActionBtn: {
     height: 52,
@@ -481,7 +491,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 16,
   },
-  emailActionBtnText: { color: palette.white, fontFamily: "Outfit_700Bold", fontSize: 16 },
+  emailActionBtnText: { color: palette.white, fontFamily: "Figtree_600SemiBold", fontSize: 16 },
   switchLink: { alignItems: "center", paddingVertical: 6 },
   switchLinkText: { fontSize: 14, color: palette.slate500 },
 });

@@ -551,9 +551,9 @@ const COLORS = {
     muted: palette.slate500,
     lightMuted: palette.slate400,
     border: palette.slate100,
-    font: "Outfit_500Medium",
-    fontBold: "Outfit_700Bold",
-    fontExtraBold: "Outfit_800ExtraBold",
+    font: "Figtree_500Medium",
+    fontBold: "Figtree_600SemiBold",
+    fontExtraBold: "Figtree_700Bold",
 };
 
 export default function Preferences() {
@@ -668,10 +668,10 @@ const S = StyleSheet.create({
         borderBottomWidth: 1, borderBottomColor: COLORS.border,
     },
     headerBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-    headerTitle: { fontSize: 18, fontFamily: COLORS.fontExtraBold, color: COLORS.purple },
+    headerTitle: { fontSize: 18, fontFamily: "BricolageGrotesque_700Bold", color: COLORS.purple },
     content: { padding: 24 },
     intro: { marginBottom: 32 },
-    introH: { fontSize: 32, fontFamily: COLORS.fontExtraBold, color: COLORS.text, marginBottom: 8 },
+    introH: { fontSize: 32, fontFamily: "BricolageGrotesque_700Bold", color: COLORS.text, marginBottom: 8 },
     introS: { fontSize: 15, fontFamily: COLORS.font, color: COLORS.muted, lineHeight: 22 },
     menu: { gap: 16 },
     card: {

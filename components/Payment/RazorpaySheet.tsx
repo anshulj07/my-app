@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     color: palette.white,
     fontSize: 16,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
   closeBtn: {
     width: 36,
@@ -494,18 +494,18 @@ const styles = StyleSheet.create({
   amountLabel: {
     color: "rgba(255,255,255,0.45)",
     fontSize: 13,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
   amountValue: {
     color: palette.white,
     fontSize: 22,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
   amountSub: {
     flex: 1,
     color: "rgba(255,255,255,0.45)",
     fontSize: 13,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
     textAlign: "right",
   },
 
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.slate950,
   },
   loaderOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: palette.slate950,
     alignItems: "center",
     justifyContent: "center",
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
   loaderText: {
     color: "rgba(255,255,255,0.45)",
     fontSize: 14,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
 
   footer: {
@@ -543,6 +543,6 @@ const styles = StyleSheet.create({
   footerText: {
     color: "rgba(255,255,255,0.28)",
     fontSize: 11,
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
   },
 });

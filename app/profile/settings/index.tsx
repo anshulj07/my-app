@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, StyleSheet, Pressable, Share, Alert, Linking } from "react-native";
+import { View, Text, StyleSheet, Pressable, Share, Alert } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useUser, useClerk, useAuth } from "@clerk/clerk-expo";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -69,7 +69,7 @@ export default function SettingsIndex() {
 
       <Group>
         <Row icon="gift-outline" label="Invite friends" onPress={invite} />
-        <Row icon="headset-outline" label="Help and support" hint="Chat with us on WhatsApp" onPress={() => Linking.openURL("https://wa.me/918103822670").catch(() => Alert.alert("WhatsApp", "Could not open WhatsApp."))} />
+        <Row icon="headset-outline" label="Help and support" hint="Tickets, reports, notices and FAQs" onPress={() => router.push("/help" as any)} />
         <Row icon="log-out-outline" label="Log out" onPress={logout} danger last />
       </Group>
     </Screen>

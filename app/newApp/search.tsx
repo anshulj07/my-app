@@ -153,7 +153,7 @@
 
 //   return (
 //     <View style={[S.screen, { paddingTop: TOP }]}>
-//       <StatusBar barStyle="dark-content" backgroundColor={C.bg} />
+//       <StatusBar barStyle="dark-content" />
 
 //       {/* ── Header ── */}
 //       <View style={S.header}>
@@ -401,7 +401,7 @@ export default function SearchScreen() {
 
   return (
     <View style={[S.screen, { paddingTop: TOP }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={C.bg} />
+      <StatusBar barStyle="dark-content" />
 
       {/* Header */}
       <Animated.View style={[S.header, { opacity: fade }]}>
@@ -438,7 +438,7 @@ export default function SearchScreen() {
           {!loading && !!query && (
             <TouchableOpacity onPress={() => { setQuery(""); setPeople([]); }} hitSlop={10}
               style={S.clearBtn}>
-              <Text style={{ color: C.muted, fontSize: 15, fontFamily: "Outfit_700Bold", lineHeight: 17 }}>×</Text>
+              <Text style={{ color: C.muted, fontSize: 15, fontFamily: "Figtree_600SemiBold", lineHeight: 17 }}>×</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -491,15 +491,15 @@ const S = StyleSheet.create({
     backgroundColor: C.tealBg, borderWidth: 1.5, borderColor: C.teal + "44",
     alignItems: "center", justifyContent: "center",
   },
-  headerTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.4 },
-  headerSub:   { fontSize: 12, color: C.muted, fontFamily: "Outfit_600SemiBold", marginTop: 2 },
+  headerTitle: { fontSize: 18, fontFamily: "BricolageGrotesque_700Bold", color: C.ink, letterSpacing: -0.4 },
+  headerSub:   { fontSize: 12, color: C.muted, fontFamily: "Figtree_500Medium", marginTop: 2 },
   countPill:   {
     minWidth: 36, paddingHorizontal: 10, paddingVertical: 6,
     borderRadius: R.pill, backgroundColor: C.tealBg,
     borderWidth: 1.5, borderColor: C.teal + "55",
     alignItems: "center",
   },
-  countText: { fontSize: 13, fontFamily: "Outfit_800ExtraBold", color: C.tealText },
+  countText: { fontSize: 13, fontFamily: "Figtree_700Bold", color: C.tealText },
 
   searchShell: {
     flexDirection: "row", alignItems: "center", gap: 10,
@@ -508,7 +508,7 @@ const S = StyleSheet.create({
     borderWidth: 1.5, borderColor: C.inputBorder,
     paddingHorizontal: 14, paddingVertical: 11,
   },
-  searchInput: { flex: 1, fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: "Figtree_500Medium", color: C.ink },
   clearBtn:    {
     width: 22, height: 22, borderRadius: 11,
     backgroundColor: C.inputBorder, alignItems: "center", justifyContent: "center",
@@ -528,8 +528,8 @@ const S = StyleSheet.create({
   },
   avatar:   { width: 50, height: 50 },
   cardBody: { flex: 1, minWidth: 0 },
-  cardName: { fontSize: 15, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 3 },
-  cardSub:  { fontSize: 12, fontFamily: "Outfit_600SemiBold", color: C.muted },
+  cardName: { fontSize: 15, fontFamily: "Figtree_700Bold", color: C.ink, marginBottom: 3 },
+  cardSub:  { fontSize: 12, fontFamily: "Figtree_500Medium", color: C.muted },
 
   msgBtn: {
     flexDirection: "row", alignItems: "center", gap: 5,
@@ -537,10 +537,10 @@ const S = StyleSheet.create({
     borderRadius: 12, backgroundColor: C.tealBg,
     borderWidth: 1.5, borderColor: C.teal + "55",
   },
-  msgText: { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: C.tealText },
+  msgText: { fontSize: 12, fontFamily: "Figtree_700Bold", color: C.tealText },
 
   empty:    { alignItems: "center", justifyContent: "center", padding: 40, marginTop: 40 },
   emptyIcon:{ width: 88, height: 88, borderRadius: 26, backgroundColor: C.inputBg, borderWidth: 1.5, borderColor: C.inputBorder, alignItems: "center", justifyContent: "center", marginBottom: 18 },
-  emptyTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 8 },
-  emptySub:   { fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.muted, textAlign: "center", lineHeight: 20 },
+  emptyTitle: { fontSize: 18, fontFamily: "BricolageGrotesque_700Bold", color: C.ink, marginBottom: 8 },
+  emptySub:   { fontSize: 14, fontFamily: "Figtree_500Medium", color: C.muted, textAlign: "center", lineHeight: 20 },
 });

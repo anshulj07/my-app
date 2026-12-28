@@ -5,7 +5,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useRouter, useFocusEffect } from "expo-router";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "expo-router/react-navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import Constants from "expo-constants";
@@ -59,8 +59,8 @@ export default function ProfileHome() {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status !== "granted") return;
-        const pos = await Location.getLastKnownPositionAsync().catch(() => null)
-          ?? await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
+        const pos = (await Location.getLastKnownPositionAsync().catch(() => null))
+          ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
         if (!pos) return;
         const rev = await Location.reverseGeocodeAsync({
           latitude: pos.coords.latitude,
@@ -372,13 +372,13 @@ const L = StyleSheet.create({
   avatarEmpty: { alignItems: "center", justifyContent: "center" },
   camera: { position: "absolute", right: 0, bottom: 0, width: 34, height: 34, borderRadius: 17, backgroundColor: palette.green700, borderWidth: 2, borderColor: palette.white, alignItems: "center", justifyContent: "center" },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, paddingHorizontal: 16 },
-  name: { fontFamily: F.x, fontSize: 24, color: palette.white, letterSpacing: -0.4 },
+  name: { fontFamily: "BricolageGrotesque_700Bold", fontSize: 24, color: palette.white, letterSpacing: -0.4 },
   sub: { fontFamily: F.m, fontSize: 13.5, color: palette.violet100, marginTop: 2, paddingHorizontal: 16, textAlign: "center" },
   body: { paddingHorizontal: 16 },
   stats: { flexDirection: "row", marginTop: -34, marginBottom: 16, backgroundColor: palette.white, borderRadius: 20, shadowColor: palette.violet900, shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   stat: { flex: 1, alignItems: "center", paddingVertical: 14 },
   statLine: { borderLeftWidth: 1, borderLeftColor: palette.slate100 },
-  statValue: { fontFamily: F.x, fontSize: 21, color: palette.violet600 },
+  statValue: { fontFamily: "BricolageGrotesque_700Bold", fontSize: 21, color: palette.violet600 },
   statLabel: { fontFamily: F.s, fontSize: 12, color: palette.slate500 },
   card: { backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.violet100, padding: 16, marginBottom: 16 },
   cardHead: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
@@ -395,8 +395,8 @@ const L = StyleSheet.create({
   photos: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", gap: "2%" as any, rowGap: 6 },
   photo: { width: "32%", aspectRatio: 1, borderRadius: 12, overflow: "hidden", backgroundColor: palette.slate100 },
   photoImg: { width: "100%", height: "100%" },
-  more: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(15,23,42,0.55)", alignItems: "center", justifyContent: "center" },
-  moreText: { fontFamily: F.x, fontSize: 18, color: palette.white },
+  more: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(15,23,42,0.55)", alignItems: "center", justifyContent: "center" },
+  moreText: { fontFamily: "BricolageGrotesque_700Bold", fontSize: 18, color: palette.white },
   preview: { flex: 1, backgroundColor: palette.black, justifyContent: "center" },
   previewClose: { position: "absolute", top: 44, right: 18, zIndex: 2, width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center" },
   previewImg: { width: "100%", height: "80%" },

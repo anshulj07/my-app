@@ -20,6 +20,7 @@ export type NotifItem = {
   flags?: any[];
   moderatorNote?: string;
   isApproved?: boolean;
+  outcome?: "approved" | "rejected" | "changes_requested" | "review" | "report" | "notice";
 };
 
 type NotificationContextType = {

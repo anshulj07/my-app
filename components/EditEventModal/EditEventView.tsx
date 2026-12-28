@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { lastEventDate } from "../../lib/eventLimits";
 import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, ActivityIndicator, Alert, Keyboard, Platform } from "react-native";
 import { Modalize } from "react-native-modalize";
 import { WebView } from "react-native-webview";
@@ -9,6 +10,7 @@ import { formatTime12h } from "../AddEventModal/utils/time";
 import { BannerImageSection } from "../AddEventModal/AddEventFields";
 import { Field, Chip, Button, Group, Row, ErrorText, S as UI, F } from "../profile/SettingsUI";
 import { palette } from "../../constants/theme";
+import { FixNote, FixSummary, type Fix } from "../moderation/FixNote";
 
 type ModalizeHandle = { open: () => void; close: () => void; };
 
@@ -18,6 +20,7 @@ export default function EditEventModalView(props: {
   modalHeight: number;
   isCreator: boolean;
   canSave: boolean;
+  fixes: Fix[];
   title: string; setTitle: (v: string) => void;
   description: string; setDescription: (v: string) => void;
   kind: ListingKind; setKind: (v: ListingKind) => void;
@@ -77,13 +80,17 @@ export default function EditEventModalView(props: {
         </View>
 
         <ScrollView style={{ flex: 1 }} contentContainerStyle={L.body} nestedScrollEnabled keyboardShouldPersistTaps="always" showsVerticalScrollIndicator={false}>
+          {props.fixes.length > 0 && <View style={{ marginTop: -10, marginBottom: 10 }}><FixSummary fixes={props.fixes} /></View>}
           <Text style={UI.fieldLabel}>Cover photo</Text>
           <View style={{ marginBottom: 16 }}>
             <BannerImageSection bannerUri={props.bannerUri} setBannerUri={props.setBannerUri} />
           </View>
+          <FixNote fixes={props.fixes} field="banner" />
 
           <Field label="Event title" value={props.title} onChangeText={props.setTitle} placeholder="Event title" />
+          <FixNote fixes={props.fixes} field="title" />
           <Field label="Description" value={props.description} onChangeText={props.setDescription} placeholder="Agenda, meeting point, what to bring" multiline />
+          <FixNote fixes={props.fixes} field="description" />
 
           <Text style={UI.fieldLabel}>Ticket</Text>
           <View style={[UI.chipWrap, { marginBottom: 16 }]}>
@@ -91,11 +98,13 @@ export default function EditEventModalView(props: {
             <Chip label="Paid" active={paid} onPress={() => props.setKind("event_paid")} />
           </View>
           {paid && <Field label="Price per person (₹)" value={props.priceText} onChangeText={props.setPriceText} keyboardType="number-pad" placeholder="299" />}
+          <FixNote fixes={props.fixes} field="price" />
 
           <Group title="When">
             <Row icon="calendar-outline" label="Date" value={props.dateISO ? date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "Choose"} onPress={() => setPicker("date")} />
             <Row icon="time-outline" label="Start time" value={Number.isFinite(hh) ? formatTime12h(hh, mm) : "Choose"} onPress={() => setPicker("time")} last />
           </Group>
+          <FixNote fixes={props.fixes} field="date" />
 
           <Field label="Location" value={props.query} onChangeText={props.setQuery} placeholder="Search address or venue"
             right={!!props.query ? (
@@ -113,11 +122,12 @@ export default function EditEventModalView(props: {
           )}
           {!!props.GOOGLE_KEY && (
             <View style={L.map}>
-              <WebView ref={props.mapRef} style={{ flex: 1 }} originWhitelist={["*"]}
+              <WebView<{}> ref={props.mapRef} style={{ flex: 1 }} originWhitelist={["*"]}
                 source={{ html: props.mapHtml, baseUrl: "https://localhost" }} onMessage={props.onMapMessage} />
             </View>
           )}
           <Text style={[UI.hint, { marginBottom: 22 }]}>{props.selectedAddress || "Search, or tap the map to drop a pin."}</Text>
+          <FixNote fixes={props.fixes} field="location" />
 
           <Field label="Meetup point / landmark" value={props.meetupPoint} onChangeText={props.setMeetupPoint} placeholder="e.g. Main gate, next to the clock tower" />
 
@@ -127,6 +137,7 @@ export default function EditEventModalView(props: {
             <Chip label="Set a limit" active={props.limitEnabled} onPress={() => props.setLimitEnabled(true)} />
           </View>
           {props.limitEnabled && <Field label="Max people" value={props.capacityText} onChangeText={(t) => props.setCapacityText(t.replace(/[^\d]/g, ""))} keyboardType="number-pad" placeholder="20" />}
+          <FixNote fixes={props.fixes} field="capacity" />
 
           {props.isCreator && (
             <Group>
@@ -145,6 +156,7 @@ export default function EditEventModalView(props: {
           <DateTimePicker
             value={picker === "date" ? date : time}
             mode={picker}
+            maximumDate={picker === "date" ? lastEventDate() : undefined}
             display={Platform.OS === "ios" ? "spinner" : "default"}
             onChange={(event, d) => {
               setPicker(null);

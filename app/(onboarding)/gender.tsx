@@ -167,14 +167,14 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 26,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 8,
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   optionIconBoxOn: { backgroundColor: palette.violet600 },
 
-  optionText: { fontSize: 15, fontFamily: "Outfit_700Bold", color: palette.slate950 },
+  optionText: { fontSize: 15, fontFamily: "Figtree_600SemiBold", color: palette.slate950 },
   optionTextOn: { color: palette.violet900 },
 
   optionDesc: { fontSize: 12, color: palette.slate400, marginTop: 2 },
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   ctaDisabled: { backgroundColor: palette.violet300 },
-  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
+  ctaText: { color: palette.white, fontFamily: "Figtree_700Bold", fontSize: 16 },
   skipBtn: { alignItems: "center", paddingVertical: 6 },
-  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Outfit_600SemiBold" },
+  skipText: { color: palette.slate400, fontSize: 14, fontFamily: "Figtree_500Medium" },
 });

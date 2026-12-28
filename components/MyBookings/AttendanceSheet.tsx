@@ -170,7 +170,7 @@ const S = StyleSheet.create({
   },
   headerTitle: { 
     fontSize: 20, 
-    fontFamily: "Outfit_800ExtraBold", 
+    fontFamily: "Figtree_700Bold", 
     color: C.ink 
   },
   closeBtn: { 
@@ -203,25 +203,25 @@ const S = StyleSheet.create({
   },
   name: { 
     fontSize: 16, 
-    fontFamily: "Outfit_800ExtraBold", 
+    fontFamily: "Figtree_700Bold", 
     color: C.ink 
   },
   status: { 
     fontSize: 13, 
     color: C.muted, 
     marginTop: 2,
-    fontFamily: "Outfit_500Medium"
+    fontFamily: "Figtree_500Medium"
   },
   search: { flexDirection: "row", alignItems: "center", gap: 8, height: 44, marginHorizontal: 20, marginTop: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: palette.slate100 },
-  searchInput: { flex: 1, padding: 0, fontSize: 14, fontFamily: "Outfit_500Medium", color: C.ink },
+  searchInput: { flex: 1, padding: 0, fontSize: 14, fontFamily: "Figtree_500Medium", color: C.ink },
   chips: { flexDirection: "row", gap: 8, marginHorizontal: 20, marginTop: 10 },
   chip: { height: 34, paddingHorizontal: 12, borderRadius: 999, justifyContent: "center", backgroundColor: palette.slate100 },
   chipOn: { backgroundColor: C.accent },
-  chipText: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.slate700 },
+  chipText: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: palette.slate700 },
   badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: palette.slate100 },
-  badgeText: { fontSize: 11, fontFamily: "Outfit_700Bold", color: C.muted },
+  badgeText: { fontSize: 11, fontFamily: "Figtree_600SemiBold", color: C.muted },
   initialBox: { alignItems: "center", justifyContent: "center", backgroundColor: palette.violet100 },
-  initial: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.accent },
+  initial: { fontSize: 18, fontFamily: "Figtree_700Bold", color: C.accent },
   empty: { 
     alignItems: "center", 
     justifyContent: "center", 
@@ -231,6 +231,6 @@ const S = StyleSheet.create({
   emptyText: { 
     fontSize: 16, 
     color: C.muted, 
-    fontFamily: "Outfit_600SemiBold" 
+    fontFamily: "Figtree_500Medium" 
   },
 });

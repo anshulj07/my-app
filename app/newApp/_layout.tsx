@@ -312,7 +312,7 @@ export default function NewAppLayout() {
         tabBarInactiveTintColor: C.inactive,
         tabBarLabelStyle: {
           fontSize:      11,
-          fontFamily:    "Outfit_800ExtraBold",
+          fontFamily:    "Figtree_700Bold",
           marginTop:     2,
           letterSpacing: 0.1,
         },
@@ -328,7 +328,7 @@ export default function NewAppLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIcon name="home" focused={focused} color={color} />
+            <TabIcon name="home" focused={focused} color={color as string} />
           ),
         }}
       />
@@ -339,7 +339,7 @@ export default function NewAppLayout() {
         options={{
           title: "Explore",
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIcon name="paper-plane" focused={focused} color={color} />
+            <TabIcon name="paper-plane" focused={focused} color={color as string} />
           ),
         }}
       />
@@ -351,7 +351,7 @@ export default function NewAppLayout() {
           title: "Bookings",
           tabBarIcon: ({ color, size, focused }) => (
             <View>
-              <TabIcon name="calendar" focused={focused} color={color} />
+              <TabIcon name="calendar" focused={focused} color={color as string} />
               {unreadCount > 0 && !focused && <View style={S.dot} />}
             </View>
           ),
@@ -364,7 +364,7 @@ export default function NewAppLayout() {
         options={{
           title: "Chats",
           tabBarIcon: ({ color, size, focused }) => (
-            <TabIcon name="chatbubble-ellipses" focused={focused} color={color} />
+            <TabIcon name="chatbubble-ellipses" focused={focused} color={color as string} />
           ),
         }}
       />

@@ -319,12 +319,12 @@ const css = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   headerTitle: {
-    fontSize: 17, fontFamily: "Outfit_800ExtraBold", color: palette.white, letterSpacing: -0.3,
+    fontSize: 17, fontFamily: "Figtree_700Bold", color: palette.white, letterSpacing: -0.3,
   },
 
   hint: {
     fontSize: 12, color: "rgba(255,255,255,0.38)",
-    fontFamily: "Outfit_600SemiBold", letterSpacing: 0.2, marginBottom: 18,
+    fontFamily: "Figtree_500Medium", letterSpacing: 0.2, marginBottom: 18,
   },
 
   frame: {
@@ -371,7 +371,7 @@ const css = StyleSheet.create({
     minWidth: 100, justifyContent: "center",
   },
   zoomLabel: {
-    fontSize: 13, fontFamily: "Outfit_700Bold",
+    fontSize: 13, fontFamily: "Figtree_600SemiBold",
     color: "rgba(255,255,255,0.45)", letterSpacing: 0.4,
   },
 
@@ -387,12 +387,12 @@ const css = StyleSheet.create({
     elevation: 10,
   },
   confirmTxt: {
-    fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: palette.white,
+    fontSize: 16, fontFamily: "Figtree_700Bold", color: palette.white,
   },
 
   cancelLink: { marginTop: 16, padding: 8 },
   cancelLinkTxt: {
-    fontSize: 14, fontFamily: "Outfit_600SemiBold",
+    fontSize: 14, fontFamily: "Figtree_500Medium",
     color: "rgba(255,255,255,0.32)",
   },
 });

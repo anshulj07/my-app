@@ -135,8 +135,8 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(21,128,61,0.1)",
     borderColor: "rgba(21,128,61,0.2)",
   },
-  headerTitle: { color: palette.white, fontSize: 18, fontFamily: "Outfit_800ExtraBold" },
-  headerSub: { color: "rgba(255,255,255,0.5)", fontSize: 13, fontFamily: "Outfit_600SemiBold", marginTop: 2 },
+  headerTitle: { color: palette.white, fontSize: 18, fontFamily: "BricolageGrotesque_700Bold" },
+  headerSub: { color: "rgba(255,255,255,0.5)", fontSize: 13, fontFamily: "Figtree_500Medium", marginTop: 2 },
   closeCircle: {
     width: 32,
     height: 32,
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   digitText: {
     color: palette.white,
     fontSize: 32,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "BricolageGrotesque_700Bold",
   },
   successState: {
     alignItems: "center",
@@ -200,16 +200,16 @@ const styles = StyleSheet.create({
   successText: {
     color: palette.green700,
     fontSize: 16,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
   },
   successSub: {
     color: "rgba(255,255,255,0.5)",
     fontSize: 13,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
     textAlign: "center",
   },
   emptyState: { alignItems: "center", gap: 12, paddingVertical: 10 },
-  emptyText: { color: "rgba(255,255,255,0.35)", fontSize: 13, fontFamily: "Outfit_600SemiBold", textAlign: "center" },
+  emptyText: { color: "rgba(255,255,255,0.35)", fontSize: 13, fontFamily: "Figtree_500Medium", textAlign: "center" },
   infoBox: {
     flexDirection: "row",
     gap: 10,
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: "rgba(255,255,255,0.45)",
     fontSize: 12,
-    fontFamily: "Outfit_600SemiBold",
+    fontFamily: "Figtree_500Medium",
     lineHeight: 18,
   },
   doneBtn: {
@@ -236,5 +236,5 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
   },
-  doneBtnText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
+  doneBtnText: { color: palette.white, fontFamily: "Figtree_700Bold", fontSize: 16 },
 });

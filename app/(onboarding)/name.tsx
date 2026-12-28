@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
   },
-  pillText: { color: COLORS.ink, fontFamily: "Outfit_800ExtraBold", fontSize: 12, letterSpacing: 0.25 },
+  pillText: { color: COLORS.ink, fontFamily: "Figtree_700Bold", fontSize: 12, letterSpacing: 0.25 },
 
   spark: {
     width: 40,
@@ -266,8 +266,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 
-  h1: { color: COLORS.ink, fontSize: 34, fontFamily: "Outfit_800ExtraBold", letterSpacing: -1.1, lineHeight: 40 },
-  h2: { color: COLORS.muted, fontSize: 14, fontFamily: "Outfit_700Bold", lineHeight: 20 },
+  h1: { color: COLORS.ink, fontSize: 34, fontFamily: "BricolageGrotesque_700Bold", letterSpacing: -1.1, lineHeight: 40 },
+  h2: { color: COLORS.muted, fontSize: 14, fontFamily: "Figtree_600SemiBold", lineHeight: 20 },
 
   // CARD
   card: {
@@ -284,8 +284,8 @@ const styles = StyleSheet.create({
   },
 
   field: { marginTop: 12 },
-  label: { color: COLORS.inkSoft, fontFamily: "Outfit_800ExtraBold", fontSize: 12, marginBottom: 8 },
-  optional: { color: COLORS.muted, fontFamily: "Outfit_800ExtraBold" },
+  label: { color: COLORS.inkSoft, fontFamily: "Figtree_700Bold", fontSize: 12, marginBottom: 8 },
+  optional: { color: COLORS.muted, fontFamily: "Figtree_700Bold" },
 
   inputWrap: {
     height: 56,
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: COLORS.ink,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     fontSize: 15,
     paddingVertical: 0,
     paddingRight: 8,
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  alertText: { color: palette.violet100, fontFamily: "Outfit_800ExtraBold", flex: 1, lineHeight: 18 },
+  alertText: { color: palette.violet100, fontFamily: "Figtree_700Bold", flex: 1, lineHeight: 18 },
 
   // CTA
   cta: {
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.16)",
   },
   ctaDisabled: { opacity: 0.5 },
-  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16, letterSpacing: 0.3 },
+  ctaText: { color: palette.white, fontFamily: "Figtree_700Bold", fontSize: 16, letterSpacing: 0.3 },
   ctaIcon: {
     width: 36,
     height: 36,
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   footer: {
     color: "rgba(255,255,255,0.55)",
     textAlign: "center",
-    fontFamily: "Outfit_700Bold",
+    fontFamily: "Figtree_600SemiBold",
     fontSize: 12,
     paddingHorizontal: 10,
     marginTop: 2,

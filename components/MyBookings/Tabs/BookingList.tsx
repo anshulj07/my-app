@@ -4,6 +4,7 @@ import { RefreshControl, SectionList, StyleSheet, Text, TouchableOpacity, View }
 import { Image } from "expo-image";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { palette } from "../../../constants/theme";
+import { openSupport, type SupportKind } from "../../../lib/support";
 import type { EventDoc } from "./CreatedTab";
 
 const DAY = 864e5;
@@ -69,8 +70,8 @@ function whenText(e: EventDoc) {
 export type Pill = { label: string; bg: string; fg: string };
 export type Action = { label: string; icon: keyof typeof Ionicons.glyphMap; onPress: () => void; primary?: boolean };
 
-export function BookingCard({ e, pill, note, actions, onPress, faded }: {
-  e: EventDoc; pill?: Pill; note?: string; actions: Action[]; onPress: () => void; faded?: boolean;
+export function BookingCard({ e, pill, note, actions, onPress, faded, helpTopic, helpKind, extra }: {
+  e: EventDoc; pill?: Pill; note?: string; actions: Action[]; onPress: () => void; faded?: boolean; helpTopic?: string; helpKind?: SupportKind; extra?: React.ReactNode;
 }) {
   const banner = e.bannerUri || e.bannerImage || "";
   const t = startMs(e);
@@ -120,6 +121,8 @@ export function BookingCard({ e, pill, note, actions, onPress, faded }: {
         <Text style={S.price}>{price}</Text>
       </View>
 
+      {extra}
+
       {actions.length > 0 && (
         <View style={S.actions}>
           {actions.map((a) => (
@@ -129,6 +132,17 @@ export function BookingCard({ e, pill, note, actions, onPress, faded }: {
             </TouchableOpacity>
           ))}
         </View>
+      )}
+
+      {!!helpTopic && (
+        <TouchableOpacity
+          style={S.help}
+          accessibilityRole="button"
+          onPress={() => openSupport(`Hi, I need help with ${helpTopic}.\nEvent: ${e.title || "Untitled event"}`, e._id, helpKind)}
+        >
+          <Ionicons name="help-circle-outline" size={15} color={palette.slate500} />
+          <Text style={S.helpText}>Need help?</Text>
+        </TouchableOpacity>
       )}
     </TouchableOpacity>
   );
@@ -168,32 +182,34 @@ export default function BookingList({ sections, refreshing, onRefresh, renderCar
 }
 
 const S = StyleSheet.create({
-  section: { marginTop: 12, marginBottom: 10, fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  section: { marginTop: 12, marginBottom: 10, fontSize: 16, fontFamily: "Figtree_700Bold", color: palette.slate900 },
   card: { marginBottom: 12, padding: 12, borderRadius: 22, backgroundColor: palette.white, shadowColor: palette.black, shadowOpacity: 0.05, shadowRadius: 10, elevation: 2, borderWidth: 1, borderColor: palette.slate100 },
   top: { flexDirection: "row", gap: 12 },
   thumb: { width: 96, height: 112, borderRadius: 16, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: palette.violet100 },
   dateBadge: { position: "absolute", top: 6, left: 6, minWidth: 38, paddingHorizontal: 6, paddingVertical: 3, borderRadius: 10, alignItems: "center", backgroundColor: palette.white },
-  dateDay: { fontSize: 15, lineHeight: 18, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  dateMonth: { fontSize: 9, fontFamily: "Outfit_800ExtraBold", color: palette.violet600 },
+  dateDay: { fontSize: 15, lineHeight: 18, fontFamily: "Figtree_700Bold", color: palette.slate900 },
+  dateMonth: { fontSize: 9, fontFamily: "Figtree_700Bold", color: palette.violet600 },
   pillRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  pillText: { fontSize: 11, fontFamily: "Outfit_800ExtraBold" },
-  note: { fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.violet600 },
-  title: { marginTop: 5, marginBottom: 2, fontSize: 16, lineHeight: 20, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  pillText: { fontSize: 11, fontFamily: "Figtree_700Bold" },
+  note: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: palette.violet600 },
+  title: { marginTop: 5, marginBottom: 2, fontSize: 16, lineHeight: 20, fontFamily: "Figtree_700Bold", color: palette.slate900 },
   meta: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 3 },
-  metaText: { flex: 1, fontSize: 12, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  metaText: { flex: 1, fontSize: 12, fontFamily: "Figtree_500Medium", color: palette.slate500 },
   infoRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: palette.slate100 },
   faces: { flexDirection: "row", alignItems: "center" },
   face: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: palette.white, backgroundColor: palette.violet100 },
-  going: { marginLeft: 6, fontSize: 12, fontFamily: "Outfit_700Bold", color: palette.slate500 },
-  price: { fontSize: 15, fontFamily: "Outfit_800ExtraBold", color: palette.violet600 },
+  going: { marginLeft: 6, fontSize: 12, fontFamily: "Figtree_600SemiBold", color: palette.slate500 },
+  price: { fontSize: 15, fontFamily: "Figtree_700Bold", color: palette.violet600 },
   actions: { flexDirection: "row", gap: 8, marginTop: 10 },
   button: { flex: 1, height: 42, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: palette.violet50 },
   primary: { backgroundColor: palette.violet600 },
-  buttonText: { fontSize: 13, fontFamily: "Outfit_800ExtraBold", color: palette.violet600 },
+  buttonText: { fontSize: 13, fontFamily: "Figtree_700Bold", color: palette.violet600 },
+  help: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, height: 36, marginTop: 4, marginBottom: -6 },
+  helpText: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: palette.slate500 },
   empty: { alignItems: "center", paddingTop: 70, paddingHorizontal: 20 },
   emptyIcon: { width: 88, height: 88, borderRadius: 28, alignItems: "center", justifyContent: "center", backgroundColor: palette.white },
-  emptyTitle: { marginTop: 16, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  emptySub: { marginTop: 6, textAlign: "center", fontSize: 13, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  emptyTitle: { marginTop: 16, fontSize: 18, fontFamily: "Figtree_700Bold", color: palette.slate900 },
+  emptySub: { marginTop: 6, textAlign: "center", fontSize: 13, fontFamily: "Figtree_500Medium", color: palette.slate500 },
   cta: { flex: 0, marginTop: 18, paddingHorizontal: 28, height: 46 },
 });

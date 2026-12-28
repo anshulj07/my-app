@@ -16,7 +16,7 @@ const C = { white: palette.white, ink: palette.slate900, muted: palette.slate500
 
 type Conversation = {
   otherUserId: string; otherName: string; otherAvatar: string;
-  lastMessage: string; lastMessageAt: string; unreadCount: number; isVerified?: boolean; lastFromMe?: boolean; lastStatus?: string;
+  lastMessage: string; lastMessageAt: string; unreadCount: number; isVerified?: boolean; lastFromMe?: boolean; lastStatus?: string; isGroup?: boolean;
 };
 
 function fmtTime(iso: string) {
@@ -70,11 +70,11 @@ export default function ChatListScreen() {
   const openChat = (conv: Conversation) => {
     router.push({
       pathname: "/newApp/chat/[userId]" as any,
-      params: { userId: conv.otherUserId, name: conv.otherName, avatarUrl: conv.otherAvatar, isVerified: String(conv.isVerified) },
+      params: { userId: conv.otherUserId, name: conv.otherName, avatarUrl: conv.otherAvatar, isVerified: String(conv.isVerified), isGroup: String(!!conv.isGroup) },
     });
   };
 
-  const promptDelete = (otherId: string, otherName: string) => {
+  const promptDelete = (otherId: string, otherName: string, isGroup?: boolean) => {
     Alert.alert(
       "Delete Chat",
       `Are you sure you want to delete your chat with ${otherName}? This will only remove it from your device.`,
@@ -91,7 +91,7 @@ export default function ChatListScreen() {
                   "Content-Type": "application/json", 
                   ...(EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : {}) 
                 },
-                body: JSON.stringify({ fromClerkUserId: userId, toClerkUserId: otherId })
+                body: JSON.stringify({ fromClerkUserId: userId, ...(isGroup ? { groupId: otherId } : { toClerkUserId: otherId }) })
               });
               fetchConversations();
             } catch (err) {
@@ -112,7 +112,7 @@ export default function ChatListScreen() {
 
   return (
     <View style={[S.screen, { paddingTop: TOP }]}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="dark-content" />
 
       <Text style={S.title}>Messages</Text>
 
@@ -155,7 +155,7 @@ export default function ChatListScreen() {
           renderItem={({ item }) => {
             const unread = item.unreadCount > 0;
             return (
-              <TouchableOpacity style={S.row} onPress={() => openChat(item)} onLongPress={() => promptDelete(item.otherUserId, item.otherName)} activeOpacity={0.7}>
+              <TouchableOpacity style={S.row} onPress={() => openChat(item)} onLongPress={() => promptDelete(item.otherUserId, item.otherName, item.isGroup)} activeOpacity={0.7}>
                 <View style={S.avatar}>
                   <Text style={S.initial}>{item.otherName[0]?.toUpperCase()}</Text>
                   {!!item.otherAvatar && <Image source={{ uri: item.otherAvatar }} style={StyleSheet.absoluteFill} />}
@@ -188,26 +188,26 @@ export default function ChatListScreen() {
 
 const S = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.white },
-  title: { paddingHorizontal: 20, fontSize: 26, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
+  title: { paddingHorizontal: 20, fontSize: 26, fontFamily: "Figtree_700Bold", color: palette.slate900 },
   search: { flexDirection: "row", alignItems: "center", gap: 10, height: 46, marginHorizontal: 20, marginTop: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: palette.slate100 },
-  searchInput: { flex: 1, padding: 0, fontSize: 15, fontFamily: "Outfit_500Medium", color: palette.slate900 },
+  searchInput: { flex: 1, padding: 0, fontSize: 15, fontFamily: "Figtree_500Medium", color: palette.slate900 },
   chips: { flexDirection: "row", gap: 8, paddingHorizontal: 20, paddingVertical: 12 },
   chip: { height: 36, paddingHorizontal: 16, borderRadius: 999, justifyContent: "center", backgroundColor: palette.slate100 },
   chipOn: { backgroundColor: palette.violet600 },
-  chipText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700 },
+  chipText: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: palette.slate700 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 20, paddingVertical: 12 },
   avatar: { width: 54, height: 54, borderRadius: 27, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: palette.violet100 },
-  initial: { fontSize: 20, fontFamily: "Outfit_800ExtraBold", color: palette.violet600 },
+  initial: { fontSize: 20, fontFamily: "Figtree_700Bold", color: palette.violet600 },
   line: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   nameRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: 4 },
-  name: { flexShrink: 1, fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  time: { fontSize: 12, fontFamily: "Outfit_600SemiBold", color: palette.slate400 },
-  last: { flex: 1, marginTop: 3, fontSize: 14, fontFamily: "Outfit_500Medium", color: palette.slate500 },
-  lastUnread: { fontFamily: "Outfit_700Bold", color: palette.slate900 },
+  name: { flexShrink: 1, fontSize: 16, fontFamily: "Figtree_700Bold", color: palette.slate900 },
+  time: { fontSize: 12, fontFamily: "Figtree_500Medium", color: palette.slate400 },
+  last: { flex: 1, marginTop: 3, fontSize: 14, fontFamily: "Figtree_500Medium", color: palette.slate500 },
+  lastUnread: { fontFamily: "Figtree_600SemiBold", color: palette.slate900 },
   badge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet600 },
-  badgeText: { fontSize: 11, fontFamily: "Outfit_800ExtraBold", color: palette.white },
+  badgeText: { fontSize: 11, fontFamily: "Figtree_700Bold", color: palette.white },
   empty: { alignItems: "center", paddingTop: 70, paddingHorizontal: 40 },
   emptyIcon: { width: 80, height: 80, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: palette.violet50 },
-  emptyTitle: { marginTop: 14, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  emptyText: { marginTop: 6, textAlign: "center", fontSize: 13, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  emptyTitle: { marginTop: 14, fontSize: 18, fontFamily: "Figtree_700Bold", color: palette.slate900 },
+  emptyText: { marginTop: 6, textAlign: "center", fontSize: 13, fontFamily: "Figtree_500Medium", color: palette.slate500 },
 });

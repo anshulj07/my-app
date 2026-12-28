@@ -107,9 +107,9 @@ export default function EventPinSheet({ pin, onClose, onExpandedChange }: {
 }
 
 const S = StyleSheet.create({
-  overlay: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end", zIndex: 10000, elevation: 40 }, // above the map search header
+  overlay: { ...StyleSheet.absoluteFill, justifyContent: "flex-end", zIndex: 10000, elevation: 40 }, // above the map search header
   sheet: { backgroundColor: palette.white, overflow: "hidden", elevation: 40 },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(15,23,42,0.28)" },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(15,23,42,0.28)" },
   // White strip above the banner keeps the photo from running into the map.
   rounded: { borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 14 },
   handle: { position: "absolute", alignSelf: "center", width: 120, height: 32, alignItems: "center", paddingTop: 8, zIndex: 200, elevation: 40 },

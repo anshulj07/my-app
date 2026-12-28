@@ -346,8 +346,8 @@ export default function PastEventDetailScreen() {
 const S = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.bg },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.bg },
-  loadingText: { marginTop: 16, color: C.muted, fontFamily: "Outfit_600SemiBold" },
-  errText: { fontSize: 18, color: C.ink, fontFamily: "Outfit_800ExtraBold", marginBottom: 20 },
+  loadingText: { marginTop: 16, color: C.muted, fontFamily: "Figtree_500Medium" },
+  errText: { fontSize: 18, color: C.ink, fontFamily: "Figtree_700Bold", marginBottom: 20 },
 
   header: {
     flexDirection: "row", alignItems: "center", gap: 16,
@@ -358,13 +358,13 @@ const S = StyleSheet.create({
     width: 44, height: 44, borderRadius: 12, borderWidth: 1.5, borderColor: C.cardBorder,
     alignItems: "center", justifyContent: "center", backgroundColor: C.inputBg,
   },
-  headerTitle: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink },
-  headerSub: { fontSize: 10, color: C.hint, fontFamily: "Outfit_800ExtraBold", letterSpacing: 1 },
+  headerTitle: { fontSize: 18, fontFamily: "Figtree_700Bold", color: C.ink },
+  headerSub: { fontSize: 10, color: C.hint, fontFamily: "Figtree_700Bold", letterSpacing: 1 },
   roleBadge: {
     paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8,
     backgroundColor: C.blueBg, borderWidth: 1, borderColor: C.blue + "44",
   },
-  roleText: { color: C.blueText, fontSize: 10, fontFamily: "Outfit_800ExtraBold" },
+  roleText: { color: C.blueText, fontSize: 10, fontFamily: "Figtree_700Bold" },
 
   hero: {
     flexDirection: "row", alignItems: "center", gap: 20, padding: 20,
@@ -377,9 +377,9 @@ const S = StyleSheet.create({
   },
   heroEmoji: { fontSize: 36 },
   heroContent: { flex: 1 },
-  heroTitle: { fontSize: 22, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 8 },
+  heroTitle: { fontSize: 22, fontFamily: "Figtree_700Bold", color: C.ink, marginBottom: 8 },
   heroMeta: { flexDirection: "row", alignItems: "center", gap: 6 },
-  heroMetaText: { fontSize: 13, color: C.muted, fontFamily: "Outfit_600SemiBold" },
+  heroMetaText: { fontSize: 13, color: C.muted, fontFamily: "Figtree_500Medium" },
 
   statsGrid: { flexDirection: "row", gap: 12, padding: 20 },
   statCard: {
@@ -389,14 +389,14 @@ const S = StyleSheet.create({
   statIcon: {
     width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", marginBottom: 10,
   },
-  statValue: { fontSize: 20, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 4 },
+  statValue: { fontSize: 20, fontFamily: "Figtree_700Bold", color: C.ink, marginBottom: 4 },
   statTotal: { fontSize: 12, color: C.hint },
-  statLabel: { fontSize: 10, fontFamily: "Outfit_800ExtraBold", color: C.muted, textTransform: "uppercase" },
+  statLabel: { fontSize: 10, fontFamily: "Figtree_700Bold", color: C.muted, textTransform: "uppercase" },
 
   section: { backgroundColor: C.card, paddingVertical: 24, paddingHorizontal: 20, marginBottom: 12 },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 },
-  sectionTitle: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.ink, textTransform: "uppercase", letterSpacing: 0.8 },
-  sectionCount: { fontSize: 12, color: C.hint, fontFamily: "Outfit_700Bold" },
+  sectionTitle: { fontSize: 14, fontFamily: "Figtree_700Bold", color: C.ink, textTransform: "uppercase", letterSpacing: 0.8 },
+  sectionCount: { fontSize: 12, color: C.hint, fontFamily: "Figtree_600SemiBold" },
 
   galleryScroll: { gap: 12 },
   galleryItem: { width: 140, height: 180, borderRadius: 20, overflow: "hidden", backgroundColor: C.inputBg },
@@ -404,13 +404,13 @@ const S = StyleSheet.create({
 
   ratingHub: { flexDirection: "row", alignItems: "center", gap: 24 },
   ratingBig: { alignItems: "center", gap: 4 },
-  ratingScore: { fontSize: 48, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  ratingScore: { fontSize: 48, fontFamily: "Figtree_700Bold", color: C.ink },
   starsRow: { flexDirection: "row", gap: 2 },
-  ratingCount: { fontSize: 12, color: C.hint, fontFamily: "Outfit_700Bold", marginTop: 4 },
+  ratingCount: { fontSize: 12, color: C.hint, fontFamily: "Figtree_600SemiBold", marginTop: 4 },
 
   breakdown: { flex: 1, gap: 8 },
   breakdownRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  breakdownStar: { fontSize: 11, fontFamily: "Outfit_800ExtraBold", color: C.muted, width: 25 },
+  breakdownStar: { fontSize: 11, fontFamily: "Figtree_700Bold", color: C.muted, width: 25 },
   barOuter: { flex: 1, height: 6, backgroundColor: C.inputBg, borderRadius: 3, overflow: "hidden" },
   barInner: { height: "100%", backgroundColor: C.amber, borderRadius: 3 },
 
@@ -418,7 +418,7 @@ const S = StyleSheet.create({
     backgroundColor: C.amberBg, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10,
     borderWidth: 1, borderColor: C.amber + "33",
   },
-  writeBtnText: { color: C.amberText, fontSize: 12, fontFamily: "Outfit_800ExtraBold" },
+  writeBtnText: { color: C.amberText, fontSize: 12, fontFamily: "Figtree_700Bold" },
 
   reviewFeed: { gap: 16 },
   reviewCard: {
@@ -430,26 +430,26 @@ const S = StyleSheet.create({
     width: 36, height: 36, borderRadius: 12, backgroundColor: C.teal,
     alignItems: "center", justifyContent: "center",
   },
-  avatarText:    { color: palette.white, fontSize: 14, fontFamily: "Outfit_800ExtraBold" },
+  avatarText:    { color: palette.white, fontSize: 14, fontFamily: "Figtree_700Bold" },
   avatarImg:     { width: "100%", height: "100%" },
   verifiedBadge: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: C.tealBg, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: C.teal + "22" },
-  verifiedText:  { fontSize: 9, fontFamily: "Outfit_800ExtraBold", color: C.tealText, textTransform: "uppercase", letterSpacing: 0.5 },
+  verifiedText:  { fontSize: 9, fontFamily: "Figtree_700Bold", color: C.tealText, textTransform: "uppercase", letterSpacing: 0.5 },
 
-  reviewerName: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  reviewerName: { fontSize: 14, fontFamily: "Figtree_700Bold", color: C.ink },
   reviewDate: { fontSize: 11, color: C.hint, marginTop: 2 },
   revStars: { 
     flexDirection: "row", alignItems: "center", gap: 4, 
     backgroundColor: C.card, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8,
   },
-  revScore: { fontSize: 12, fontFamily: "Outfit_800ExtraBold", color: C.ink },
+  revScore: { fontSize: 12, fontFamily: "Figtree_700Bold", color: C.ink },
   reviewText: { fontSize: 14, color: C.muted, lineHeight: 20, fontStyle: "italic" },
   revImages: { marginTop: 12 },
   revImg: { width: 80, height: 80, borderRadius: 12, backgroundColor: C.hint },
 
   emptyReviews: { alignItems: "center", paddingVertical: 32 },
-  emptyTitle: { fontSize: 16, fontFamily: "Outfit_800ExtraBold", color: C.ink, marginBottom: 4 },
+  emptyTitle: { fontSize: 16, fontFamily: "Figtree_700Bold", color: C.ink, marginBottom: 4 },
   emptySub: { fontSize: 13, color: C.muted, textAlign: "center" },
 
   backBtn: { marginTop: 20, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 10, backgroundColor: C.teal },
-  backBtnText: { color: palette.white, fontFamily: "Outfit_800ExtraBold" },
+  backBtnText: { color: palette.white, fontFamily: "Figtree_700Bold" },
 });

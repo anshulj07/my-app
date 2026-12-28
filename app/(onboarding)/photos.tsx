@@ -321,14 +321,14 @@ const styles = StyleSheet.create({
 
   stepLabel: {
     fontSize: 11,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.violet600,
     letterSpacing: 1.5,
     marginBottom: 10,
   },
   title: {
     fontSize: 26,
-    fontFamily: "Outfit_800ExtraBold",
+    fontFamily: "Figtree_700Bold",
     color: palette.slate950,
     letterSpacing: -0.5,
     marginBottom: 8,
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 12,
   },
-  uploadBtnText: { fontSize: 15, fontFamily: "Outfit_700Bold", color: palette.slate950 },
+  uploadBtnText: { fontSize: 15, fontFamily: "Figtree_600SemiBold", color: palette.slate950 },
   uploadBtnSub: { fontSize: 12, color: palette.slate400, marginTop: 2 },
 
   emptyState: {
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 4,
   },
-  emptyTitle: { fontSize: 15, fontFamily: "Outfit_700Bold", color: palette.slate800 },
+  emptyTitle: { fontSize: 15, fontFamily: "Figtree_600SemiBold", color: palette.slate800 },
   emptySub: {
     fontSize: 13,
     color: palette.slate500,
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
   },
-  mainBadgeText: { color: palette.white, fontSize: 10, fontFamily: "Outfit_700Bold" },
+  mainBadgeText: { color: palette.white, fontSize: 10, fontFamily: "Figtree_600SemiBold" },
   removeBtn: {
     position: "absolute",
     top: 6,
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   ctaDisabled: { backgroundColor: palette.violet300 },
-  ctaText: { color: palette.white, fontFamily: "Outfit_800ExtraBold", fontSize: 16 },
+  ctaText: { color: palette.white, fontFamily: "Figtree_700Bold", fontSize: 16 },
   footerNote: {
     fontSize: 12,
     color: palette.slate400,

@@ -81,7 +81,7 @@ export default function PhotosManagerModal({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFillObject} onPress={onClose} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
         <View style={styles.sheet}>
           <View style={styles.header}>
@@ -140,7 +140,7 @@ export default function PhotosManagerModal({
             )}
             ListEmptyComponent={
               <View style={{ padding: 16 }}>
-                <Text style={{ color: palette.slate500, fontFamily: "Outfit_700Bold" }}>No photos yet.</Text>
+                <Text style={{ color: palette.slate500, fontFamily: "Figtree_600SemiBold" }}>No photos yet.</Text>
               </View>
             }
           />
@@ -167,8 +167,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: -10 },
   },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  sub: { marginTop: 6, color: palette.slate500, fontFamily: "Outfit_700Bold" },
+  title: { fontSize: 18, fontFamily: "BricolageGrotesque_700Bold", color: palette.slate900 },
+  sub: { marginTop: 6, color: palette.slate500, fontFamily: "Figtree_600SemiBold" },
 
   actions: { marginTop: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   primaryBtn: {
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.violet600,
     flex: 1,
   },
-  primaryTxt: { color: palette.white, fontFamily: "Outfit_800ExtraBold" },
+  primaryTxt: { color: palette.white, fontFamily: "Figtree_700Bold" },
   hintPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.violet200,
   },
-  hintTxt: { color: palette.slate900, fontFamily: "Outfit_800ExtraBold", fontSize: 12 },
+  hintTxt: { color: palette.slate900, fontFamily: "Figtree_700Bold", fontSize: 12 },
 
   tile: {
     flex: 1,

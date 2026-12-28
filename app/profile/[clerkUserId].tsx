@@ -1,5 +1,6 @@
 // app/profile/[clerkUserId].tsx
 import { palette } from "../../constants/theme";
+import { openReport } from "../../lib/reports";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   View, Text, ScrollView, ActivityIndicator,
@@ -206,6 +207,11 @@ export default function PublicProfileScreen() {
             <TouchableOpacity onPress={onRefresh}><Text style={[S.empty, { color: palette.red600 }]}>{err}. Tap to retry.</Text></TouchableOpacity>
           )}
         </View>
+        {targetId !== userId && (
+          <Text accessibilityRole="button" style={[S.empty, { color: palette.red600 }]} onPress={() => openReport({ category: "user", targetUserId: targetId, subject: "this user's profile" })}>
+            Report user
+          </Text>
+        )}
       </ScrollView>
 
       <View style={[S.topBar, { top: insets.top + 8 }]}>
@@ -238,23 +244,23 @@ const S = StyleSheet.create({
   avatarWrap: { alignSelf: "center", marginTop: -54, width: 112, height: 112, borderRadius: 56, borderWidth: 4, borderColor: palette.white, backgroundColor: palette.violet100, overflow: "hidden" },
   avatar: { width: "100%", height: "100%" },
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12 },
-  name: { flexShrink: 1, fontSize: 24, fontFamily: "Outfit_800ExtraBold", color: C.ink },
-  handle: { marginTop: 2, textAlign: "center", fontSize: 14, fontFamily: "Outfit_500Medium", color: C.muted },
-  you: { marginTop: 6, textAlign: "center", fontSize: 12, fontFamily: "Outfit_700Bold", color: C.brand },
+  name: { flexShrink: 1, fontSize: 24, fontFamily: "Figtree_700Bold", color: C.ink },
+  handle: { marginTop: 2, textAlign: "center", fontSize: 14, fontFamily: "Figtree_500Medium", color: C.muted },
+  you: { marginTop: 6, textAlign: "center", fontSize: 12, fontFamily: "Figtree_600SemiBold", color: C.brand },
   stats: { flexDirection: "row", marginTop: 18, paddingVertical: 14, borderRadius: 20, backgroundColor: palette.slate50 },
   stat: { flex: 1, alignItems: "center" },
   statLine: { borderLeftWidth: 1, borderLeftColor: palette.slate200 },
-  statValue: { fontSize: 20, fontFamily: "Outfit_800ExtraBold", color: C.ink },
-  statLabel: { marginTop: 2, fontSize: 12, fontFamily: "Outfit_500Medium", color: C.muted },
-  section: { marginTop: 24, marginBottom: 10, fontSize: 18, fontFamily: "Outfit_800ExtraBold", color: C.ink },
-  about: { fontSize: 15, lineHeight: 23, fontFamily: "Outfit_400Regular", color: palette.slate700 },
+  statValue: { fontSize: 20, fontFamily: "Figtree_700Bold", color: C.ink },
+  statLabel: { marginTop: 2, fontSize: 12, fontFamily: "Figtree_500Medium", color: C.muted },
+  section: { marginTop: 24, marginBottom: 10, fontSize: 18, fontFamily: "Figtree_700Bold", color: C.ink },
+  about: { fontSize: 15, lineHeight: 23, fontFamily: "Figtree_400Regular", color: palette.slate700 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 14, height: 36, borderRadius: 999, justifyContent: "center", backgroundColor: palette.violet50 },
   chipPlain: { backgroundColor: palette.slate100 },
-  chipText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: C.brand },
+  chipText: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: C.brand },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   photo: { width: (W - 40 - 10) / 2, aspectRatio: 1, borderRadius: 18, overflow: "hidden", backgroundColor: palette.slate100 },
-  empty: { marginTop: 32, textAlign: "center", fontSize: 14, fontFamily: "Outfit_500Medium", color: C.muted },
+  empty: { marginTop: 32, textAlign: "center", fontSize: 14, fontFamily: "Figtree_500Medium", color: C.muted },
   previewOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.95)", justifyContent: "center", alignItems: "center" },
   previewImg: { width: "100%", height: "80%" },
   previewClose: { position: "absolute", top: 50, right: 20, padding: 10 },

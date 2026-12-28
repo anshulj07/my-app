@@ -96,7 +96,7 @@ export default function BroadcastModal({ visible, onClose, eventId, hostClerkUse
             </View>
             <View style={S.flex}>
               <Text style={S.title}>Message all</Text>
-              <Text style={S.subtitle}>Goes to each guest as a private chat.</Text>
+              <Text style={S.subtitle}>Posts in the event group chat.</Text>
             </View>
             <Pressable onPress={onClose} style={S.close} accessibilityLabel="Close">
               <Ionicons name="close" size={20} color={palette.slate900} />
@@ -136,12 +136,12 @@ const S = StyleSheet.create({
   grabber: { width: 40, height: 5, borderRadius: 3, backgroundColor: palette.slate300, alignSelf: "center", marginBottom: 14 },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 14 },
   icon: { width: 44, height: 44, borderRadius: 14, backgroundColor: palette.violet50, alignItems: "center", justifyContent: "center" },
-  title: { fontSize: 19, fontFamily: "Outfit_800ExtraBold", color: palette.slate900 },
-  subtitle: { fontSize: 13, fontFamily: "Outfit_500Medium", color: palette.slate500 },
+  title: { fontSize: 19, fontFamily: "Figtree_700Bold", color: palette.slate900 },
+  subtitle: { fontSize: 13, fontFamily: "Figtree_500Medium", color: palette.slate500 },
   close: { width: 40, height: 40, borderRadius: 20, backgroundColor: palette.slate50, alignItems: "center", justifyContent: "center" },
   templates: { gap: 8, paddingBottom: 12 },
   template: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: palette.slate200, justifyContent: "center" },
-  templateText: { fontSize: 13, fontFamily: "Outfit_700Bold", color: palette.slate700 },
-  input: { minHeight: 120, maxHeight: 180, borderRadius: 16, borderWidth: 1.5, borderColor: palette.slate200, backgroundColor: palette.slate50, padding: 14, fontSize: 15, fontFamily: "Outfit_500Medium", color: palette.slate900, textAlignVertical: "top" },
-  counter: { alignSelf: "flex-end", fontSize: 12, fontFamily: "Outfit_500Medium", color: palette.slate500, marginTop: 6, marginBottom: 12 },
+  templateText: { fontSize: 13, fontFamily: "Figtree_600SemiBold", color: palette.slate700 },
+  input: { minHeight: 120, maxHeight: 180, borderRadius: 16, borderWidth: 1.5, borderColor: palette.slate200, backgroundColor: palette.slate50, padding: 14, fontSize: 15, fontFamily: "Figtree_500Medium", color: palette.slate900, textAlignVertical: "top" },
+  counter: { alignSelf: "flex-end", fontSize: 12, fontFamily: "Figtree_500Medium", color: palette.slate500, marginTop: 6, marginBottom: 12 },
 });

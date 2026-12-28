@@ -47,6 +47,7 @@ const C = {
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 // ─── Types ──────────────────────────────────────────────────────────────────
+import { FixNote, FixSummary, requiredFixes } from "../moderation/FixNote";
 import { BannerImageSection } from "../AddEventModal/AddEventFields";
 import { Field, Chip, Button, Group, Row, ErrorText, S as UI, F } from "../profile/SettingsUI";
 import { Switch } from "react-native";
@@ -332,10 +333,13 @@ export default function EditRecurringModal({
 
           <Text style={UI.fieldLabel}>Cover photo</Text>
           <View style={{ marginBottom: 16 }}>
+            <FixSummary fixes={requiredFixes(event)} />
             <BannerImageSection bannerUri={bannerUri || null} setBannerUri={(v) => { setBannerUri(v ?? ""); setErr(null); }} />
           </View>
           <Field label="Event name" value={title} onChangeText={(t) => { setTitle(t); setErr(null); }} placeholder="e.g. Morning yoga" />
+          <FixNote fixes={requiredFixes(event)} field="title" />
           <Field label="Description" value={description} onChangeText={(t) => { setDescription(t); setErr(null); }} placeholder="What happens, what to bring, rules" multiline />
+          <FixNote fixes={requiredFixes(event)} field="description" />
 
           <Field label="Meetup point / landmark" value={meetupPoint} onChangeText={setMeetupPoint} placeholder="e.g. Main gate, next to the clock tower" />
 
@@ -442,7 +446,7 @@ const S = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   headerIconPaused: { backgroundColor: palette.amber50, borderColor: palette.amber400 },
-  headerTitle: { fontSize: 17, fontFamily: "Outfit_800ExtraBold", color: C.ink, letterSpacing: -0.3 },
+  headerTitle: { fontSize: 17, fontFamily: "Figtree_700Bold", color: C.ink, letterSpacing: -0.3 },
   statusPill: {
     flexDirection: "row", alignItems: "center", gap: 5,
     paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99,
@@ -453,7 +457,7 @@ const S = StyleSheet.create({
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   statusDotLive:   { backgroundColor: C.green },
   statusDotPaused: { backgroundColor: C.orange },
-  statusTxt: { fontSize: 11, fontFamily: "Outfit_700Bold" },
+  statusTxt: { fontSize: 11, fontFamily: "Figtree_600SemiBold" },
   statusTxtLive:   { color: C.greenText },
   statusTxtPaused: { color: C.orangeText },
   closeBtn: {
@@ -476,13 +480,13 @@ const S = StyleSheet.create({
   },
   pauseIconWrapPause:  { backgroundColor: palette.amber200 },
   pauseIconWrapResume: { backgroundColor: palette.green200 },
-  pauseBannerTitle: { fontSize: 15, fontFamily: "Outfit_800ExtraBold" },
-  pauseBannerSub:   { fontSize: 12, color: C.muted, fontFamily: "Outfit_500Medium", marginTop: 2, lineHeight: 17 },
+  pauseBannerTitle: { fontSize: 15, fontFamily: "Figtree_700Bold" },
+  pauseBannerSub:   { fontSize: 12, color: C.muted, fontFamily: "Figtree_500Medium", marginTop: 2, lineHeight: 17 },
 
   // ── Body
   body: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 },
   label: {
-    fontSize: 11, fontFamily: "Outfit_800ExtraBold", color: C.muted,
+    fontSize: 11, fontFamily: "Figtree_700Bold", color: C.muted,
     textTransform: "uppercase", letterSpacing: 1.2,
     marginTop: 20, marginBottom: 8, paddingHorizontal: 2,
   },
@@ -500,7 +504,7 @@ const S = StyleSheet.create({
     backgroundColor: C.purple + "18", borderWidth: 2, borderColor: C.purple + "33",
     alignItems: "center", justifyContent: "center",
   },
-  bannerPlaceholderTitle: { fontSize: 13, fontFamily: "Outfit_800ExtraBold", color: C.purpleText },
+  bannerPlaceholderTitle: { fontSize: 13, fontFamily: "Figtree_700Bold", color: C.purpleText },
   bannerOverlay: {
     position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
     backgroundColor: "rgba(15,23,42,0.3)", alignItems: "center", justifyContent: "center",
@@ -514,19 +518,19 @@ const S = StyleSheet.create({
     backgroundColor: palette.slate50, borderRadius: 16,
     borderWidth: 1.5, borderColor: C.border, padding: 14, gap: 8,
   },
-  cardSub: { fontSize: 12, color: C.muted, fontFamily: "Outfit_500Medium" },
+  cardSub: { fontSize: 12, color: C.muted, fontFamily: "Figtree_500Medium" },
 
   inputRow: {
     flexDirection: "row", alignItems: "center", gap: 10,
     backgroundColor: C.inputBg, borderWidth: 1.5, borderColor: C.inputBorder,
     borderRadius: 14, paddingHorizontal: 14,
   },
-  textInput: { flex: 1, fontSize: 14, fontFamily: "Outfit_600SemiBold", color: C.ink, paddingVertical: 13 },
+  textInput: { flex: 1, fontSize: 14, fontFamily: "Figtree_500Medium", color: C.ink, paddingVertical: 13 },
   descShell: {
     backgroundColor: C.inputBg, borderWidth: 1.5, borderColor: C.inputBorder,
     borderRadius: 14, padding: 14, minHeight: 90,
   },
-  descInput: { fontSize: 14, fontFamily: "Outfit_500Medium", color: C.ink, minHeight: 80, lineHeight: 22 },
+  descInput: { fontSize: 14, fontFamily: "Figtree_500Medium", color: C.ink, minHeight: 80, lineHeight: 22 },
 
   // Days
   daysRow: { flexDirection: "row", justifyContent: "space-between", gap: 4 },
@@ -536,9 +540,9 @@ const S = StyleSheet.create({
     alignItems: "center",
   },
   dayBtnOn: { backgroundColor: C.greenBg, borderColor: C.green },
-  dayTxt:   { fontSize: 11, fontFamily: "Outfit_700Bold", color: C.hint },
+  dayTxt:   { fontSize: 11, fontFamily: "Figtree_600SemiBold", color: C.hint },
   dayTxtOn: { color: C.greenText },
-  dayHint:  { fontSize: 11, color: C.muted, fontFamily: "Outfit_600SemiBold", textAlign: "center" },
+  dayHint:  { fontSize: 11, color: C.muted, fontFamily: "Figtree_500Medium", textAlign: "center" },
 
   // Time
   timeRow: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -547,11 +551,11 @@ const S = StyleSheet.create({
     borderRadius: 14, padding: 14, alignItems: "flex-start", gap: 5,
   },
   timeBadge: { width: 28, height: 28, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  tileLbl:   { fontSize: 9, fontFamily: "Outfit_800ExtraBold", color: C.hint, textTransform: "uppercase", letterSpacing: 0.8 },
-  tileVal:   { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.ink },
-  tileValMuted: { color: C.hint, fontFamily: "Outfit_600SemiBold" },
+  tileLbl:   { fontSize: 9, fontFamily: "Figtree_700Bold", color: C.hint, textTransform: "uppercase", letterSpacing: 0.8 },
+  tileVal:   { fontSize: 14, fontFamily: "Figtree_700Bold", color: C.ink },
+  tileValMuted: { color: C.hint, fontFamily: "Figtree_500Medium" },
   timeSep:   { alignItems: "center" },
-  timeSepTxt:{ fontSize: 16, color: C.muted, fontFamily: "Outfit_700Bold" },
+  timeSepTxt:{ fontSize: 16, color: C.muted, fontFamily: "Figtree_600SemiBold" },
 
   // Chips
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
@@ -560,20 +564,20 @@ const S = StyleSheet.create({
     borderWidth: 1.5, borderColor: C.inputBorder, backgroundColor: C.inputBg,
   },
   chipOn:  { borderColor: palette.violet700, backgroundColor: palette.violet100 },
-  chipTxt: { fontSize: 12, fontFamily: "Outfit_700Bold", color: C.muted },
+  chipTxt: { fontSize: 12, fontFamily: "Figtree_600SemiBold", color: C.muted },
   chipTxtOn: { color: palette.violet700 },
   infoRow: {
     flexDirection: "row", alignItems: "center", gap: 6,
     backgroundColor: palette.slate100, borderRadius: 10, padding: 10,
   },
-  infoTxt: { fontSize: 12, color: palette.violet900, fontFamily: "Outfit_600SemiBold", flex: 1 },
+  infoTxt: { fontSize: 12, color: palette.violet900, fontFamily: "Figtree_500Medium", flex: 1 },
 
   // Capacity
   setPill: {
     paddingVertical: 4, paddingHorizontal: 10, borderRadius: 99,
     backgroundColor: C.greenBg, borderWidth: 1, borderColor: C.greenBorder,
   },
-  setPillTxt: { fontSize: 11, fontFamily: "Outfit_800ExtraBold", color: C.greenText },
+  setPillTxt: { fontSize: 11, fontFamily: "Figtree_700Bold", color: C.greenText },
 
   // Access
   accessRow: {
@@ -588,17 +592,17 @@ const S = StyleSheet.create({
   },
   radioOn:  { borderColor: C.green, backgroundColor: C.green },
   radioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.white },
-  accessTitle: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.ink },
-  accessSub:   { fontSize: 12, color: C.muted, fontFamily: "Outfit_500Medium", marginTop: 2 },
+  accessTitle: { fontSize: 14, fontFamily: "Figtree_700Bold", color: C.ink },
+  accessSub:   { fontSize: 12, color: C.muted, fontFamily: "Figtree_500Medium", marginTop: 2 },
 
   // Location
   locRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12 },
-  locTxt: { flex: 1, fontSize: 13, color: C.muted, fontFamily: "Outfit_500Medium" },
+  locTxt: { flex: 1, fontSize: 13, color: C.muted, fontFamily: "Figtree_500Medium" },
   fixedBadge: {
     paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8,
     backgroundColor: palette.slate100, borderWidth: 1, borderColor: C.border,
   },
-  fixedTxt: { fontSize: 10, fontFamily: "Outfit_700Bold", color: C.muted },
+  fixedTxt: { fontSize: 10, fontFamily: "Figtree_600SemiBold", color: C.muted },
 
   // Error
   errBox: {
@@ -606,7 +610,7 @@ const S = StyleSheet.create({
     marginTop: 12, padding: 12, borderRadius: 12,
     backgroundColor: palette.red50, borderWidth: 1, borderColor: palette.red200,
   },
-  errTxt: { flex: 1, fontSize: 13, fontFamily: "Outfit_700Bold", color: C.red },
+  errTxt: { flex: 1, fontSize: 13, fontFamily: "Figtree_600SemiBold", color: C.red },
 
   // Actions
   actions: {
@@ -622,20 +626,20 @@ const S = StyleSheet.create({
     paddingVertical: 14, paddingHorizontal: 18, borderRadius: 14,
     backgroundColor: palette.slate100, borderWidth: 1.5, borderColor: C.border,
   },
-  cancelTxt: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: C.muted },
+  cancelTxt: { fontSize: 14, fontFamily: "Figtree_700Bold", color: C.muted },
   saveBtn: {
     flex: 1, paddingVertical: 14, borderRadius: 14,
     backgroundColor: C.green,
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
     shadowColor: C.green, shadowOpacity: 0.28, shadowRadius: 10, elevation: 4,
   },
-  saveTxt: { fontSize: 14, fontFamily: "Outfit_800ExtraBold", color: palette.white },
+  saveTxt: { fontSize: 14, fontFamily: "Figtree_700Bold", color: palette.white },
   notOwner: {
     flexDirection: "row", alignItems: "center", gap: 10,
     marginTop: 16, padding: 14, borderRadius: 14,
     backgroundColor: C.card, borderWidth: 1, borderColor: C.border,
   },
-  notOwnerTxt: { fontSize: 14, color: C.muted, fontFamily: "Outfit_600SemiBold" },
+  notOwnerTxt: { fontSize: 14, color: C.muted, fontFamily: "Figtree_500Medium" },
 
   // Picker modals
   overlay: { flex: 1, backgroundColor: "rgba(15,23,42,0.52)", justifyContent: "flex-end" },
@@ -643,12 +647,12 @@ const S = StyleSheet.create({
     backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28,
     padding: 24, paddingBottom: 42,
   },
-  pickerTitle:   { fontSize: 17, fontFamily: "Outfit_800ExtraBold", color: C.ink, textAlign: "center", marginBottom: 16 },
+  pickerTitle:   { fontSize: 17, fontFamily: "Figtree_700Bold", color: C.ink, textAlign: "center", marginBottom: 16 },
   pickerDone: {
     marginTop: 16, paddingVertical: 14, borderRadius: 99,
     backgroundColor: C.purple, alignItems: "center",
   },
-  pickerDoneTxt: { fontSize: 15, fontFamily: "Outfit_800ExtraBold", color: palette.white },
+  pickerDoneTxt: { fontSize: 15, fontFamily: "Figtree_700Bold", color: palette.white },
 });
 
 const L = StyleSheet.create({

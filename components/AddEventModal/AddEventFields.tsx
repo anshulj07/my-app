@@ -1,5 +1,6 @@
 // components/AddEventModal/AddEventFields.tsx
 import { lastEventDate } from "../../lib/eventLimits";
+import { symbolOf } from "../../lib/currency";
 import { palette } from "../../constants/theme";
 import React, { useRef, useMemo, useState } from "react";
 import {
@@ -76,6 +77,7 @@ function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
 }
 
 type Props = {
+  country?: string; // of the chosen place: sets the price currency
   userLoc?: { lat: number; lng: number } | null;
   isVerified?: boolean;
   otherCountry?: boolean;
@@ -361,7 +363,7 @@ type PickerTarget =
 // ─────────────────────────────────────────────
 export default function AddEventFields(props: Props & { isRecurringFlow?: boolean }) {
   const {
-    userLoc, isVerified, otherCountry, coord, emoji, title, kind, onClose, setTitle, setKind,
+    userLoc, isVerified, otherCountry, country, coord, emoji, title, kind, onClose, setTitle, setKind,
     priceText, setPriceText, priceCents, description, setDescription, meetupPoint, setMeetupPoint,
     limitEnabled, setLimitEnabled, capacityText, setCapacityText,
     showWhen, setShowWhen, dateISO, setDateISO, time24, setTime24, endTime24, setEndTime24,
@@ -689,11 +691,11 @@ export default function AddEventFields(props: Props & { isRecurringFlow?: boolea
       <>
         {isPaid && (
           <>
-            <Input icon="pricetag-outline" prefix="₹" label="Ticket price per person" big value={priceText} error={!!errors.price}
+            <Input icon="pricetag-outline" prefix={symbolOf(country)} label="Ticket price per person" big value={priceText} error={!!errors.price}
               onChangeText={(t) => { setPriceText(t); clearError("price"); }} onClear={() => setPriceText("")}
               placeholder="299" keyboardType="number-pad" />
             <View style={S.chipWrap}>
-              {QUICK_PRICES.map(p => <Chip key={p} label={`₹${p}`} active={priceText === p} onPress={() => { setPriceText(p); clearError("price"); }} />)}
+              {QUICK_PRICES.map(p => <Chip key={p} label={`${symbolOf(country)}${p}`} active={priceText === p} onPress={() => { setPriceText(p); clearError("price"); }} />)}
             </View>
             <FieldError text={errors.price || (priceText.length > 0 && priceCents === null ? "Enter a price greater than 0" : "")} />
           </>
@@ -759,7 +761,7 @@ export default function AddEventFields(props: Props & { isRecurringFlow?: boolea
           )}
           <ReviewRow icon="location-outline" label="Location" value={selectedAddress || "Not set"} onEdit={() => goTo(3)} />
           <ReviewRow icon="flag-outline" label="Meetup point" value={meetupPoint || "Not set"} onEdit={() => goTo(3)} />
-          <ReviewRow icon="pricetag-outline" label="Price" value={isPaid ? `₹${priceText} per person` : "Free"} onEdit={() => goTo(isPaid ? 4 : 1)} />
+          <ReviewRow icon="pricetag-outline" label="Price" value={isPaid ? `${symbolOf(country)}${priceText} per person` : "Free"} onEdit={() => goTo(isPaid ? 4 : 1)} />
           <ReviewRow icon={joinPolicy === "open" ? "globe-outline" : "shield-checkmark-outline"} label="Access"
             value={`${joinPolicy === "open" ? "Anyone can join" : "Approval required"}${!isPaid && !isRecurringFlow ? ` · ${limitEnabled && capacityText ? `${capacityText} spots` : "No guest limit"}` : ""}`}
             onEdit={() => goTo(4)} />

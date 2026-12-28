@@ -77,6 +77,22 @@ export default function MyBookingsScreen() {
   
   const { notifications, unreadCount, refresh: refreshNotifs, markAsRead, loading: notifsLoading } = useNotifications();
 
+  const { getToken } = useAuth();
+  const tokenRef = useRef(getToken);
+  tokenRef.current = getToken;
+  const [supportUnread, setSupportUnread] = useState(0);
+  useFocusEffect(useCallback(() => {
+    const check = async () => {
+      try {
+        const res = await apiFetch(`${API_BASE}/api/support?count=1`, { headers: { Authorization: `Bearer ${await tokenRef.current()}` } });
+        if (res.ok) setSupportUnread((await res.json()).unread || 0);
+      } catch {}
+    };
+    check();
+    const timer = setInterval(check, 15000); // team replies can arrive while the tab is open
+    return () => clearInterval(timer);
+  }, [API_BASE]));
+
   const load = useCallback(async () => {
     console.log("[MyBookingsScreen] load called. API_BASE:", API_BASE, "userId:", userId, "onboardingComplete:", onboardingComplete);
     if (!API_BASE || !userId) {
@@ -265,6 +281,9 @@ export default function MyBookingsScreen() {
         </View>
         <TouchableOpacity style={[S.iconBtn, { marginRight: 10 }]} onPress={() => router.push("/support-inbox" as any)} accessibilityLabel="Support chats">
           <Ionicons name="headset-outline" size={22} color={C.ink} />
+          {supportUnread > 0 && (
+            <View style={S.notifBadge}><Text style={S.notifText}>{supportUnread > 9 ? "9+" : supportUnread}</Text></View>
+          )}
         </TouchableOpacity>
         <TouchableOpacity style={S.iconBtn} onPress={() => setShowNotifs(true)} accessibilityLabel="Notifications">
           <Ionicons name="notifications-outline" size={22} color={C.ink} />

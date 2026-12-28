@@ -1,5 +1,6 @@
 // components/List/EventsListModal.tsx — "Nearby" page
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { money } from "../../lib/currency";
 import {
   Animated, Dimensions, FlatList, Image, Modal, PanResponder, Pressable,
   ScrollView, StatusBar, StyleSheet, Text, TextInput, View,
@@ -72,7 +73,7 @@ function EventCard({ item, onPress }: { item: Item; onPress: () => void }) {
         )}
         <View style={[S.priceBadge, !isPaid(item) && S.priceFree]}>
           <Text style={[S.priceText, !isPaid(item) && S.priceTextFree]}>
-            {isPaid(item) ? `₹${(Number(item.priceCents) / 100).toLocaleString("en-IN")}` : "Free"}
+            {isPaid(item) ? money(Number(item.priceCents), (item as any).location?.countryCode || (item as any).countryCode) : "Free"}
           </Text>
         </View>
         <Text style={S.cardTitle} numberOfLines={2}>{item.title}</Text>

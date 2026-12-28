@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { money } from "../../lib/currency";
 import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@clerk/clerk-expo";
@@ -72,7 +73,7 @@ export default function ManageEventScreen() {
     { label: "Booked", value: String(attendees.length) },
     { label: "Checked in", value: String(checkedIn) },
     paid
-      ? { label: "Ticket value", value: `₹${(((event.priceCents || 0) * attendees.length) / 100).toLocaleString()}` }
+      ? { label: "Ticket value", value: money((event.priceCents || 0) * attendees.length, event.location?.countryCode) }
       : { label: "Rating", value: rating },
   ];
   const actions: { icon: Icon; label: string; onPress: () => void }[] = [

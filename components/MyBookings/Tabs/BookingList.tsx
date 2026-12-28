@@ -1,5 +1,6 @@
 // Shared list and card for the Created / Going / Past booking tabs.
 import React from "react";
+import { money } from "../../../lib/currency";
 import { RefreshControl, SectionList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -56,7 +57,7 @@ export function monthSections(list: EventDoc[]) {
   return [...groups].map(([title, data]) => ({ title, data }));
 }
 
-function whenText(e: EventDoc) {
+export function whenText(e: EventDoc) {
   if (e.isRecurring && e.recurringSchedule?.length) {
     return `Every ${e.recurringSchedule.map((s: any) => WEEKDAYS[s.day]).join(", ")}`;
   }
@@ -78,7 +79,7 @@ export function BookingCard({ e, pill, note, actions, onPress, faded, helpTopic,
   const d = Number.isFinite(t) ? new Date(t) : null;
   const going = e.attendees || [];
   const venue = (e.location?.formattedAddress || e.location?.city || "Venue not set").split(",").slice(0, 2).join(",");
-  const price = e.priceCents ? `₹${Math.round(e.priceCents / 100)}` : "Free";
+  const price = e.priceCents ? money(e.priceCents, (e.location as any)?.countryCode) : "Free";
 
   return (
     <TouchableOpacity style={S.card} activeOpacity={0.9} onPress={onPress}>

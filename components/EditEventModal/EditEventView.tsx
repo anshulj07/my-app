@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { symbolOf } from "../../lib/currency";
 import { lastEventDate } from "../../lib/eventLimits";
 import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, ActivityIndicator, Alert, Keyboard, Platform } from "react-native";
 import { Modalize } from "react-native-modalize";
@@ -25,6 +26,7 @@ export default function EditEventModalView(props: {
   description: string; setDescription: (v: string) => void;
   kind: ListingKind; setKind: (v: ListingKind) => void;
   priceText: string; setPriceText: (v: string) => void;
+  country?: string;
   dateISO: string; setDateISO: (v: string) => void;
   time24: string; setTime24: (v: string) => void;
   bannerUri: string | null; setBannerUri: (v: string | null) => void;
@@ -97,7 +99,7 @@ export default function EditEventModalView(props: {
             <Chip label="Free" active={!paid} onPress={() => props.setKind("event_free")} />
             <Chip label="Paid" active={paid} onPress={() => props.setKind("event_paid")} />
           </View>
-          {paid && <Field label="Price per person (₹)" value={props.priceText} onChangeText={props.setPriceText} keyboardType="number-pad" placeholder="299" />}
+          {paid && <Field label={`Price per person (${symbolOf(props.country).trim()})`} value={props.priceText} onChangeText={props.setPriceText} keyboardType="number-pad" placeholder="299" />}
           <FixNote fixes={props.fixes} field="price" />
 
           <Group title="When">

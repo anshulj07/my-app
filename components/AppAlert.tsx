@@ -7,7 +7,7 @@ import { palette } from "../constants/theme";
 type Item = { title: string; message?: string; buttons: AlertButton[] };
 
 let push: ((item: Item) => void) | null = null;
-const nativeAlert = Alert.alert.bind(Alert);
+export const nativeAlert = Alert.alert.bind(Alert); // for where the phone's own dialog is wanted
 
 // iOS keeps the system alert: it cannot reliably show a second modal above an open sheet.
 if (Platform.OS === "android") {

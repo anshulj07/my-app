@@ -1,5 +1,6 @@
 // app/newApp/event-detail.tsx
 import { palette } from "../../constants/theme";
+import { money } from "../../lib/currency";
 import React, { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
@@ -220,7 +221,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
       when && `📅 ${when}`,
       address && `📍 ${address}`,
       ev?.meetupPoint && `🤝 Meet at: ${ev.meetupPoint}`,
-      `🎟️ ${price === "₹0" ? "Free" : price}`,
+      `🎟️ ${price === money(0, ev?.location?.countryCode) ? "Free" : price}`,
       link && `\nSee details and join:\n${link}`,
     ].filter((line) => line === "" || !!line).join("\n");
     try {
@@ -252,7 +253,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
   const address: string = ev?.location?.formattedAddress || params.formattedAddress || "";
   const lat = ev?.location?.lat ?? (params.lat ? Number(params.lat) : undefined);
   const lng = ev?.location?.lng ?? (params.lng ? Number(params.lng) : undefined);
-  const price = ev?.kind === "free" || params.kind === "free" ? "Free" : `₹${(((ev?.priceCents || Number(params.priceCents || 0)) ?? 0)/100).toFixed(0)}`;
+  const price = ev?.kind === "free" || params.kind === "free" ? "Free" : money(ev?.priceCents || Number(params.priceCents || 0), ev?.location?.countryCode);
   const isHost = userId === (ev?.creatorClerkId || ev?.clerkUserId) || (ev == null && !!params.creatorClerkId && userId === params.creatorClerkId);
 
   // ✅ Fix: Instantly use the current user's profile if they are the host, instead of "Local Host"
@@ -724,7 +725,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
                 </>
               ) : (
                 <>
-                  {kind === "free" || price === "Free" || price === "₹0" ? (
+                  {kind === "free" || price === "Free" || price === money(0, ev?.location?.countryCode) ? (
                     <>
                       <Text style={S.footerLabel}>Price</Text>
                       <Text style={S.footerPrice}>Free</Text>
@@ -743,6 +744,7 @@ export function EventDetail({ params, embedded }: { params: EventDetailParams; e
                kind={kind as any}
                priceCents={ev?.priceCents || Number(params.priceCents || 0)}
                eventTitle={title}
+               countryCode={ev?.location?.countryCode}
                eventLocation={ev?.location?.formattedAddress || params.formattedAddress}
                creatorClerkId={ev?.creatorClerkId || ev?.clerkUserId}
                startDate={ev?.startsAt || ev?.date || params.date}

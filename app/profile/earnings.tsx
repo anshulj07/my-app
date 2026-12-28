@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { money } from "../../lib/currency";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "@clerk/clerk-expo";
@@ -7,7 +8,8 @@ import { apiFetch } from "../../lib/apiFetch";
 import { palette } from "../../constants/theme";
 import { Screen, Loading, ErrorText, useApi, F } from "../../components/profile/SettingsUI";
 
-const rupees = (paise: number) => `₹${(paise / 100).toLocaleString()}`;
+// each event is priced in its own country's currency
+const amount = (cents: number, e?: any) => money(cents, e?.location?.countryCode);
 
 export default function EarningsDetail() {
   const router = useRouter();
@@ -53,9 +55,15 @@ export default function EarningsDetail() {
     <Screen title="Earnings">
       <View style={L.hero}>
         <Text style={L.heroLabel}>Total earned</Text>
-        <Text style={L.heroValue}>{rupees(total)}</Text>
+        <Text style={L.heroValue}>{amount(total, events[0])}</Text>
         <Text style={L.heroSub}>{events.length} paid {events.length === 1 ? "event" : "events"} · {guests} paying {guests === 1 ? "guest" : "guests"}</Text>
       </View>
+
+      <Pressable style={[L.row, { marginBottom: 16 }]} onPress={() => router.push("/profile/payout" as any)} accessibilityRole="button">
+        <View style={L.emoji}><Ionicons name="card-outline" size={22} color={palette.violet600} /></View>
+        <Text style={[L.title, { flex: 1 }]}>Payout details</Text>
+        <Ionicons name="chevron-forward" size={18} color={palette.slate400} />
+      </Pressable>
 
       {loading ? <Loading /> : err ? (
         <Pressable onPress={load}><ErrorText text={`${err}. Tap to retry.`} /></Pressable>
@@ -75,7 +83,7 @@ export default function EarningsDetail() {
                 <Text style={L.title} numberOfLines={1}>{e.title}</Text>
                 <Text style={L.sub}>{new Date(e.endedAt || e.startsAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })} · {e.guests} {e.guests === 1 ? "guest" : "guests"}</Text>
               </View>
-              <Text style={L.amount}>{rupees(e.earned || 0)}</Text>
+              <Text style={L.amount}>{amount(e.earned || 0, e)}</Text>
             </Pressable>
           ))}
         </View>

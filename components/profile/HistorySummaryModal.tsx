@@ -1,5 +1,6 @@
 // Summary of a finished event. Hosts see turnout and sales, guests see their visit.
 import React, { useEffect, useState } from "react";
+import { money } from "../../lib/currency";
 import { Modal, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -126,8 +127,8 @@ export default function HistorySummaryModal({ visible, onClose, event: e }: Hist
               <Stat icon="people" value={String(total)} label="Joined" />
               <Stat icon="star" value={avg} label={`${reviews.length} review${reviews.length === 1 ? "" : "s"}`} />
               {isHost
-                ? <Stat icon="wallet" value={rupees ? `₹${sales}` : "Free"} label={rupees ? "Ticket sales" : "Entry"} />
-                : <Stat icon="ticket" value={rupees ? `₹${Math.round(rupees)}` : "Free"} label="Ticket" />}
+                ? <Stat icon="wallet" value={rupees ? money(sales * 100, (e as any).location?.countryCode) : "Free"} label={rupees ? "Ticket sales" : "Entry"} />
+                : <Stat icon="ticket" value={rupees ? money(e.priceCents, (e as any).location?.countryCode) : "Free"} label="Ticket" />}
             </View>
 
             {isHost ? (

@@ -1026,9 +1026,11 @@ export default function MapSearchHeader({
   placeholder = "Search places…",
   activeFilter,
   onFilterChange,
+  placeName,
 }: {
   top: number;
   onPick: (lat: number, lng: number, label?: string) => void;
+  placeName?: string; // the chosen place, which may have been picked on another tab
   placeholder?: string;
   activeFilter: string | null;
   onFilterChange: (key: string | null) => void;
@@ -1042,6 +1044,8 @@ export default function MapSearchHeader({
   const [err,     setErr]     = useState<string | null>(null);
 
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
+  useEffect(() => { setQ(placeName ?? ""); }, [placeName]);
 
 
   const closePanel = () => { setOpen(false); setItems([]); setErr(null); Keyboard.dismiss(); };

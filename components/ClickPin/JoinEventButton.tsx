@@ -2,6 +2,7 @@
 // ✅ Updated: New booking UI — Spots selector → Payment → Confirmation
 
 import { palette } from "../../constants/theme";
+import { currencyOf, symbolOf } from "../../lib/currency";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert, Pressable, StyleSheet, Text, View, ActivityIndicator,
@@ -48,6 +49,7 @@ type EventKind = "free" | "paid" | "event_free" | "event_paid" | "service";
 type Screen = "calendar" | "booking" | "payment" | "confirmed";
 
 type Props = {
+  countryCode?: string; // where the event is: sets the currency
   eventId:     string;
   kind:        EventKind;
   priceCents?: number | null;
@@ -88,6 +90,7 @@ export default function JoinEventButton({
   autoOpen = false,
   eventLat,
   eventLng,
+  countryCode,
   isRecurring,
   recurringSchedule,
   bookingWindowDays,
@@ -107,7 +110,8 @@ export default function JoinEventButton({
 
   const isPaid = kind === "paid" || kind === "event_paid" || kind === "service";
   const pricePerSpot = priceCents ? priceCents / 100 : 0;
-  const platformFeeFixed = 10; // ₹10 flat platform fee
+  const cur = symbolOf(countryCode);
+  const platformFeeFixed = currencyOf(countryCode) === "INR" ? 10 : 0; // flat fee, set for rupees only
 
   /* ── state ── */
   const [loading, setLoading]               = useState(false);
@@ -222,7 +226,8 @@ export default function JoinEventButton({
 
   /* ── open sheet ── */
   const onPress = async () => {
-    if (disabled || loading || joined || pendingRequest) return;
+    // With a customTrigger the parent owns join/cancel state, so ours can be stale after a cancel.
+    if (disabled || loading || (!customTrigger && (joined || pendingRequest))) return;
     if (!userId) {
       Alert.alert("Sign in required", "Please sign in to continue.");
       router.push("/sign-in" as any);
@@ -512,7 +517,7 @@ export default function JoinEventButton({
     pendingRequest     ? "Waiting for Approval" :
     joined             ? "You're In ✓" :
     kind === "service" ? "Book Now" :
-    isPaid && priceCents ? `Pay ₹${pricePerSpot.toFixed(0)} & Join` :
+    isPaid && priceCents ? `Pay ${cur}${pricePerSpot.toFixed(0)} & Join` :
     joinPolicy === "approval" ? "Request to Join" :
     label;
 
@@ -695,7 +700,7 @@ export default function JoinEventButton({
                         <View style={M.row}>
                           <View style={{ flex: 1 }}>
                             <Text style={M.strong}>{kind === "service" ? "Hours" : "General entry"}</Text>
-                            <Text style={M.sub}>₹{pricePerSpot.toFixed(0)} {kind === "service" ? "per hour" : "per person"}</Text>
+                            <Text style={M.sub}>{cur}{pricePerSpot.toFixed(0)} {kind === "service" ? "per hour" : "per person"}</Text>
                           </View>
                           <TouchableOpacity
                             style={[M.counterBtn, quantity <= 1 && { opacity: 0.35 }]} disabled={quantity <= 1}
@@ -726,7 +731,7 @@ export default function JoinEventButton({
                   <Field icon="chatbubble-ellipses-outline" label="Message to host (optional)" value={message}
                     onChangeText={setMessage} multiline maxLength={300} />
 
-                  {isPaid && <PriceSummary quantity={quantity} unit={kind === "service" ? "Hour" : "Ticket"} subtotal={subtotal} fee={platformFeeFixed} />}
+                  {isPaid && <PriceSummary quantity={quantity} unit={kind === "service" ? "Hour" : "Ticket"} subtotal={subtotal} fee={platformFeeFixed} cur={cur} />}
 
                   <View style={M.policy}>
                     <Ionicons name="shield-checkmark-outline" size={20} color={C.purple} />
@@ -739,7 +744,7 @@ export default function JoinEventButton({
                 <View style={[M.footer, M.footerRow]}>
                   <View>
                     <Text style={M.sub}>Total</Text>
-                    <Text style={M.total}>{isPaid ? `₹${(subtotal + platformFeeFixed).toFixed(0)}` : "Free"}</Text>
+                    <Text style={M.total}>{isPaid ? `${cur}${(subtotal + platformFeeFixed).toFixed(0)}` : "Free"}</Text>
                   </View>
                   <TouchableOpacity
                     style={[M.cta, { flex: 1 }, (loading || (kind === "service" && !selectedSlot)) && M.ctaOff]}
@@ -769,7 +774,7 @@ export default function JoinEventButton({
                     <Text style={M.strong}>{name}</Text>
                     <Text style={M.sub}>{[user?.primaryEmailAddress?.emailAddress, phone.trim()].filter(Boolean).join(" · ")}</Text>
                   </View>
-                  <PriceSummary quantity={quantity} unit={kind === "service" ? "Hour" : "Ticket"} subtotal={subtotal} fee={platformFeeFixed} />
+                  <PriceSummary quantity={quantity} unit={kind === "service" ? "Hour" : "Ticket"} subtotal={subtotal} fee={platformFeeFixed} cur={cur} />
                   <View style={M.policy}>
                     <Ionicons name="lock-closed-outline" size={20} color={C.purple} />
                     <Text style={[M.sub, { flex: 1, marginTop: 0 }]}>
@@ -782,7 +787,7 @@ export default function JoinEventButton({
                     {loading ? <ActivityIndicator color={palette.white} /> : (
                       <>
                         <Ionicons name="lock-closed" size={16} color={palette.white} />
-                        <Text style={M.ctaText}>Pay ₹{(subtotal + platformFeeFixed).toFixed(0)}</Text>
+                        <Text style={M.ctaText}>Pay {cur}{(subtotal + platformFeeFixed).toFixed(0)}</Text>
                       </>
                     )}
                   </TouchableOpacity>
@@ -809,7 +814,7 @@ export default function JoinEventButton({
                         ["Attendee", name || "You"],
                         [kind === "service" ? "Duration" : "Tickets", kind === "service" ? `${duration} hours` : `${spots} × General`],
                         ["Venue", eventLocation || "-"],
-                        ["Paid", isPaid ? `₹${(subtotal + platformFeeFixed).toFixed(0)}` : "Free"],
+                        ["Paid", isPaid ? `${cur}${(subtotal + platformFeeFixed).toFixed(0)}` : "Free"],
                       ].map(([label, value]) => (
                         <View key={label} style={{ width: "47%" }}>
                           <Text style={M.ticketLabel}>{label}</Text>
@@ -955,23 +960,23 @@ function Field({ icon, label, error, multiline, editable = true, ...input }: {
   );
 }
 
-function PriceSummary({ quantity, unit, subtotal, fee }: { quantity: number; unit: string; subtotal: number; fee: number }) {
+function PriceSummary({ quantity, unit, subtotal, fee, cur }: { quantity: number; unit: string; subtotal: number; fee: number; cur: string }) {
   return (
     <>
       <Text style={M.sectionTitle}>Price details</Text>
       <View style={M.card}>
         <View style={M.priceRow}>
           <Text style={M.priceLabel}>{quantity} × {unit}</Text>
-          <Text style={M.priceValue}>₹{subtotal.toFixed(0)}</Text>
+          <Text style={M.priceValue}>{cur}{subtotal.toFixed(0)}</Text>
         </View>
         <View style={M.priceRow}>
           <Text style={M.priceLabel}>Platform fee</Text>
-          <Text style={M.priceValue}>₹{fee}</Text>
+          <Text style={M.priceValue}>{cur}{fee}</Text>
         </View>
         <View style={M.ticketLine} />
         <View style={M.priceRow}>
           <Text style={M.strong}>Total</Text>
-          <Text style={[M.strong, { color: C.purple, fontSize: 18 }]}>₹{(subtotal + fee).toFixed(0)}</Text>
+          <Text style={[M.strong, { color: C.purple, fontSize: 18 }]}>{cur}{(subtotal + fee).toFixed(0)}</Text>
         </View>
       </View>
     </>

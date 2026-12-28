@@ -14,6 +14,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useAuth } from "@clerk/clerk-expo";
 
 import MapView from "../../components/Map/MapView";
+import { setChosenPlace, useChosenPlace } from "../../lib/chosenPlace";
 import type { EventPin } from "../../components/Map/MapView";
 import EventPinSheet from "../../components/Map/EventPinSheet";
 import type { ListingKind } from "../../components/AddEventModal/types";
@@ -150,7 +151,9 @@ export default function Home() {
   const [events, setEvents] = useState<EventPin[]>([]);
   const [myLoc, setMyLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [myCity, setMyCity] = useState("");
-  const [searchLabel, setSearchLabel] = useState<string | null>(null);
+  // a place chosen here or in Explore wins over the phone's own location
+  const place = useChosenPlace();
+  const center = useMemo(() => (place ? { lat: place.lat, lng: place.lng } : myLoc), [place, myLoc]);
   const [locStatus, setLocStatus] = useState<"unknown" | "granted" | "denied">("unknown");
   // ✅ Don't render map until we have a real location OR permission is denied
   const [locReady, setLocReady] = useState(false);
@@ -171,6 +174,8 @@ export default function Home() {
 
   // ✅ FIX: Use refs for location so loadEvents doesn't recreate on every GPS update
   const myLocRef = useRef<{ lat: number; lng: number } | null>(null);
+  // Real GPS fix only. myLoc also changes when the user picks a searched place.
+  const [gpsLoc, setGpsLoc] = useState<{ lat: number; lng: number } | null>(null);
   // ✅ FIX: In-flight guard — prevents duplicate concurrent fetches
   const isFetchingRef = useRef(false);
   // ✅ Delta sync: track last successful fetch time
@@ -283,6 +288,9 @@ export default function Home() {
 
       const fresh = await Promise.race([freshPromise, timeoutPromise]).catch(() => null);
 
+      const gps = fresh ?? last;
+      if (gps) setGpsLoc({ lat: gps.coords.latitude, lng: gps.coords.longitude });
+
       if (fresh) {
         const { latitude: flat, longitude: flng } = fresh.coords;
         // ✅ Only update loc if meaningfully different (>50m) to avoid re-renders
@@ -318,6 +326,28 @@ export default function Home() {
     loadMyLocation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Save the user's last GPS location to the DB
+  useEffect(() => {
+    if (!API_BASE || !userId || !gpsLoc) return;
+    (async () => {
+      const rev = await Location.reverseGeocodeAsync({ latitude: gpsLoc.lat, longitude: gpsLoc.lng }).catch(() => null);
+      const r = rev?.[0];
+      const res = await fetch(`${API_BASE.replace(/\/$/, "")}/api/profile`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(EVENT_API_KEY ? { "x-api-key": EVENT_API_KEY } : {}),
+          "ngrok-skip-browser-warning": "1",
+        },
+        body: JSON.stringify({
+          clerkUserId: userId,
+          location: { ...gpsLoc, city: r?.city || r?.district || r?.subregion || "", country: r?.country || "" },
+        }),
+      });
+      if (!res.ok) console.log("[Home] Location save failed:", res.status);
+    })().catch(err => console.log("[Home] Location save error:", err));
+  }, [API_BASE, EVENT_API_KEY, userId, gpsLoc]);
 
   // ✅ FIX: Polling every 30s (was 15s). loadEvents is now stable — won't restart on GPS changes
   useEffect(() => {
@@ -365,6 +395,7 @@ export default function Home() {
 
   // ✅ Stable callbacks for MapView — wrapped in useCallback to prevent prop churn
   const handleLocationUpdate = useCallback((lat: number, lng: number) => {
+    setChosenPlace(null); // the locate button means "back to where I am"
     const prev = myLocRef.current;
     const dist = prev ? Math.abs(lat - prev.lat) + Math.abs(lng - prev.lng) : 1;
     if (dist > 0.0005) { // Only update state if moved >50m
@@ -394,8 +425,8 @@ export default function Home() {
           key={mapKey}
           events={filteredEvents}
           initialLoadDone={initialLoadDone}
-          initialCenter={myLoc}
-          searchLabel={searchLabel}
+          initialCenter={center}
+          searchLabel={place?.name ?? null}
           locationStatus={locStatus}
           onPinPress={onPinPress}
           userId={userId}
@@ -408,10 +439,8 @@ export default function Home() {
       <View style={[StyleSheet.absoluteFill, sheetFull && { display: "none" }]} pointerEvents="box-none">
         <MapSearchHeader
           top={insets.top + 10}
-          onPick={(lat, lng, label) => {
-            setMyLoc({ lat, lng });
-            setSearchLabel(label ?? null);
-          }}
+          onPick={(lat, lng, label) => setChosenPlace({ lat, lng, name: label?.split(",")[0] || "Selected place" })}
+          placeName={place?.name ?? ""}
           activeFilter={activeFilter}
           onFilterChange={setActiveFilter}
         />
@@ -493,8 +522,8 @@ export default function Home() {
 
       <EventsListModal
         visible={showList} onClose={() => setShowList(false)}
-        events={filteredEvents as any} myCity={myCity}
-        myLoc={myLoc}
+        events={filteredEvents as any} myCity={place?.name || myCity}
+        myLoc={center}
         onPinPress={((pin: EventPin) => { setShowList(false); onPinPress(pin); }) as any}
       />
 

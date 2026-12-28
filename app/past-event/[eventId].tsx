@@ -1,4 +1,5 @@
 import { palette } from "../../constants/theme";
+import { money } from "../../lib/currency";
 import React, { useEffect, useState, useMemo } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
@@ -210,7 +211,7 @@ export default function PastEventDetailScreen() {
               <View style={[S.statIcon, { backgroundColor: palette.white }]}>
                 <Ionicons name="wallet" size={20} color={C.green} />
               </View>
-              <Text style={[S.statValue, { color: C.greenText }]}>₹{stats?.revenue.toFixed(0)}</Text>
+              <Text style={[S.statValue, { color: C.greenText }]}>{money((stats?.revenue || 0) * 100, (event as any)?.location?.countryCode)}</Text>
               <Text style={[S.statLabel, { color: C.greenText }]}>Revenue</Text>
             </View>
           )}

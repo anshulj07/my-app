@@ -1,9 +1,12 @@
 // components/MyBookings/Tabs/GoingTab.tsx
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useAuth } from "@clerk/clerk-expo";
+import Constants from "expo-constants";
+import { apiFetch } from "../../../lib/apiFetch";
 import { palette } from "../../../constants/theme";
-import BookingList, { BookingCard, countdown, isLiveNow, upcomingSections } from "./BookingList";
+import BookingList, { BookingCard, countdown, isLiveNow, upcomingSections, whenText } from "./BookingList";
 import type { EventDoc } from "./CreatedTab";
 import { openSupport } from "../../../lib/support";
 
@@ -17,7 +20,26 @@ export default function GoingTab({
   const [ticket, setTicket] = useState<EventDoc | null>(null);
 
   // the "going" API sends only the viewer's own code, as myCheckInOtp
-  const { myCheckInOtp: code, myCheckedIn: checkedIn } = (ticket || {}) as { myCheckInOtp?: string; myCheckedIn?: boolean };
+  const { myCheckInOtp: listCode, myCheckedIn: checkedIn } = (ticket || {}) as { myCheckInOtp?: string; myCheckedIn?: boolean };
+  // the server sends the code only once it unlocks, so ask again when the ticket opens
+  const { userId } = useAuth();
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
+  const [fresh, setFresh] = useState<{ id: string; code: string } | null>(null);
+  useEffect(() => {
+    if (!ticket) return;
+    const extra = Constants.expoConfig?.extra as any;
+    (async () => {
+      try {
+        const res = await apiFetch(`${extra?.apiBaseUrl}/api/events/is-joined?eventId=${ticket._id}&clerkUserId=${userIdRef.current}`, {
+          headers: { "x-api-key": extra?.eventApiKey || "" },
+        });
+        const json = await res.json();
+        if (res.ok) setFresh({ id: ticket._id, code: json.checkInOtp || "" });
+      } catch {}
+    })();
+  }, [ticket]);
+  const code = (fresh && fresh.id === ticket?._id && fresh.code) || listCode;
   // same rule as the event page: the code unlocks 60 minutes before the start
   const startMs = ticket ? new Date(ticket.startsAt || `${ticket.date}T${ticket.time || "00:00"}:00`).getTime() : NaN;
   const locked = Number.isFinite(startMs) && Date.now() < startMs - 3600000;
@@ -40,7 +62,7 @@ export default function GoingTab({
           onPress={() => onPressEvent(e)}
           actions={[
             { label: "Show OTP", icon: "key-outline", onPress: () => setTicket(e) },
-            { label: "View ticket", icon: "ticket-outline", primary: true, onPress: () => onPressEvent(e) },
+            { label: "View ticket", icon: "ticket-outline", primary: true, onPress: () => setTicket(e) },
           ]}
         />
       )}
@@ -49,8 +71,10 @@ export default function GoingTab({
     <Modal visible={!!ticket} transparent animationType="fade" onRequestClose={() => setTicket(null)}>
       <Pressable style={S.scrim} onPress={() => setTicket(null)}>
         <Pressable style={S.box}>
-          <Text style={S.title}>Check-in OTP</Text>
+          <Text style={S.title}>Your ticket</Text>
           <Text style={S.sub} numberOfLines={2}>{ticket?.title}</Text>
+          {!!ticket && <Text style={S.sub}>{whenText(ticket)}</Text>}
+          <Text style={S.sub} numberOfLines={2}>{ticket?.location?.formattedAddress || ticket?.location?.city || "Venue not set"}</Text>
           {checkedIn ? (
             <Text style={S.done}>✓ You are checked in</Text>
           ) : locked ? (

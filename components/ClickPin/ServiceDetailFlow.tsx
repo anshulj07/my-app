@@ -1,4 +1,5 @@
 import { palette } from "../../constants/theme";
+import { currencyOf, money, symbolOf } from "../../lib/currency";
 import React, { useState, useMemo, useEffect } from "react";
 import {
   View, Text, TouchableOpacity, Modal, ScrollView,
@@ -57,9 +58,9 @@ interface ServiceDetailFlowProps {
 /* ─────────────────────────────────────────────
    HELPERS
 ───────────────────────────────────────────── */
-function fromCents(c: any) {
+function fromCents(c: any, country?: string) {
   const n = Number(c);
-  return !isNaN(n) && n > 0 ? `₹${(n / 100).toLocaleString("en-IN")}` : "";
+  return !isNaN(n) && n > 0 ? money(n, country) : "";
 }
 
 function getDayName(date: Date) {
@@ -236,7 +237,9 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
 
   const priceCents = Number(service?.priceCents || 0);
   const totalPrice = (priceCents * duration) / 100;
-  const platformFee = 100; // Mock fee
+  const country = (service as any)?.location?.countryCode;
+  const cur = symbolOf(country);
+  const platformFee = currencyOf(country) === "INR" ? 100 : 0; // Mock fee
   const finalTotal = totalPrice + platformFee;
 
   const dayOfWeek = selectedDate ? getDayName(new Date(selectedDate)) : "";
@@ -557,15 +560,15 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
         <Text style={styles.priceLabel}>Price Breakdown</Text>
         <View style={styles.priceRow}>
           <Text style={styles.priceKey}>{duration} hrs × {fromCents(priceCents)}</Text>
-          <Text style={styles.priceVal}>₹{totalPrice}</Text>
+          <Text style={styles.priceVal}>{cur}{totalPrice}</Text>
         </View>
         <View style={styles.priceRow}>
           <Text style={styles.priceKey}>Platform fee</Text>
-          <Text style={styles.priceVal}>₹{platformFee}</Text>
+          <Text style={styles.priceVal}>{cur}{platformFee}</Text>
         </View>
         <View style={styles.totalRow}>
           <Text style={styles.totalKey}>Total</Text>
-          <Text style={styles.totalVal}>₹{finalTotal}</Text>
+          <Text style={styles.totalVal}>{cur}{finalTotal}</Text>
         </View>
       </View>
     </View>
@@ -726,7 +729,7 @@ export default function ServiceDetailFlow({ visible, service, creator, onClose, 
               <ActivityIndicator color={C.white} />
             ) : (
               <Text style={styles.nextActionText}>
-                {step === 3 ? `Pay ₹${finalTotal.toLocaleString("en-IN")} →` : "Continue →"}
+                {step === 3 ? `Pay ${cur}${finalTotal.toLocaleString("en-IN")} →` : "Continue →"}
               </Text>
             )}
           </TouchableOpacity>

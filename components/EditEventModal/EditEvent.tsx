@@ -555,6 +555,7 @@ export default function EditEventModal({
 
 
       priceText={priceText}
+      country={locationPayload?.countryCode}
       setPriceText={(t) => { setPriceText(t); setErr(null); }}
 
       dateISO={dateISO}

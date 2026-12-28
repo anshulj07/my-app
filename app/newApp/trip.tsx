@@ -1,5 +1,6 @@
 // app/newApp/trip.tsx
 import { palette } from "../../constants/theme";
+import { money } from "../../lib/currency";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
@@ -16,6 +17,8 @@ import * as Location from "expo-location";
 import { useAuth } from "@clerk/clerk-expo";
 import { formatEventDateTime } from "../../lib/dateUtils";
 import FilterSheet, { FilterData, countActive, matchesFilters } from "../../components/Filter/FilterSheet";
+import LocationSheet from "../../components/Filter/LocationSheet";
+import { setChosenPlace, useChosenPlace } from "../../lib/chosenPlace";
 
 function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
   const R = 6371; // km
@@ -31,6 +34,7 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
 const { width: SW } = Dimensions.get("window");
 const PAD = 20;
 const PAGE = 20;
+const RADIUS_KM = 50; // Explore only shows events this close to the chosen location
 const CARD_W = SW - PAD * 2;
 
 const C = {
@@ -96,7 +100,7 @@ async function apiFetch(url: string, opts: any) {
 
 const isRecurringEv = (e: TripEvent) => e.isRecurring === true || String(e.isRecurring) === "true" || e.kind === "recurring";
 const goingOf = (e: TripEvent) => e.attendees?.length || 0;
-const priceOf = (e: TripEvent) => (e.kind === "paid" ? `₹${((e.priceCents ?? 0) / 100).toFixed(0)}` : "Free");
+const priceOf = (e: TripEvent) => (e.kind === "paid" ? money(e.priceCents, e.location?.countryCode) : "Free");
 const imageOf = (e: any): string => e.bannerUri || e.bannerImage || e.banner || "";
 const venueOf = (e: TripEvent) =>
   (e.location?.formattedAddress || e.location?.address || e.location?.city || "").split(",")[0].trim();
@@ -237,6 +241,8 @@ export default function TripScreen() {
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<FilterData | null>(null);
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const place = useChosenPlace(); // shared with Home
+  const [showLocation, setShowLocation] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   const [page, setPage] = useState(0); // featured carousel dot
   const listRef = useRef<FlatList<TripEvent>>(null);
@@ -276,7 +282,10 @@ export default function TripScreen() {
   useEffect(() => { load(); }, [load]);
   const onRefresh = useCallback(() => { setRefreshing(true); setLimit(PAGE); load(); }, [load]);
 
-  // Visible events with distance attached.
+  const center = place || userCoords;
+  const areaName = place?.name || (city === "Nearby" ? "" : city);
+
+  // Visible events around the chosen location, with distance attached.
   const live = useMemo(() => events
     .filter(e => {
       const st = String((e as any).status || "active").toLowerCase();
@@ -285,10 +294,12 @@ export default function TripScreen() {
     .map(e => {
       const lat = Number(e.location?.lat);
       const lng = Number(e.location?.lng);
-      const distanceKm = userCoords && isFinite(lat) && isFinite(lng)
-        ? getDistance(userCoords.lat, userCoords.lng, lat, lng) : undefined;
+      const distanceKm = center && isFinite(lat) && isFinite(lng)
+        ? getDistance(center.lat, center.lng, lat, lng) : undefined;
       return { ...e, distanceKm };
-    }), [events, userCoords, userId]);
+    })
+    // with no location at all (permission denied) there is nothing to filter by
+    .filter(e => !center || (e.distanceKm !== undefined && e.distanceKm <= RADIUS_KM)), [events, center, userId]);
 
   const matchesCat = useCallback((e: TripEvent, key: string) => {
     if (key === "All") return true;
@@ -333,14 +344,10 @@ export default function TripScreen() {
   const browsing = !search.trim() && cat === "All" && !filters;
 
   const nearby = useMemo(() => [...live]
-    .filter(e => e.distanceKm === undefined || e.distanceKm <= 50)
     .sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity))
     .slice(0, 10), [live]);
-  // Most joined events, preferring ones close to the user.
-  const featured = useMemo(() => {
-    const close = live.filter(e => e.distanceKm !== undefined && e.distanceKm <= 50);
-    return [...(close.length >= 5 ? close : live)].sort((a, b) => goingOf(b) - goingOf(a)).slice(0, 5);
-  }, [live]);
+  // Most joined events.
+  const featured = useMemo(() => [...live].sort((a, b) => goingOf(b) - goingOf(a)).slice(0, 5), [live]);
   const thisWeek = useMemo(() => {
     const now = Date.now();
     return live.filter(e => startOf(e) >= now && startOf(e) <= now + 7 * 864e5)
@@ -437,7 +444,7 @@ export default function TripScreen() {
 
       {browsing && (
         <>
-          <Rail title="Near you" sub={city === "Nearby" ? "Closest events" : `Around ${city}`} data={nearby} onOpen={openSheet} onSeeAll={seeNearest} />
+          <Rail title={place ? `In ${place.name}` : "Near you"} sub={areaName ? `Around ${areaName}` : "Closest events"} data={nearby} onOpen={openSheet} onSeeAll={seeNearest} />
           <Rail title="This week" sub="Happening in the next 7 days" data={thisWeek} onOpen={openSheet} />
           <Rail title="Recurring" sub="Join any week" data={recurring} onOpen={openSheet} />
         </>
@@ -469,13 +476,20 @@ export default function TripScreen() {
 
       <View style={[S.header, { paddingTop: TOP }]}>
         <View style={{ flex: 1 }}>
-          <View style={S.locRow}>
+          <TouchableOpacity style={S.locRow} onPress={() => setShowLocation(true)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Change location">
             <Ionicons name="location" size={13} color={C.accent} />
-            <Text style={S.locTxt}>{city === "Nearby" ? "Near you" : city}</Text>
-          </View>
+            <Text style={S.locTxt}>{areaName || "Near you"}</Text>
+            <Ionicons name="chevron-down" size={13} color={C.accent} />
+          </TouchableOpacity>
           <Text style={S.headerTitle}>Explore</Text>
         </View>
       </View>
+
+      <LocationSheet
+        visible={showLocation}
+        onClose={() => setShowLocation(false)}
+        onPick={(p) => { setChosenPlace(p); setLimit(PAGE); setPage(0); }}
+      />
 
       <FilterSheet
         visible={showFilters}
@@ -501,7 +515,10 @@ export default function TripScreen() {
             <View style={S.center}>
               <Ionicons name="search-outline" size={44} color={C.hint} />
               <Text style={S.sectionTitle}>No events found</Text>
-              <Text style={S.sectionSub}>Try another search or filter.</Text>
+              <Text style={S.sectionSub}>{browsing && areaName ? `Nothing within ${RADIUS_KM} km of ${areaName} yet.` : "Try another search or filter."}</Text>
+              {browsing && (
+                <TouchableOpacity onPress={() => setShowLocation(true)} style={S.clearBtn}><Text style={S.clearTxt}>Change location</Text></TouchableOpacity>
+              )}
               {!browsing && (
                 <TouchableOpacity onPress={reset} style={S.clearBtn}><Text style={S.clearTxt}>Clear filters</Text></TouchableOpacity>
               )}

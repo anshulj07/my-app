@@ -50,13 +50,14 @@ type Props = {
 
 // ✅ Razorpay HTML — fetches checkout.js inline, retries if needed
 function buildRazorpayHtml(order: RazorpayOrderData, user: RazorpayUserInfo): string {
-  const amountInRupees = (order.amount / 100).toFixed(2);
+  // the yen has no hundredths, so its gateway amount is already in yen
+  const amountText = `${order.currency} ${(order.currency === "JPY" ? order.amount : order.amount / 100).toFixed(order.currency === "JPY" ? 0 : 2)}`;
 
   const keyJS          = JSON.stringify(order.keyId);
   const orderIdJS      = JSON.stringify(order.orderId);
   const currencyJS     = JSON.stringify(order.currency);
   const nameJS         = JSON.stringify(order.eventTitle || "Event Payment");
-  const descriptionJS  = JSON.stringify(order.description || `Pay ₹${amountInRupees}`);
+  const descriptionJS  = JSON.stringify(order.description || `Pay ${amountText}`);
   const userNameJS     = JSON.stringify(user.name || "User");
   const userEmailJS    = JSON.stringify(user.email || "");
   const userPhoneJS    = JSON.stringify(user.phone || "");
@@ -101,7 +102,7 @@ function buildRazorpayHtml(order: RazorpayOrderData, user: RazorpayUserInfo): st
 <body>
   <div id="status">
     <div class="spinner"></div>
-    <div class="amount">₹${amountInRupees}</div>
+    <div class="amount">${amountText}</div>
     <p class="msg" id="msg">Loading payment gateway...</p>
     <p class="err" id="err"></p>
   </div>
@@ -379,7 +380,7 @@ export default function RazorpaySheet({
         <View style={styles.amountBar}>
           <Text style={styles.amountLabel}>Paying</Text>
           <Text style={styles.amountValue}>
-            ₹{(orderData.amount / 100).toFixed(0)}
+            {orderData.currency} {(orderData.currency === "JPY" ? orderData.amount : orderData.amount / 100).toFixed(0)}
           </Text>
           <Text style={styles.amountSub}>
             {orderData.eventTitle || "Event"}

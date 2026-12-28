@@ -507,6 +507,7 @@ export default function AddEventModal({
         isRecurringFlow={isRecurringFlow}
         userLoc={userLoc}
         isVerified={isVerified}
+        country={locationPayload?.countryCode || userCountry}
         otherCountry={isVerified && !!userCountry && !!locationPayload?.countryCode && locationPayload.countryCode.toUpperCase() !== userCountry}
         emoji={emoji} title={title} setTitle={setTitle}
         kind={kind}
